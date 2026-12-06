@@ -1,0 +1,42 @@
+# Dependencies & OS junk
+node_modules/
+.cache/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Atomic storage, lockfiles & crash artifacts
+*.tmp
+*.bak
+*.corrupt.*
+*.pid
+*.lock
+
+# Runtime logs, local secrets & transient state
+.env
+.env.*
+!.env.example
+.env.bat
+*.log
+ai-config.json
+security.json
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Runtime data directory, caches, dossiers, vaults & audit logs (never commit)
+data/
+data-kyc/
+data-osint/
+aidd-*.json
+osint-cases.json
+audit-log.json
+vault.json
+*vault*.json
+*.dpapi
+*.sealed
+
+# Third-party OSINT binaries & cloned tool repos (never commit)
+tools/
+*.exe

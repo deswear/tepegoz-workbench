@@ -1,0 +1,1014 @@
+'use strict';
+
+/**
+ * TEPEGÖZ AIDD (M30) — Corporate KYC/UBO Drill-Down, High-Risk Sector &
+ * Environmental/Social/Governance (ESR) Advisory Decision Engine.
+ *
+ * Strictly grounded in public international & Turkish standards ONLY:
+ * - FATF Recommendations 24 & 25 (2023/2024 Transparency & Beneficial Ownership)
+ * - EU AMLD6 / AMLR (Regulation (EU) 2024/1624)
+ * - MASAK Tedbirler Yönetmeliği Md. 17/A (Gerçek Faydalanıcının Tanınması)
+ * - Equator Principles IV (EP4) & IFC Performance Standards
+ * - UN Guiding Principles on Business and Human Rights (UNGP) & OECD Guidelines
+ *
+ * Zero external dependencies (Node >=22 built-ins only).
+ */
+
+const ADVISORY_DISCLAIMER =
+  'ÖN DANIŞMA NOTU / ADVISORY DISCLAIMER: Bu çıktı FATF Tavsiye 24-25, AB AMLR 2024/1624, MASAK Tedbirler Yönetmeliği Md. 17/A, ' +
+  'Equator Principles IV ve IFC Performans Standartları çerçevesinde analitik ön rehberlik sunar; nihai hukuki veya uyum kararı MLRO onayına tabidir.';
+
+function _foldTr(raw) {
+  return String(raw ?? '')
+    .toLowerCase()
+    .replace(/ı/g, 'i')
+    .replace(/İ/g, 'i')
+    .replace(/ş/g, 's')
+    .replace(/ğ/g, 'g')
+    .replace(/ü/g, 'u')
+    .replace(/ö/g, 'o')
+    .replace(/ç/g, 'c')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const ENTITY_TYPE_RULES = {
+  private_company: {
+    id: 'private_company',
+    titleTr: 'Özel Şirket (A.Ş. / Ltd. Şti. / Corp.)',
+    titleEn: 'Private Company (JSC / LLC / Corp.)',
+    standardRef: 'FATF Rec. 24, EU AMLR 2024/1624 Art. 51-58, MASAK Tedbirler Yön. Md. 17/A',
+    defaultMode: 'NATURAL_PERSON_UBO',
+    defaultThresholdPct: 25,
+    stopRuleTr: 'Yalnızca nihai gerçek kişiye (doğrudan/dolaylı pay >= %25 veya EDD için >= %10 ya da başka yollarla kontrol) ulaşıldığında durulur.',
+    stopRuleEn: 'Drill down through all intermediate holding layers until natural person(s) holding >=25% (or >=10% under EDD) or control by other means are identified.',
+    drillDownSteps: [
+      '1. Doğrudan ortaklık yapısını ve pay defteri / ticaret sicil kayıtlarını çıkar.',
+      '2. Tüzel kişi ortakların üst katmanlarını (dikey çarpım + yatay toplama) gerçek kişiye kadar kır.',
+      '3. Pay eşiği altında kalsa dahi oy hakkı, veto hakkı, yönetim atama yetkisi veya fiili kontrolü ("control by other means") kontrol et.',
+      '4. Tüm makul adımlar tüketilmesine rağmen gerçek kişi tespit edilemezse gerekçeli tüketim kaydıyla Pseudo-UBO (Üst Düzey Yönetici / SMO) ata.',
+    ],
+    pseudoUboRuleTr: 'Pseudo-UBO (SMO) YALNIZCA tüm makul tanımlama adımları tüketildikten sonra zorunlu yazılı gerekçe (exhaustion rationale) ile atanabilir.',
+    pseudoUboRuleEn: 'Pseudo-UBO (Senior Managing Official) is permitted ONLY after exhausting all reasonable UBO identification measures with mandatory written exhaustion rationale.',
+    requiredDocuments: [
+      'Güncel Ticaret Sicil Gazetesi / Kuruluş Belgesi',
+      'Onaylı Pay Defteri / Güncel Ortaklık Çizelgesi',
+      'İmza Sirküleri ve Yetkili Kimlik Belgeleri',
+      'Gerekirse Üst Katman Şirket Sicil Kayıtları & UBO Beyan Formu',
+    ],
+    pitfalls: [
+      'Dikey çarpım %25 altında kalsa bile aynı kişinin birden fazla ara şirket üzerinden yatay toplamının %25+ olması.',
+      'Hamiline yazılı pay (bearer shares) veya vekil ortak (nominee shareholder) varlığında gerçek lehtarın gizlenmesi.',
+      'Yeterli araştırma yapılmadan doğrudan Yönetim Kurulu Başkanının Pseudo-UBO yazılması.',
+    ],
+    keywords: ['private_company', 'ltd', 'limited', 'anonim', 'a.s', 'llc', 'gmbh', 'ozel sirket', 'holding'],
+  },
+
+  listed_company: {
+    id: 'listed_company',
+    titleTr: 'Borsaya Kote Şirket (Düzenlenmiş Piyasa — BIST/NYSE/LSE)',
+    titleEn: 'Regulated Market Listed Company (BIST/NYSE/NASDAQ/LSE/Euronext/Xetra)',
+    standardRef: 'FATF Rec. 24 (INR.24), EU AMLR 2024/1624 Art. 51(4), MASAK Md. 17/A',
+    defaultMode: 'EXEMPT_LISTED_STOP',
+    defaultThresholdPct: null,
+    stopRuleTr: 'Düzenlenmiş ve şeffaflık/kamuyu aydınlatma yükümlülüğüne tabi bir borsada işlem gören şirkette halka açık (dispersed free-float) paylar için ortaklık kırılımı BURADA DURUR.',
+    stopRuleEn: 'Ownership drill-down STOPS at the regulated exchange-listed entity for dispersed free-float shares, subject to verifying exchange equivalence and any >25% strategic blockholder disclosures.',
+    drillDownSteps: [
+      '1. Şirketin işlem gördüğü borsanın düzenlenmiş/eşdeğer bir piyasa (BIST, NYSE, NASDAQ, LSE, Euronext, Xetra vb.) ve aktif kote olduğunu doğrula.',
+      '2. Kamuyu aydınlatma (KAP / SEC 13D / TR-1) bildirimlerinde >%25 stratejik hakim ortak bulunup bulunmadığını kontrol et.',
+      '3. Halka açık dağınık paylar (free-float) için ek alt kırılım yapma; şirket adına işlem yapan yetkilileri ve yasal temsilcileri doğrula.',
+    ],
+    pseudoUboRuleTr: 'Borsaya kote eşdeğer şirketlerde dağınık paylar için Pseudo-UBO aranmaz; ancak >%25 blok ortak varsa açıklanan ortaklık kaydı esas alınır.',
+    pseudoUboRuleEn: 'No Pseudo-UBO fallback required for dispersed free-float of a regulated listed company; verify disclosed >25% strategic blockholders if any.',
+    requiredDocuments: [
+      'Borsa Kotasyon / ISIN & Ticker Doğrulaması (KAP / SEC EDGAR / LSE)',
+      'Kamuya Açık Büyük Ortak Bildirim Özeti',
+      'İmza Sirküleri ve İşlem Yetkilisi Kimliği',
+    ],
+    pitfalls: [
+      'Düzenlenmemiş OTC/tezgahüstü veya şeffaflık standardı yetersiz piyasalara kote şirketlere yanlışlıkla borsa muafiyeti tanınması.',
+      'Halka açık şirketin %100 bağlı ortaklığı için de kotasyon bağlantısı doğrulanmadan kırılım atlanması.',
+    ],
+    keywords: ['borsaya kote', 'halka acik', 'listed', 'bist', 'nyse', 'nasdaq', 'lse', 'euronext', 'xetra', 'borsa'],
+  },
+
+  state_owned: {
+    id: 'state_owned',
+    titleTr: 'Kamu Kurumu / KİT / Devlet İştiraki (SOE)',
+    titleEn: 'State-Owned Enterprise (SOE) / Sovereign Body',
+    standardRef: 'FATF Rec. 12 & 24, EU AMLR 2024/1624, MASAK Tedbirler Yön.',
+    defaultMode: 'SOVEREIGN_SMO_PEP',
+    defaultThresholdPct: null,
+    stopRuleTr: 'Sermaye kırılımı egemen devlet / bakanlık / kamu varlık fonu düzeyinde DURUR; ancak üst düzey yöneticiler (Genel Müdür / YK Başkanı) Pseudo-UBO olarak tanımlanır.',
+    stopRuleEn: 'Equity drill-down stops at the sovereign/ministry level; Senior Managing Officials (CEO / Board Chair) MUST be identified as Pseudo-UBO and screened as PEPs.',
+    drillDownSteps: [
+      '1. Kamu sahipliğini (Hazine/Bakanlık/Belediye/Varlık Fonu >=%50 veya kamusal kontrol) resmi mevzuat/sicil ile teyit et.',
+      '2. Egemen devlet düzeyinde gerçek kişi aranmaz — mülkiyet kırılımı burada durur.',
+      '3. Genel Müdür / Yönetim Kurulu Başkanı (Senior Managing Officials) Pseudo-UBO olarak kaydedilir ve ZORUNLU PEP taramasından geçirilir.',
+      '4. Yaptırım riski taşıyan yargı alanlarındaki KİT bağlantılarında OFAC/EU kamu sektörü yaptırım rejimlerini kontrol et.',
+    ],
+    pseudoUboRuleTr: 'Zorunlu Pseudo-UBO (SMO: Genel Müdür / YK Başkanı) + zorunlu PEP taraması uygulanır.',
+    pseudoUboRuleEn: 'Mandatory Pseudo-UBO (Senior Managing Officials) plus mandatory PEP screening is required.',
+    requiredDocuments: [
+      'Kuruluş Kanunu / Cumhurbaşkanlığı Kararnamesi veya Kamu Ortaklık Belgesi',
+      'Üst Düzey Yönetici (GM / YK Başkanı) Atama Kararı & Kimlik',
+      'PEP & Yaptırım Tarama Çıktısı',
+    ],
+    pitfalls: [
+      'KİT yöneticilerinin PEP (Siyasi Nüfuz Sahibi Kişi) taramasının atlanması.',
+      'Devlet sahipliği %50 altında olup "kamu iştiraki" beyan edilen karma şirketlerde özel ortakların gizlenmesi.',
+    ],
+    keywords: ['kamu', 'kit', 'soe', 'state owned', 'devlet istiraki', 'belediye', 'bakanlik', 'sovereign'],
+  },
+
+  regulated_fund: {
+    id: 'regulated_fund',
+    titleTr: 'Denetimli Yatırım Fonu (UCITS / SPK / SEC / AIFMD)',
+    titleEn: 'Regulated Investment Fund (UCITS / SPK / SEC / AIFMD)',
+    standardRef: 'FATF Guidance on Securities & Rec. 24, EU AMLR 2024/1624',
+    defaultMode: 'NATURAL_PERSON_UBO',
+    defaultThresholdPct: 25,
+    stopRuleTr: 'Eşdeğer otorite (SPK/CSSF/FCA/SEC) denetimindeki dağınık yatırımcılı fonda yatırımcı kırılımı fon düzeyinde durabilir; Fon Yöneticisi (GP/PYŞ) ve >=%25 (EDD >=%10) LP yatırımcılar doğrulanır.',
+    stopRuleEn: 'For widely held regulated funds under equivalent supervision, dispersed investor drill-down stops at the fund vehicle; verify Fund Manager (GP/ManCo) and any >=25% (>=10% EDD) LP holders.',
+    drillDownSteps: [
+      '1. Fonun ve Portföy Yönetim Şirketinin (PYŞ / ManCo / GP) lisansını ve denetim otoritesini doğrula.',
+      '2. Fonda >=%25 (yüksek riskte >=%10) paya sahip hakim yatırımcı (LP) bulunup bulunmadığını yatırımcı sicilinden kontrol et.',
+      '3. Dağınık tabanlı fonda yönetim/kontrolü elinde tutan Fon Yöneticisi (GP) gerçek kişilerini veya SMO\'larını doğrula.',
+    ],
+    pseudoUboRuleTr: 'Hakim LP yoksa kontrol eden Fon Yöneticisi / PYŞ üzerinden UBO veya SMO tanımlanır.',
+    pseudoUboRuleEn: 'If no controlling LP exists, identify natural persons controlling the Fund Manager / GP or SMO.',
+    requiredDocuments: [
+      'SPK / CSSF / SEC / FCA Fon Kuruluş ve İhraç Belgesi',
+      'Portföy Yönetim Şirketi (PYŞ / ManCo) Lisansı ve Yetkili Listesi',
+      'Hakim Yatırımcı (>=%25 / >=%10) Beyanı veya Dağınık Yapı Teyidi',
+    ],
+    pitfalls: [
+      'Denetimsiz offshore besleyici fonların (feeder fund) "düzenlenmiş fon" sanılarak bakılmaması.',
+      'Tek bir LP yatırımcının %25+ paya sahip olduğu "single-investor / club fund" yapılarında gerçek faydalanıcının atlanması.',
+    ],
+    keywords: ['yatirim fonu', 'regulated_fund', 'ucits', 'spk', 'aifmd', 'portfoy yonetim', 'pys'],
+  },
+
+  unregulated_fund_spv: {
+    id: 'unregulated_fund_spv',
+    titleTr: 'Denetimsiz Fon / PE / Hedge / Offshore SPV',
+    titleEn: 'Unregulated Fund / Private Equity / Hedge / Offshore SPV',
+    standardRef: 'FATF Rec. 24, EU AMLR 2024/1624 Art. 51-57',
+    defaultMode: 'NATURAL_PERSON_UBO',
+    defaultThresholdPct: 10,
+    stopRuleTr: 'Kısayol YOKTUR: Genel Ortak (GP), Yatırım Danışmanı ve >=%25 (EDD/opasite halinde >=%10) Sınırlı Ortakların (LP) tamamı gerçek kişiye kadar kırılır.',
+    stopRuleEn: 'No exemption: full look-through drill-down through General Partner (GP), Investment Manager, and >=25% (>=10% EDD) Limited Partners to natural persons.',
+    drillDownSteps: [
+      '1. Offshore/SPV kuruluş yargı alanını ve yasal yapıyı (LP, SPC, Cayman/BVI/Delaware LLC) çıkar.',
+      '2. Genel Ortak (GP) ve Yatırım Yöneticisi üzerindeki gerçek kişi kontrolünü %100 kır.',
+      '3. Tüm Sınırlı Ortakları (LP) >=%10 EDD eşiği ile incele; katmanlı ara şirketleri gerçek kişiye indir.',
+      '4. Şeffaflık sağlanamazsa veya ekonomik mantık zayıfsa EDD eskalasyonu başlat.',
+    ],
+    pseudoUboRuleTr: 'Opak/denetimsiz yapılarda kolayca Pseudo-UBO\'ya düşülmez; yalnızca gerçek kişi izi tamamen kapandığında üst düzey EDD + exhaustion rationale gerekir.',
+    pseudoUboRuleEn: 'Do not default to Pseudo-UBO lightly on opaque SPVs; escalate to EDD and require full exhaustion rationale if natural persons remain unverifiable.',
+    requiredDocuments: [
+      'Certificate of Incorporation / Good Standing & Register of Members/Directors',
+      'Limited Partnership Agreement (LPA) / Management Agreement',
+      'GP & >=%10 LP Katmanlı Sahiplik Şeması ve Doğrulama Belgeleri',
+    ],
+    pitfalls: [
+      'Yönetim payı (%0 sermaye ama %100 oy hakkı) elinde tutan GP gerçek kişilerinin gözden kaçırılması.',
+      'Nominee director/shareholder hizmeti veren kurumsal sekreterliklerin gerçek faydalanıcı sanılması.',
+    ],
+    keywords: ['spv', 'offshore', 'hedge', 'private equity', 'denetimsiz fon', 'cayman', 'bvi', 'seychelles'],
+  },
+
+  trust_foundation: {
+    id: 'trust_foundation',
+    titleTr: 'Trust / Vakıf (FATF Tavsiye 25)',
+    titleEn: 'Trust / Foundation (FATF Recommendation 25)',
+    standardRef: 'FATF Rec. 25, EU AMLR 2024/1624 Art. 58-60, MASAK Tedbirler Yön. Md. 17/A',
+    defaultMode: 'ROLE_BASED_FATF_R25',
+    defaultThresholdPct: null,
+    stopRuleTr: 'Yüzde eşiği KULLANILMAZ: FATF Tavsiye 25 uyarınca 5 rolün TAMAMI (Settlor/Kurucu, Trustee/Mütevelli, Protector/Koruyucu, Beneficiaries/Lehtarlar ve Fiili Kontrol Eden Kişi) gerçek kişiye kadar tanımlanır.',
+    stopRuleEn: 'No percentage threshold shortcut: under FATF Rec. 25, ALL 5 roles (Settlor, Trustee, Protector, Beneficiaries/Class, and any other natural person exercising effective control) must be identified.',
+    drillDownSteps: [
+      '1. Settlor (Vakfeden / Kurucu): Varlığı devreden gerçek/tüzel kişiyi (tüzel kişiyse gerçek kişiye kadar) tespit et.',
+      '2. Trustee (Mütevelli / Yediemin / Vakıf Yönetim Organı): Tüzel mütevelli varsa yöneticilerini ve kontrol eden gerçek kişileri belirle.',
+      '3. Protector (Koruyucu / Denetçi — varsa): Veto ve atama yetkisine sahip kişiyi tanımla.',
+      '4. Beneficiaries (Lehtarlar / Yararlanıcılar): Belirli lehtarları veya henüz belirlenmemişse lehtar sınıfını (class of beneficiaries) kaydet.',
+      '5. Effective Control: Trust/vakıf üzerinde nihai fiili kontrol uygulayan diğer tüm gerçek kişileri doğrula.',
+    ],
+    pseudoUboRuleTr: 'Trust ve vakıflarda Pseudo-UBO kısayolu uygulanmaz; FATF Tavsiye 25 rol tabanlı tam kimlik tespiti zorunludur.',
+    pseudoUboRuleEn: 'No Pseudo-UBO shortcut applies to trusts/foundations; full role-based FATF Rec. 25 identification is mandatory.',
+    requiredDocuments: [
+      'Trust Deed / Vakıf Senedi (Amaç, organlar ve lehtar hükümleri)',
+      '5 Rolün Tamamını İçeren Mütevelli/Kurul İmzalı Beyan ve Kimlik Belgeleri',
+      'Kurumsal Mütevelli (Corporate Trustee) Lisans ve Ortaklık Kaydı',
+    ],
+    pitfalls: [
+      'Yalnızca mütevellinin (trustee) sorulup kurucu (settlor), koruyucu (protector) ve lehtarların atlanması.',
+      'Vakıf/trust yapısına %25 pay kuralı uygulanmaya çalışılması (FATF R.25 ihlali).',
+    ],
+    keywords: ['vakif', 'trust', 'mutevelli', 'settlor', 'trustee', 'protector', 'lehtar', 'foundation'],
+  },
+
+  association_npo: {
+    id: 'association_npo',
+    titleTr: 'Dernek / Kooperatif / Kâr Amacı Gütmeyen Kuruluş (NPO)',
+    titleEn: 'Association / Cooperative / Non-Profit Organization (NPO)',
+    standardRef: 'FATF Rec. 8 & 24, MASAK Tedbirler Yön. Md. 17/A',
+    defaultMode: 'PSEUDO_UBO_SMO',
+    defaultThresholdPct: null,
+    stopRuleTr: 'Sermaye payı bulunmadığından Yönetim Kurulu Üyeleri / Başkan / Temsil Yetkilileri Pseudo-UBO (SMO) olarak tanımlanır ve TF/fon saptırma (FATF Rec. 8) kontrolü yapılır.',
+    stopRuleEn: 'No equity ownership exists -> Board Members / Executive Chair / Legal Representatives are recorded as Pseudo-UBO (SMO), plus FATF Rec. 8 terrorist-financing diversion checks.',
+    drillDownSteps: [
+      '1. Resmi Dernek/Kooperatif/Vakıf tüzüğünü ve sicil kaydını doğrula.',
+      '2. Yönetim Kurulu Başkanı ve imza yetkililerini Pseudo-UBO (SMO) olarak kaydet ve yaptırım/PEP taramasından geçir.',
+      '3. Yüksek riskli coğrafyalara sınır ötesi fon transferi varsa FATF Rec. 8 NPO/TF fon saptırma kontrollerini uygula.',
+    ],
+    pseudoUboRuleTr: 'Özsermaye ortağı olmadığı için Yönetim Kurulu Başkanı / Üst Yönetici doğrudan Pseudo-UBO (SMO) olarak atanır.',
+    pseudoUboRuleEn: 'Because associations lack equity owners, Board Chair / Senior Managing Officials serve as Pseudo-UBO (SMO).',
+    requiredDocuments: [
+      'Dernek/Kooperatif Tüzüğü ve Güncel Sicil/DERBİS Kaydı',
+      'Yönetim Kurulu Karar Defteri / Yetkili Listesi ve Kimlikleri',
+      'Bağış/Proje Fon Akışı Açıklaması (sınır ötesi işlem varsa)',
+    ],
+    pitfalls: [
+      'Sınır ötesi yardım/bağış transferlerinde nihai faydalanıcı/saha ortağı yaptırım taramasının unutulması.',
+    ],
+    keywords: ['dernek', 'kooperatif', 'npo', 'ngo', 'sivil toplum', 'association', 'cooperative', 'charity'],
+  },
+
+  partnership: {
+    id: 'partnership',
+    titleTr: 'Ortaklık (Adi / Kolektif / Komandit / LP / LLP)',
+    titleEn: 'Partnership (General / Limited / LP / LLP)',
+    standardRef: 'FATF Rec. 24, EU AMLR 2024/1624',
+    defaultMode: 'NATURAL_PERSON_UBO',
+    defaultThresholdPct: 25,
+    stopRuleTr: 'Tüm Yönetici Ortaklar (General Partners — pay %\'sinden bağımsız olarak), >=%25 (EDD >=%10) Sınırlı Ortaklar ve yönetim kontrolü sahipleri gerçek kişiye kadar belirlenir.',
+    stopRuleEn: 'Identify ALL General Partners (regardless of equity %), >=25% (>=10% EDD) Limited Partners, and any natural person exercising management control.',
+    drillDownSteps: [
+      '1. Ortaklık sözleşmesini inceleyerek General Partner (GP) ve Limited Partner (LP) ayrımını çıkar.',
+      '2. Tüm GP ortakları %0 sermaye payına sahip olsa bile tam kırılımla gerçek kişiye kadar tespit et.',
+      '3. LP ortaklar için sermaye/kâr payı >=%25 (EDD >=%10) kontrolü uygula.',
+    ],
+    pseudoUboRuleTr: 'Gerçek kişi GP/LP tespit edilemezse tüm makul adımlar tüketildikten sonra Yönetici Ortak / İdareci Pseudo-UBO yazılır.',
+    pseudoUboRuleEn: 'Escalate to Pseudo-UBO (Managing Partner) only after exhausting look-through of GP and LP layers.',
+    requiredDocuments: [
+      'Ortaklık Sözleşmesi (Partnership Agreement)',
+      'GP ve >=%25 (>=%10 EDD) LP Kimlik / Kurumsal Kırılım Belgeleri',
+    ],
+    pitfalls: [
+      '%1 paya sahip ama sınırsız yönetim yetkili General Partner\'ın %25 altında diye atlanması.',
+    ],
+    keywords: ['ortaklik', 'komandit', 'kolektif', 'adi ortaklik', 'partnership', 'llp'],
+  },
+
+  financial_institution: {
+    id: 'financial_institution',
+    titleTr: 'Finansal Kuruluş (Banka / Ödeme & E-Para / Sigorta / Aracı Kurum)',
+    titleEn: 'Financial Institution (Bank / PSP / E-Money / Insurer / Broker-Dealer)',
+    standardRef: 'FATF Rec. 13, 15 & 24, Wolfsberg CBDDQ, EU AMLR 2024/1624',
+    defaultMode: 'NATURAL_PERSON_UBO',
+    defaultThresholdPct: 25,
+    stopRuleTr: 'Lisanslı ve eşdeğer AML/CTF denetimine tabi finansal kuruluşlarda düzenleyici otorite lisansı teyit edilir; borsaya kote değilse >=%25 (>=%10 EDD) UBO kırılımı + muhabir/VASP kontrolleri yapılır.',
+    stopRuleEn: 'Verify banking/financial license and AML supervision equivalence; if not regulated-market listed, identify >=25% (>=10% EDD) UBOs and apply correspondent/PSP controls.',
+    drillDownSteps: [
+      '1. BDDK / SPK / TCMB / FCA / BaFin / Fed vb. yetkili otorite lisansını ve aktif gözetim statüsünü doğrula.',
+      '2. Şirket eşdeğer bir borsada kote ise dağınık paylar için borsa kuralı uygulanır; değilse >=%25 (yüksek riskte >=%10) UBO kırılımı yapılır.',
+      '3. Muhabir bankacılık, ödeme/e-para veya VASP iş modeli varsa AML program anketi (CBDDQ) ve shell-bank kontrolü uygula.',
+    ],
+    pseudoUboRuleTr: 'Borsaya kote değilse ve %25+ gerçek kişi yoksa tüketim gerekçesiyle Üst Yönetici (GM / Yönetim Kurulu Başkanı) Pseudo-UBO tanımlanır.',
+    pseudoUboRuleEn: 'If unlisted and no natural person meets threshold, apply SMO Pseudo-UBO only with documented exhaustion rationale.',
+    requiredDocuments: [
+      'Düzenleyici Otorite Faaliyet İzni / Lisans Belgesi',
+      'Ortaklık Yapısı / Borsa Kotasyon Kanıtı',
+      'AML/CTF Politika Özeti veya Muhabir Durum Tespit Anketi (CBDDQ)',
+    ],
+    pitfalls: [
+      'Yalnızca offshore tabela bankası ("shell bank") statüsündeki kuruluşların fiziksel varlık ve denetim kontrolünün yapılmaması.',
+      'E-para / ödeme kuruluşlarının kripto/VASP altyapısı sunup sunmadığının atlanması.',
+    ],
+    keywords: ['banka', 'odeme kurulusu', 'e-para', 'sigorta', 'araci kurum', 'finansal kurulus', 'psp', 'financial institution'],
+  },
+};
+
+const HIGH_RISK_SECTORS = [
+  {
+    id: 'crypto_vasp',
+    titleTr: 'Kripto Varlık Hizmet Sağlayıcıları (VASP / Borsa / Saklama)',
+    titleEn: 'Crypto Assets & Virtual Asset Service Providers (VASP)',
+    riskTier: 'VERY_HIGH',
+    recommendedUboThreshold: 10,
+    mandatoryEddControls: [
+      'SPK / MiCA / VASP lisans ve Travel Rule uyumluluğu doğrulaması',
+      'On-chain cüzdan taint / mikser / yaptırımlı adres taraması (Chain/Hop 0-2)',
+      'UBO eşiğinin %10\'a düşürülmesi ve kaynak/servet (SoF/SoW) incelemesi',
+    ],
+    keywords: ['kripto', 'crypto', 'vasp', 'bitcoin', 'btc', 'eth', 'blockchain', 'exchange', 'borsa token', 'stablecoin', 'defi'],
+  },
+  {
+    id: 'defense_dual_use',
+    titleTr: 'Savunma Sanayii, Silah & Çift-Kullanımlı (Dual-Use / CHPL) Ürünler',
+    titleEn: 'Defense, Arms, Military & Dual-Use (CHPL) Goods',
+    riskTier: 'VERY_HIGH',
+    recommendedUboThreshold: 10,
+    mandatoryEddControls: [
+      'İhracat kontrol lisansı (MSB / BIS / EU Dual-Use / CHPL GTİP) doğrulaması',
+      'Son kullanıcı sertifikası (End-User Certificate) ve aktarma merkezi (TBML) incelemesi',
+      'UBO eşiğinin %10\'a düşürülmesi + tüm ortak/yöneticilerde sıkı yaptırım taraması',
+    ],
+    keywords: ['savunma', 'silah', 'defense', 'weapons', 'arms', 'dual-use', 'cift kullanim', 'chpl', 'iha', 'drone', 'radar', 'muhimmat'],
+  },
+  {
+    id: 'gambling_gaming',
+    titleTr: 'Şans Oyunları, Bahis & Çevrimiçi Kumar',
+    titleEn: 'Gambling, Betting & Online Gaming',
+    riskTier: 'VERY_HIGH',
+    recommendedUboThreshold: 10,
+    mandatoryEddControls: [
+      'Yetki alanı kumar/bahis lisans doğrulaması ve yasadışı bahis kontrolü',
+      'Ödeme aracısı / yüksek hacimli nakit akışı ve chargeback analizi',
+      'UBO eşiğinin %10\'a düşürülmesi ve MLRO onayı',
+    ],
+    keywords: ['kumar', 'bahis', 'casino', 'gambling', 'betting', 'sans oyunu', 'igaming'],
+  },
+  {
+    id: 'precious_metals_dpms',
+    titleTr: 'Kıymetli Maden, Altın, Mücevher & Değerli Taşlar (DPMS)',
+    titleEn: 'Precious Metals, Gold, Diamonds & Jewellery (DPMS)',
+    riskTier: 'HIGH',
+    recommendedUboThreshold: 10,
+    mandatoryEddControls: [
+      'Menşe ve tedarik zinciri doğrulaması (LBMA / Kimberley Process / çatışma mineralleri)',
+      'Fiziki sevkiyat, rafineri faturası ve nakit eşiği kontrolleri',
+      'UBO eşiğinin %10\'a indirilmesi ve fiziksel depo/tesis teyidi',
+    ],
+    keywords: ['altin', 'kiymetli maden', 'mucevher', 'elmas', 'gold', 'precious metal', 'diamond', 'jewellery', 'dpms', 'rafineri'],
+  },
+  {
+    id: 'cash_intensive_msb',
+    titleTr: 'Nakit Yoğun İşletmeler & Döviz / Havale Büroları (MSB)',
+    titleEn: 'Cash-Intensive Businesses & Money Services Businesses (MSB)',
+    riskTier: 'HIGH',
+    recommendedUboThreshold: 10,
+    mandatoryEddControls: [
+      'Yetkili otorite (Hazine/TCMB/FinCEN) döviz/havale lisans kontrolü',
+      'Nakit yatırma hacmi ile vergi/ciro beyanı tutarlılık analizi',
+      'UBO eşiğinin %10\'a çekilmesi ve yapılandırma (smurfing) alarmları',
+    ],
+    keywords: ['doviz', 'hawala', 'msb', 'nakit yogun', 'cash intensive', 'money service', 'remittance', 'atm operator'],
+  },
+  {
+    id: 'real_estate_construction',
+    titleTr: 'Gayrimenkul, İnşaat & Büyük Altyapı Müteahhitliği',
+    titleEn: 'Real Estate, Construction & Infrastructure Contracting',
+    riskTier: 'HIGH',
+    recommendedUboThreshold: 10,
+    mandatoryEddControls: [
+      'Kaynak/Servet (SoW/SoF) ve üçüncü taraf finansman/kredi sözleşmesi teyidi',
+      'Kamu ihalesi ve PEP / rüşvet-yolsuzluk (ABAC) bağlantısı taraması',
+      'UBO eşiğinin %10\'a düşürülmesi ve proje değerleme makullük kontrolü',
+    ],
+    keywords: ['gayrimenkul', 'insaat', 'emlak', 'real estate', 'construction', 'muteahhit', 'altyapi'],
+  },
+  {
+    id: 'extractive_oil_mining',
+    titleTr: 'Madencilik, Petrol, Doğalgaz & Çıkarıcı Sanayiler',
+    titleEn: 'Extractive Industries (Mining, Oil, Gas & Refining)',
+    riskTier: 'HIGH',
+    recommendedUboThreshold: 10,
+    mandatoryEddControls: [
+      'İmtiyaz/ruhsat sahipliği ve devlet yetkilisi (PEP) rüşvet/ABAC taraması',
+      'Petrol/ürün menşe teyidi, gölge filo ve fiyat tavanı (price cap) kontrolü',
+      'UBO eşiğinin %10\'a düşürülmesi + zorunlu ESR Kategori A/B incelemesi',
+    ],
+    keywords: ['maden', 'madencilik', 'komur', 'petrol', 'dogalgaz', 'mining', 'coal', 'oil', 'gas', 'extractive', 'siyanur'],
+  },
+  {
+    id: 'maritime_shipping',
+    titleTr: 'Denizcilik, Gemi İşletmeciliği & Sınır Ötesi Lojistik',
+    titleEn: 'Maritime Shipping, Chartering & Cross-Border Logistics',
+    riskTier: 'HIGH',
+    recommendedUboThreshold: 10,
+    mandatoryEddControls: [
+      'IMO kontrol basamağı, MMSI bayrak devleti (FOC/gölge filo) ve AIS kesinti taraması',
+      'STS aktarma ve yaptırımlı liman/rota (Bandar Abbas, Tartus, Novorossiysk vb.) kontrolü',
+      'UBO eşiğinin %10\'a indirilmesi ve gemi sigorta/P&I doğrulaması',
+    ],
+    keywords: ['denizcilik', 'gemi', 'maritime', 'shipping', 'tanker', 'lojistik', 'freight', 'imo', 'mmsi'],
+  },
+  {
+    id: 'npo_charity',
+    titleTr: 'Kâr Amacı Gütmeyen Kuruluşlar, Vakıflar & Yardım Kurumları',
+    titleEn: 'Non-Profit Organizations (NPO) & Charitable Foundations',
+    riskTier: 'HIGH',
+    recommendedUboThreshold: 25,
+    mandatoryEddControls: [
+      'FATF Rec. 8 doğrultusunda terörizmin finansmanı / fon saptırma risk değerlendirmesi',
+      'Yüksek riskli bölge saha ortaklarının yaptırım taraması',
+      'Yönetim organı / mütevelli tam kimlik doğrulaması',
+    ],
+    keywords: ['hayir kurumu', 'yardim kurumu', 'bagis', 'charity', 'npo', 'ngo'],
+  },
+  {
+    id: 'luxury_art_antiques',
+    titleTr: 'Sanat Eseri, Antika & Yüksek Değerli Lüks Ticaret',
+    titleEn: 'Art, Antiquities & High-Value Luxury Goods',
+    riskTier: 'HIGH',
+    recommendedUboThreshold: 10,
+    mandatoryEddControls: [
+      'Provenans (köken geçmişi) ve serbest bölge (freeport) depolama kontrolü',
+      'Yüksek değerli alıcı/satıcı kimlik ve kaynak fon doğrulaması',
+      'UBO eşiğinin %10\'a indirilmesi',
+    ],
+    keywords: ['sanat', 'antika', 'muzayede', 'luxury', 'art', 'antiques', 'yacht', 'yat'],
+  },
+  {
+    id: 'scrap_waste_metals',
+    titleTr: 'Hurda Metal, Geri Dönüşüm & Atık Ticareti',
+    titleEn: 'Scrap Metal, Recycling & Waste Trading',
+    riskTier: 'MEDIUM',
+    recommendedUboThreshold: 25,
+    mandatoryEddControls: [
+      'Sahte fatura / KDV carousel dolandırıcılığı ve nakit ödeme kontrolü',
+      'Çevre/atık taşıma lisansı ve sınır ötesi atık sevkiyat uyumu',
+    ],
+    keywords: ['hurda', 'scrap', 'atik', 'waste', 'geri donusum', 'recycling'],
+  },
+  {
+    id: 'adult_tobacco_restricted',
+    titleTr: 'Tütün, Alkol & Kısıtlı İçerik Sektörleri',
+    titleEn: 'Tobacco, Alcohol & Restricted Content Industries',
+    riskTier: 'HIGH',
+    recommendedUboThreshold: 10,
+    mandatoryEddControls: [
+      'Özel üretim/dağıtım ruhsatı (TAPDK vb.) ve kaçakçılık/ÖTV risk kontrolü',
+      'UBO eşiğinin %10\'a düşürülmesi ve tedarik zinciri doğrulaması',
+    ],
+    keywords: ['tutun', 'sigara', 'alkol', 'tobacco', 'alcohol', 'adult'],
+  },
+];
+
+const ESR_FACTORS = [
+  {
+    id: 'coal_thermal',
+    category: 'CATEGORY_A',
+    pillar: 'environmental',
+    exclusionTrigger: false,
+    titleTr: 'Kömür Madenciliği / Termik Santral / Ağır Fosil Yakıt',
+    titleEn: 'Thermal Coal Mining / Coal-Fired Power Generation',
+    mandatoryActions: [
+      'Equator Principles IV Kategori A tam ÇED (ESIA) ve bağımsız E&S incelemesi (IESR)',
+      'Karbon yoğunluğu, iklim geçiş planı ve Paris Anlaşması uyum değerlendirmesi',
+    ],
+    keywords: ['komur', 'coal', 'termik', 'thermal power', 'linyit'],
+  },
+  {
+    id: 'deforestation_palm',
+    category: 'CATEGORY_A',
+    pillar: 'environmental',
+    exclusionTrigger: false,
+    titleTr: 'Ormansızlaşma / Tropik Kereste / Palm Yağı & Biyoçeşitlilik Kaybı',
+    titleEn: 'Deforestation / High-Conservation Timber / Palm Oil',
+    mandatoryActions: [
+      'IFC PS6 Biyoçeşitlilik & Sıfır-Ormansızlaşma (NDPE / FSC / RSPO) sertifikasyonu',
+      'Uydu/coğrafi alan doğrulaması ve bağımsız E&S aksiyon planı (ESAP)',
+    ],
+    keywords: ['ormansizlasma', 'orman', 'deforestation', 'palm', 'kereste', 'timber', 'logging'],
+  },
+  {
+    id: 'cyanide_mining',
+    category: 'CATEGORY_A',
+    pillar: 'environmental',
+    exclusionTrigger: false,
+    titleTr: 'Siyanürlü Madencilik / Atık Barajı (Tailings) & Ağır Metal Riski',
+    titleEn: 'Cyanide Leaching Mining / High-Hazard Tailings Storage',
+    mandatoryActions: [
+      'Uluslararası Siyanür Yönetim Kodu (ICMC) ve GISTM atık barajı uyum raporu',
+      'Bağımsız teknik güvenlik denetimi ve acil durum müdahale planı',
+    ],
+    keywords: ['siyanur', 'cyanide', 'tailings', 'atik baraj', 'altin madeni'],
+  },
+  {
+    id: 'controversial_weapons',
+    category: 'CATEGORY_A',
+    pillar: 'governance',
+    exclusionTrigger: true,
+    titleTr: 'Tartışmalı Silahlar (Misket Bombası, Kara Mayını, KBRN)',
+    titleEn: 'Controversial Weapons (Cluster Munitions, Anti-Personnel Mines, CBRN)',
+    mandatoryActions: [
+      'OTOMATİK HARİÇ TUTMA / İLİŞKİ REDDİ (Oslo/Ottawa/CWC/BWC sözleşmeleri gereği)',
+      'Derhal üst uyum / MLRO eskalasyonu ve işlem blokajı',
+    ],
+    keywords: ['misket', 'kara mayini', 'kimyasal silah', 'biyolojik silah', 'nukleer silah', 'controversial weapon', 'cluster munition', 'landmine'],
+  },
+  {
+    id: 'forced_child_labor',
+    category: 'CATEGORY_A',
+    pillar: 'social',
+    exclusionTrigger: true,
+    titleTr: 'Zorla Çalıştırma / Modern Kölelik / Çocuk İşçiliği',
+    titleEn: 'Forced Labor / Modern Slavery / Child Labor',
+    mandatoryActions: [
+      'OTOMATİK HARİÇ TUTMA / SIFIR TOLERANS (ILO Temel Sözleşmeleri & UNGP)',
+      'Tedarik zinciri derhal askıya alınır; MLRO ve E&S komitesine eskalasyon zorunludur',
+    ],
+    keywords: ['cocuk isci', 'zorla calistirma', 'kolelik', 'forced labor', 'child labor', 'modern slavery', 'human trafficking'],
+  },
+  {
+    id: 'indigenous_land_conflict',
+    category: 'CATEGORY_A',
+    pillar: 'social',
+    exclusionTrigger: false,
+    titleTr: 'Zorunlu Yeniden Yerleşim / Yerli Halk Hakları (FPIC) & Arazi Çatışması',
+    titleEn: 'Involuntary Resettlement / Indigenous Peoples (FPIC) & Land Conflict',
+    mandatoryActions: [
+      'IFC PS5 & PS7 kapsamında Özgür, Önceden ve Bilgilendirilmiş Rıza (FPIC) süreci',
+      'Bağımsız paydaş danışma ve şikayet mekanizması (Grievance Mechanism)',
+    ],
+    keywords: ['fpic', 'yerli halk', 'zorunlu yerlesim', 'indigenous', 'resettlement', 'land conflict', 'arazi catismasi'],
+  },
+  {
+    id: 'hazardous_spills',
+    category: 'CATEGORY_A',
+    pillar: 'environmental',
+    exclusionTrigger: false,
+    titleTr: 'Tehlikeli Kimyasal / Petrol Sızıntısı & Büyük Endüstriyel Kaza',
+    titleEn: 'Hazardous Chemical / Oil Spills & Major Industrial Pollution',
+    mandatoryActions: [
+      'IFC PS3 Kirlilik Önleme ve çevresel iyileştirme (remediation) finansal teminatı',
+      'Düzenleyici ceza geçmişi ve bağımsız çevre denetimi',
+    ],
+    keywords: ['kimyasal sizinti', 'petrol sizinti', 'zehirli atik', 'hazardous', 'oil spill', 'toxic'],
+  },
+  {
+    id: 'manufacturing_emissions',
+    category: 'CATEGORY_B',
+    pillar: 'environmental',
+    exclusionTrigger: false,
+    titleTr: 'Orta Ölçekli İmalat Emisyonları & Endüstriyel Atıksu',
+    titleEn: 'Site-Specific Manufacturing Emissions & Industrial Wastewater',
+    mandatoryActions: [
+      'EP4 Kategori B kapsamında Çevre Yönetim Planı (EMP) ve ulusal deşarj izinleri',
+      'Yıllık emisyon/atıksu uyum izlemesi',
+    ],
+    keywords: ['imalat', 'fabrika', 'emisyon', 'atiksu', 'manufacturing', 'wastewater', 'emissions'],
+  },
+  {
+    id: 'construction_site',
+    category: 'CATEGORY_B',
+    pillar: 'social',
+    exclusionTrigger: false,
+    titleTr: 'Şantiye İş Sağlığı ve Güvenliği (İSG) & Yerel Altyapı Etkisi',
+    titleEn: 'Construction Site OHS & Localized Community Impact',
+    mandatoryActions: [
+      'IFC PS2 & PS4 İSG yönetim sistemi, alt yüklenici iş güvenliği sözleşme şartları',
+      'Periyodik İSG kaza/ramak kala raporlaması',
+    ],
+    keywords: ['santiye', 'is guvenligi', 'isg', 'ohs', 'construction site'],
+  },
+  {
+    id: 'maritime_emissions',
+    category: 'CATEGORY_B',
+    pillar: 'environmental',
+    exclusionTrigger: false,
+    titleTr: 'Denizcilik Emisyonları (IMO MARPOL / Ballast / Gemi Söküm)',
+    titleEn: 'Maritime Emissions (IMO MARPOL / Ballast / Ship Recycling)',
+    mandatoryActions: [
+      'IMO MARPOL Annex VI kükürt/CII ve Hong Kong Gemi Söküm Sözleşmesi kontrolü',
+      'Mürettebat çalışma koşulları (MLC 2006) teyidi',
+    ],
+    keywords: ['marpol', 'gemi sokum', 'ballast', 'maritime emission', 'ship recycling'],
+  },
+  {
+    id: 'standard_agriculture',
+    category: 'CATEGORY_B',
+    pillar: 'environmental',
+    exclusionTrigger: false,
+    titleTr: 'Standart Tarım, Sulama & Gıda İşleme Etkileri',
+    titleEn: 'Standard Agriculture, Water Use & Agro-Processing',
+    mandatoryActions: [
+      'Su stresi ve pestisit/gübre yönetim planı incelemesi',
+      'Mevsimlik işçi çalışma koşulları teyidi',
+    ],
+    keywords: ['tarim', 'agriculture', 'sulama', 'agro', 'pestisit'],
+  },
+  {
+    id: 'cement_steel',
+    category: 'CATEGORY_B',
+    pillar: 'environmental',
+    exclusionTrigger: false,
+    titleTr: 'Çimento, Demir-Çelik & Yüksek Enerji Tüketimli Sanayi',
+    titleEn: 'Cement, Iron-Steel & Energy-Intensive Industry',
+    mandatoryActions: [
+      'CBAM (Sınırda Karbon) raporlama hazırlığı ve enerji verimliliği planı',
+      'Partikül/hava kalitesi izinlerinin doğrulanması',
+    ],
+    keywords: ['cimento', 'demir celik', 'cement', 'steel', 'cbam'],
+  },
+  {
+    id: 'low_impact_services',
+    category: 'CATEGORY_C',
+    pillar: 'governance',
+    exclusionTrigger: false,
+    titleTr: 'Düşük Çevresel/Sosyal Etkili Ofis, Yazılım & Danışmanlık Hizmetleri',
+    titleEn: 'Minimal E&S Impact Services, Software & Advisory',
+    mandatoryActions: [
+      'EP4 Kategori C: Standart yönetim beyanı dışında ilave ÇED gerekmez.',
+    ],
+    keywords: ['yazilim', 'software', 'danismanlik', 'advisory', 'low_impact_services', 'ofis'],
+  },
+];
+
+const ESR_CATEGORIES = {
+  CATEGORY_A: {
+    id: 'CATEGORY_A',
+    titleTr: 'Kategori A — Yüksek / Potansiyel Olarak Geri Döndürülemez E&S Riski',
+    titleEn: 'Category A — High / Potentially Irreversible E&S Risk',
+    descriptionTr: 'EP4 & IFC PS uyarınca tam ÇED (ESIA), bağımsız inceleme ve yönetim komitesi/MLRO eskalasyonu gerektirir.',
+    descriptionEn: 'Requires full ESIA, independent E&S review, ESAP, and senior committee/MLRO escalation under EP4 & IFC PS.',
+  },
+  CATEGORY_B: {
+    id: 'CATEGORY_B',
+    titleTr: 'Kategori B — Orta / Saha Bazlı ve Azaltılabilir E&S Riski',
+    titleEn: 'Category B — Medium / Site-Specific & Mitigable E&S Risk',
+    descriptionTr: 'İzinler, Çevre/İSG yönetim planı ve dönemsel uyum izlemesi ile yönetilebilir risk.',
+    descriptionEn: 'Manageable via permits, Environmental/OHS Management Plan (EMP), and periodic monitoring.',
+  },
+  CATEGORY_C: {
+    id: 'CATEGORY_C',
+    titleTr: 'Kategori C — Düşük / Minimal E&S Etkisi',
+    titleEn: 'Category C — Low / Minimal E&S Impact',
+    descriptionTr: 'Doğrudan belirgin çevresel/sosyal etkisi olmayan faaliyetler; ek ÇED gerekmez.',
+    descriptionEn: 'Minimal or no adverse E&S impacts; no further E&S assessment beyond screening.',
+  },
+};
+
+const SECTOR_RANK = { PROHIBITED: 4, VERY_HIGH: 3, HIGH: 2, MEDIUM: 1, LOW: 0 };
+const ESR_FACTOR_MAP = new Map(ESR_FACTORS.map((f) => [f.id, f]));
+const SECTOR_MAP = new Map(HIGH_RISK_SECTORS.map((s) => [s.id, s]));
+
+function _detectEntityTypeFromText(foldedQuery) {
+  if (!foldedQuery) return null;
+  if (/\b(vakif|trust|mutevelli|settlor|trustee|protector|foundation)\b/.test(foldedQuery)) {
+    return 'trust_foundation';
+  }
+  if (/\b(borsaya kote|halka acik|bist|nyse|nasdaq|lse|euronext|xetra|regulated market|listed company)\b/.test(foldedQuery)) {
+    return 'listed_company';
+  }
+  if (/\b(kamu kurumu|devlet istiraki|kit|soe|state owned|belediye|bakanlik)\b/.test(foldedQuery)) {
+    return 'state_owned';
+  }
+  if (/\b(denetimsiz fon|offshore spv|spv|hedge|private equity|cayman|bvi)\b/.test(foldedQuery)) {
+    return 'unregulated_fund_spv';
+  }
+  if (/\b(yatirim fonu|ucits|aifmd|spk fon|portfoy yonetim)\b/.test(foldedQuery)) {
+    return 'regulated_fund';
+  }
+  if (/\b(dernek|kooperatif|npo|ngo|sivil toplum)\b/.test(foldedQuery)) {
+    return 'association_npo';
+  }
+  if (/\b(komandit|kolektif|adi ortaklik|partnership|llp)\b/.test(foldedQuery)) {
+    return 'partnership';
+  }
+  if (/\b(banka|odeme kurulusu|e-para|sigorta|araci kurum|finansal kurulus)\b/.test(foldedQuery)) {
+    return 'financial_institution';
+  }
+  return null;
+}
+
+function evaluateKycAdvisory(input = {}) {
+  const raw = input && typeof input === 'object' ? input : {};
+  const freeTextRaw = String(raw.freeTextQuery || raw.query || '').trim();
+  const foldedQuery = _foldTr(freeTextRaw);
+  const foldedChain = _foldTr(raw.ownershipChainSummary || '');
+  const combinedText = `${foldedQuery} ${foldedChain}`.trim();
+
+  const detectedFromQuery = {
+    entityType: null,
+    sectors: [],
+    esrFactors: [],
+    flags: [],
+  };
+
+  let entityType = String(raw.entityType || '').trim();
+  if (!ENTITY_TYPE_RULES[entityType]) {
+    const detectedEnt = _detectEntityTypeFromText(combinedText);
+    if (detectedEnt) {
+      entityType = detectedEnt;
+      detectedFromQuery.entityType = detectedEnt;
+    } else {
+      entityType = 'private_company';
+    }
+  } else if (combinedText) {
+    const det = _detectEntityTypeFromText(combinedText);
+    if (det && det === entityType) {
+      detectedFromQuery.entityType = det;
+    }
+  }
+
+  const isRegulatedMarketListed =
+    Boolean(raw.isRegulatedMarketListed) ||
+    entityType === 'listed_company' ||
+    /\b(borsaya kote|halka acik|bist|nyse|nasdaq|lse|euronext|xetra)\b/.test(combinedText);
+
+  if (isRegulatedMarketListed && !raw.entityType && entityType === 'private_company') {
+    entityType = 'listed_company';
+    detectedFromQuery.entityType = 'listed_company';
+  }
+
+  const hasBearerShares =
+    Boolean(raw.hasBearerShares) || /\b(hamiline|bearer share)\b/.test(combinedText);
+  const hasNomineeShareholder =
+    Boolean(raw.hasNomineeShareholder) || /\b(nominee|vekil ortak|inancali)\b/.test(combinedText);
+  const hasControlByOtherMeans =
+    Boolean(raw.hasControlByOtherMeans) ||
+    /\b(veto hakki|oy hakki|fiili kontrol|control by other means)\b/.test(combinedText);
+
+  if (hasBearerShares) detectedFromQuery.flags.push('bearer_shares');
+  if (hasNomineeShareholder) detectedFromQuery.flags.push('nominee_shareholder');
+  if (hasControlByOtherMeans) detectedFromQuery.flags.push('control_by_other_means');
+
+  // Sector detection (explicit + free-text keywords)
+  const sectorIds = new Set();
+  const pushSector = (s) => {
+    const id = String(s || '').trim();
+    if (SECTOR_MAP.has(id)) sectorIds.add(id);
+  };
+  if (raw.sector) pushSector(raw.sector);
+  if (Array.isArray(raw.sectors)) {
+    for (const s of raw.sectors) pushSector(s);
+  }
+  if (combinedText) {
+    for (const sec of HIGH_RISK_SECTORS) {
+      if (sec.keywords.some((kw) => combinedText.includes(_foldTr(kw)))) {
+        if (!sectorIds.has(sec.id)) detectedFromQuery.sectors.push(sec.id);
+        sectorIds.add(sec.id);
+      }
+    }
+  }
+
+  const matchedSectors = [...sectorIds].map((id) => SECTOR_MAP.get(id)).filter(Boolean);
+  let highestSectorTier = 'LOW';
+  const mandatoryEddSet = new Set();
+  let sectorLowersThresholdTo10 = false;
+  for (const sec of matchedSectors) {
+    if ((SECTOR_RANK[sec.riskTier] || 0) > (SECTOR_RANK[highestSectorTier] || 0)) {
+      highestSectorTier = sec.riskTier;
+    }
+    if (sec.recommendedUboThreshold === 10) sectorLowersThresholdTo10 = true;
+    for (const ctrl of sec.mandatoryEddControls) mandatoryEddSet.add(ctrl);
+  }
+
+  // ESR detection (explicit + free-text keywords)
+  const esrIds = new Set();
+  const pushEsr = (f) => {
+    const id = String(f || '').trim();
+    if (ESR_FACTOR_MAP.has(id)) esrIds.add(id);
+  };
+  if (Array.isArray(raw.esrFactors)) {
+    for (const f of raw.esrFactors) pushEsr(f);
+  } else if (typeof raw.esrFactors === 'string' && raw.esrFactors.trim()) {
+    pushEsr(raw.esrFactors);
+  }
+  if (raw.esrFactor) pushEsr(raw.esrFactor);
+  if (combinedText) {
+    for (const f of ESR_FACTORS) {
+      if (f.keywords.some((kw) => combinedText.includes(_foldTr(kw)))) {
+        if (!esrIds.has(f.id)) detectedFromQuery.esrFactors.push(f.id);
+        esrIds.add(f.id);
+      }
+    }
+  }
+
+  const matchedEsr = [...esrIds].map((id) => ESR_FACTOR_MAP.get(id)).filter(Boolean);
+  let esrCategory = 'CATEGORY_C';
+  if (matchedEsr.some((f) => f.category === 'CATEGORY_A')) esrCategory = 'CATEGORY_A';
+  else if (matchedEsr.some((f) => f.category === 'CATEGORY_B')) esrCategory = 'CATEGORY_B';
+
+  const pillars = { environmental: [], social: [], governance: [] };
+  const exclusionTriggers = [];
+  const esrActionsSet = new Set();
+  for (const f of matchedEsr) {
+    if (pillars[f.pillar]) pillars[f.pillar].push(f.id);
+    if (f.exclusionTrigger) exclusionTriggers.push(f.id);
+    for (const act of f.mandatoryActions) esrActionsSet.add(act);
+  }
+  if (esrActionsSet.size === 0) {
+    esrActionsSet.add(ESR_CATEGORIES[esrCategory].descriptionTr);
+  }
+
+  let esrScore = 10;
+  if (exclusionTriggers.length > 0) esrScore = 100;
+  else if (esrCategory === 'CATEGORY_A') esrScore = 85;
+  else if (esrCategory === 'CATEGORY_B') esrScore = 50;
+
+  // UBO Decision Engine
+  const rule = ENTITY_TYPE_RULES[entityType] || ENTITY_TYPE_RULES.private_company;
+  const riskNorm = String(raw.riskLevel || '').trim().toUpperCase();
+  const isHighRiskContext =
+    riskNorm === 'HIGH' ||
+    riskNorm === 'CRITICAL' ||
+    riskNorm === 'VERY_HIGH' ||
+    hasBearerShares ||
+    hasNomineeShareholder ||
+    sectorLowersThresholdTo10 ||
+    esrCategory === 'CATEGORY_A' ||
+    entityType === 'unregulated_fund_spv';
+
+  let uboThresholdPct = rule.defaultThresholdPct;
+  if (uboThresholdPct !== null && isHighRiskContext) {
+    uboThresholdPct = 10;
+  }
+
+  let mode = rule.defaultMode;
+  let pseudoUboRequired = false;
+  let exhaustionRationaleRequired = false;
+
+  const hasMaxPct =
+    raw.maxEffectiveNaturalPersonPct !== undefined &&
+    raw.maxEffectiveNaturalPersonPct !== null &&
+    raw.maxEffectiveNaturalPersonPct !== '' &&
+    Number.isFinite(Number(raw.maxEffectiveNaturalPersonPct));
+  const maxPct = hasMaxPct ? Number(raw.maxEffectiveNaturalPersonPct) : null;
+  const queryAsksPseudo = /\b(pseudo[\s_-]?ubo|smo|ust yonetici|senior managing)\b/.test(combinedText);
+
+  if (entityType === 'listed_company' || (isRegulatedMarketListed && entityType === 'private_company')) {
+    mode = 'EXEMPT_LISTED_STOP';
+    uboThresholdPct = null;
+  } else if (entityType === 'state_owned') {
+    mode = 'SOVEREIGN_SMO_PEP';
+    pseudoUboRequired = true;
+    uboThresholdPct = null;
+  } else if (entityType === 'trust_foundation') {
+    mode = 'ROLE_BASED_FATF_R25';
+    uboThresholdPct = null;
+  } else if (entityType === 'association_npo') {
+    mode = 'PSEUDO_UBO_SMO';
+    pseudoUboRequired = true;
+    uboThresholdPct = null;
+  } else {
+    const threshold = uboThresholdPct || 25;
+    if ((maxPct !== null && maxPct < threshold && !hasControlByOtherMeans) || (queryAsksPseudo && maxPct === null)) {
+      mode = 'PSEUDO_UBO_SMO';
+      pseudoUboRequired = true;
+      exhaustionRationaleRequired = true;
+    } else {
+      mode = 'NATURAL_PERSON_UBO';
+    }
+  }
+
+  const requiredDocuments = [...rule.requiredDocuments];
+  const pitfalls = [...rule.pitfalls];
+  if (hasBearerShares) {
+    requiredDocuments.push('Hamiline Pay Hareketsizleştirme / MKK Kayıt Belgesi veya Saklama Sözleşmesi');
+    pitfalls.push('Hamiline yazılı hisseler fiziksel olarak devredilebildiğinden gerçek sahip doğrulanmadan işlem yapılmamalıdır.');
+  }
+  if (hasNomineeShareholder) {
+    requiredDocuments.push('Vekil Ortaklık (Nominee / Declaration of Trust) Sözleşmesi ve Asıl Lehdar Kimliği');
+    pitfalls.push('Nominee hissedarlar gerçek faydalanıcı değildir; asıl talimat veren (nominator) kimliği zorunludur.');
+  }
+  if (exhaustionRationaleRequired) {
+    requiredDocuments.push('Yazılı UBO Tüketim Gerekçesi (Exhaustion Rationale) ve SMO Atama Kaydı');
+  }
+
+  // Overall Verdict Tier
+  let tier = 'STANDARD_CDD';
+  if (highestSectorTier === 'PROHIBITED' || exclusionTriggers.length > 0) {
+    tier = 'PROHIBITED_ESCALATE';
+  } else if (isHighRiskContext || highestSectorTier === 'VERY_HIGH' || highestSectorTier === 'HIGH') {
+    tier = 'HIGH_EDD';
+  } else if (
+    esrCategory === 'CATEGORY_B' ||
+    mode === 'PSEUDO_UBO_SMO' ||
+    mode === 'SOVEREIGN_SMO_PEP' ||
+    mode === 'ROLE_BASED_FATF_R25' ||
+    highestSectorTier === 'MEDIUM'
+  ) {
+    tier = 'MEDIUM_REVIEW';
+  }
+
+  const jurisdiction = String(raw.jurisdiction || '').trim().toUpperCase().slice(0, 8);
+  const sectorLabel = matchedSectors.length ? matchedSectors.map((s) => s.id).join(', ') : 'standart';
+
+  const summaryTr =
+    tier === 'PROHIBITED_ESCALATE'
+      ? `KIRMIZI / YASAKLI TETİKLEYİCİ: ${exclusionTriggers.join(', ') || sectorLabel} nedeniyle ilişki reddi / derhal MLRO eskalasyonu gerekir.`
+      : `Karar: ${mode} (${rule.titleTr})${uboThresholdPct ? ` · UBO eşiği %${uboThresholdPct}` : ''}${matchedSectors.length ? ` · Sektör: ${sectorLabel}` : ''} · ESR: ${esrCategory}.`;
+
+  const summaryEn =
+    tier === 'PROHIBITED_ESCALATE'
+      ? `PROHIBITED / EXCLUSION TRIGGER: Immediate MLRO escalation / exit required due to ${exclusionTriggers.join(', ') || sectorLabel}.`
+      : `Mode: ${mode} (${rule.titleEn})${uboThresholdPct ? ` · UBO threshold ${uboThresholdPct}%` : ''}${matchedSectors.length ? ` · Sector: ${sectorLabel}` : ''} · ESR: ${esrCategory}.`;
+
+  const nextStepsTr = [
+    rule.stopRuleTr,
+    ...(pseudoUboRequired
+      ? [
+          exhaustionRationaleRequired
+            ? 'Pseudo-UBO (SMO) atamadan önce tüm kırılım adımlarının tüketildiğine dair yazılı gerekçe kaydet.'
+            : 'Kurumun Üst Düzey Yöneticilerini (SMO) Pseudo-UBO olarak kaydet ve PEP/yaptırım taraması yap.',
+        ]
+      : []),
+    ...(matchedSectors.length ? [`Sektörel EDD kontrollerini uygula (${matchedSectors.map((s) => s.titleTr).join('; ')}).`] : []),
+    ...(esrCategory !== 'CATEGORY_C' ? [`ESR ${esrCategory} gerekliliklerini dosya kanıtına ekle.`] : []),
+  ];
+
+  const nextStepsEn = [
+    rule.stopRuleEn,
+    ...(pseudoUboRequired
+      ? [
+          exhaustionRationaleRequired
+            ? 'Document written exhaustion rationale before falling back to Pseudo-UBO (SMO).'
+            : 'Record Senior Managing Officials (SMO) as Pseudo-UBO and run PEP/sanctions screening.',
+        ]
+      : []),
+    ...(matchedSectors.length ? [`Apply sector EDD controls (${matchedSectors.map((s) => s.titleEn).join('; ')}).`] : []),
+    ...(esrCategory !== 'CATEGORY_C' ? [`Attach ESR ${esrCategory} evidence to the compliance file.`] : []),
+  ];
+
+  return {
+    ok: true,
+    entityType,
+    jurisdiction: jurisdiction || null,
+    detectedFromQuery,
+    uboDecision: {
+      mode,
+      stopRule: rule.stopRuleTr,
+      stopRuleEn: rule.stopRuleEn,
+      uboThresholdPct,
+      drillDownSteps: [...rule.drillDownSteps],
+      pseudoUboRequired,
+      exhaustionRationaleRequired,
+      requiredDocuments,
+      pitfalls,
+    },
+    sectorAssessment: {
+      matchedSectors: matchedSectors.map((s) => ({
+        id: s.id,
+        titleTr: s.titleTr,
+        titleEn: s.titleEn,
+        riskTier: s.riskTier,
+        recommendedUboThreshold: s.recommendedUboThreshold,
+      })),
+      highestSectorTier,
+      mandatoryEddControls: [...mandatoryEddSet],
+    },
+    esrAssessment: {
+      category: esrCategory,
+      esrScore,
+      pillars,
+      exclusionTriggers,
+      mandatoryActions: [...esrActionsSet],
+    },
+    overallAdvisoryVerdict: {
+      tier,
+      summaryTr,
+      summaryEn,
+      nextStepsTr,
+      nextStepsEn,
+    },
+    disclaimer: ADVISORY_DISCLAIMER,
+  };
+}
+
+function getAdvisoryCatalog() {
+  return {
+    entityTypes: Object.values(ENTITY_TYPE_RULES).map((r) => ({
+      id: r.id,
+      titleTr: r.titleTr,
+      titleEn: r.titleEn,
+      standardRef: r.standardRef,
+      defaultMode: r.defaultMode,
+      defaultThresholdPct: r.defaultThresholdPct,
+    })),
+    highRiskSectors: HIGH_RISK_SECTORS.map((s) => ({
+      id: s.id,
+      titleTr: s.titleTr,
+      titleEn: s.titleEn,
+      riskTier: s.riskTier,
+      recommendedUboThreshold: s.recommendedUboThreshold,
+    })),
+    esrCategories: Object.values(ESR_CATEGORIES),
+    esrFactors: ESR_FACTORS.map((f) => ({
+      id: f.id,
+      category: f.category,
+      pillar: f.pillar,
+      exclusionTrigger: f.exclusionTrigger,
+      titleTr: f.titleTr,
+      titleEn: f.titleEn,
+    })),
+  };
+}
+
+module.exports = {
+  ADVISORY_DISCLAIMER,
+  ENTITY_TYPE_RULES,
+  HIGH_RISK_SECTORS,
+  ESR_FACTORS,
+  ESR_CATEGORIES,
+  ESR_RISK_RULES: {
+    categories: ESR_CATEGORIES,
+    factors: ESR_FACTORS,
+  },
+  evaluateKycAdvisory,
+  getAdvisoryCatalog,
+};

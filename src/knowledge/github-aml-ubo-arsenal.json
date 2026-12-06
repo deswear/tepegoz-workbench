@@ -1,0 +1,110 @@
+{
+  "meta": {
+    "name": "GitHub AML, Sanctions, UBO & Corporate OSINT",
+    "syncedAt": "2026-12-04",
+    "note": "Curated open-source GitHub repositories for sanctions screening, UBO/BODS graphs, adverse media, and corporate OSINT."
+  },
+  "categories": [
+    {
+      "name": "AML, Sanctions, UBO & Corporate OSINT",
+      "trName": "AML, Yaptırım, UBO ve Kurumsal OSINT (GitHub)",
+      "aliases": ["aml", "ofac", "sanctions", "ubo", "bods", "osint", "yaptirim", "uyumluluk"],
+      "count": 10,
+      "liveCount": 10,
+      "subcategories": ["Sanctions & Watchlists", "Beneficial Ownership & Graphs", "Corporate Recon & OSINT"],
+      "source": "github-aml-ubo-arsenal"
+    }
+  ],
+  "tools": [
+    {
+      "name": "Moov Watchman (moov-io/watchman)",
+      "url": "https://github.com/moov-io/watchman",
+      "category": "AML, Sanctions, UBO & Corporate OSINT",
+      "path": "AML, Sanctions, UBO & Corporate OSINT / Sanctions & Watchlists",
+      "flags": ["T", "API"],
+      "bestFor": "OFAC SDN, Consolidated, BIS ve OFAC kripto cüzdan adresi eşleştirme (Go).",
+      "description": "AML/CTF/KYC/OFAC watchlists, Jaro-Winkler, and digital currency address screening."
+    },
+    {
+      "name": "OpenSanctions Yente (opensanctions/yente)",
+      "url": "https://github.com/opensanctions/yente",
+      "category": "AML, Sanctions, UBO & Corporate OSINT",
+      "path": "AML, Sanctions, UBO & Corporate OSINT / Sanctions & Watchlists",
+      "flags": ["T", "API"],
+      "bestFor": "OpenSanctions & FollowTheMoney yerel bulk yaptırım ve PEP eşleştirme API'si.",
+      "description": "Entity resolution API for OpenSanctions datasets (OFAC, EU, UK, UN, PEPs, MASAK)."
+    },
+    {
+      "name": "FollowTheMoney (opensanctions/followthemoney)",
+      "url": "https://github.com/opensanctions/followthemoney",
+      "category": "AML, Sanctions, UBO & Corporate OSINT",
+      "path": "AML, Sanctions, UBO & Corporate OSINT / Beneficial Ownership & Graphs",
+      "flags": ["T"],
+      "bestFor": "Araştırmacı gazetecilik ve UBO varlık-ilişki grafiği veri modeli (Python).",
+      "description": "Data model and processing tools for investigative corporate ownership and asset graphs."
+    },
+    {
+      "name": "OCCRP Aleph (alephdata/aleph)",
+      "url": "https://github.com/alephdata/aleph",
+      "category": "AML, Sanctions, UBO & Corporate OSINT",
+      "path": "AML, Sanctions, UBO & Corporate OSINT / Beneficial Ownership & Graphs",
+      "flags": ["T", "API"],
+      "bestFor": "Sızıntı belgeler, ticaret sicilleri ve çapraz kurumsal ilişkiler arama motoru.",
+      "description": "Search and browse documents and corporate registries; find people and companies behind offshore leaks."
+    },
+    {
+      "name": "OpenOwnership BODS (openownership/data-standard)",
+      "url": "https://github.com/openownership/data-standard",
+      "category": "AML, Sanctions, UBO & Corporate OSINT",
+      "path": "AML, Sanctions, UBO & Corporate OSINT / Beneficial Ownership & Graphs",
+      "flags": ["API"],
+      "bestFor": "Beneficial Ownership Data Standard (BODS) açık UBO JSON veri standardı.",
+      "description": "Open standard schema for modeling multi-tier beneficial ownership and control chains."
+    },
+    {
+      "name": "BBOT (blacklanternsecurity/bbot)",
+      "url": "https://github.com/blacklanternsecurity/bbot",
+      "category": "AML, Sanctions, UBO & Corporate OSINT",
+      "path": "AML, Sanctions, UBO & Corporate OSINT / Corporate Recon & OSINT",
+      "flags": ["T"],
+      "bestFor": "Kurumsal alan adı, alt alan, e-posta ve dijital ayak izi özyinelemeli keşfi (Python).",
+      "description": "Recursive internet OSINT scanner for corporate attack surface and digital footprint discovery."
+    },
+    {
+      "name": "theHarvester (laramies/theHarvester)",
+      "url": "https://github.com/laramies/theHarvester",
+      "category": "AML, Sanctions, UBO & Corporate OSINT",
+      "path": "AML, Sanctions, UBO & Corporate OSINT / Corporate Recon & OSINT",
+      "flags": ["T"],
+      "bestFor": "Şirket alan adından kurumsal e-posta, çalışan adı ve alt alan toplama.",
+      "description": "E-mails, subdomains, hosts, and employee names OSINT harvester."
+    },
+    {
+      "name": "OWASP Amass (owasp-amass/amass)",
+      "url": "https://github.com/owasp-amass/amass",
+      "category": "AML, Sanctions, UBO & Corporate OSINT",
+      "path": "AML, Sanctions, UBO & Corporate OSINT / Corporate Recon & OSINT",
+      "flags": ["T"],
+      "bestFor": "ASN, BGP, WHOIS ve kurumsal varlık haritalama (Go).",
+      "description": "In-depth attack surface mapping and corporate infrastructure asset discovery."
+    },
+    {
+      "name": "SpiderFoot (smicallef/spiderfoot)",
+      "url": "https://github.com/smicallef/spiderfoot",
+      "category": "AML, Sanctions, UBO & Corporate OSINT",
+      "path": "AML, Sanctions, UBO & Corporate OSINT / Corporate Recon & OSINT",
+      "flags": ["T", "API"],
+      "bestFor": "200+ modüllü otomatik kurumsal/kişi OSINT korelasyon motoru.",
+      "description": "Automated OSINT tool integrating 200+ intelligence sources for entity mapping."
+    },
+    {
+      "name": "ProjectDiscovery Nuclei (projectdiscovery/nuclei)",
+      "url": "https://github.com/projectdiscovery/nuclei",
+      "category": "AML, Sanctions, UBO & Corporate OSINT",
+      "path": "AML, Sanctions, UBO & Corporate OSINT / Corporate Recon & OSINT",
+      "flags": ["T"],
+      "bestFor": "Şirket web varlıklarında sızan yapılandırma/panel/afişe iz tespiti (Go).",
+      "description": "Fast template-based security and exposure scanner for corporate web assets."
+    }
+  ]
+}

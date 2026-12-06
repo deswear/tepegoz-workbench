@@ -1,0 +1,825 @@
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title">
+        <span>TEPEGÖZ</span>
+      </div>
+    </div>
+    <div class="topbar-utils">
+      <a class="btn-link btn-sm surface-link" id="navSurfaceKyc" href="/kyc">Kurumsal Uyum</a>
+      <a class="btn-link btn-sm surface-link" id="navSurfaceOsint" href="/osint">Dijital İz</a>
+      <button type="button" class="btn-sm" id="supWorkspaceToggleBtn">Gelişmiş</button>
+      <button type="button" class="btn-sm" id="aiddLangToggleBtn">TR / EN</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="workspace-shell calm-mode" id="workspaceShell">
+      <nav class="tabs nav-rail" id="supTabs" role="tablist" aria-label="Çalışma Alanı Sekmeleri">
+        <div class="section-kicker kyc-only" id="kickerKyc">KURUMSAL UYUM</div>
+        <button type="button" class="tab-btn kyc-only" data-tab="aidd" role="tab" aria-selected="false" aria-controls="paneAidd">
+          <span id="navTabAiddLbl">Gerçek Faydalanıcı &amp; Yaptırım</span>
+        </button>
+
+        <div class="section-kicker osint-only" id="kickerOsint">DİJİTAL İZ (AÇIK KAYNAK)</div>
+        <button type="button" class="tab-btn active osint-only" data-tab="dossier" role="tab" aria-selected="true" aria-controls="paneDossier">
+          <span id="navTabDossierLbl">Dijital İz Dosyası</span>
+        </button>
+        <button type="button" class="tab-btn osint-only" data-tab="truth" role="tab" aria-selected="false" aria-controls="paneTruth">
+          <span>Doğrulama Katmanları</span>
+        </button>
+        <button type="button" class="tab-btn osint-only pruned-tab" data-tab="timeline" role="tab" aria-selected="false" aria-controls="paneTimeline">
+          <span>Takvim &amp; Zaman Çizelgesi</span>
+        </button>
+        <button type="button" class="tab-btn osint-only pruned-tab" data-tab="graph" role="tab" aria-selected="false" aria-controls="paneGraph">
+          <span>Varlık Grafiği</span>
+        </button>
+        <button type="button" class="tab-btn osint-only pruned-tab" data-tab="neural" role="tab" aria-selected="false" aria-controls="paneNeural">
+          <span>Sinir Ağı (8→12→6)</span>
+        </button>
+
+        <div class="section-kicker">ARAÇLAR &amp; KASA</div>
+        <button type="button" class="tab-btn" data-tab="tools" role="tab" aria-selected="false" aria-controls="paneTools">
+          <span id="navTabToolsLbl">EXIF &amp; API Kasası</span>
+        </button>
+      </nav>
+
+      <div class="workspace-main">
+        <section class="universal-shell" id="universalShell" aria-label="Evrensel Akıllı Mod">
+          <div class="search-head">
+            <div class="row">
+              <span class="universal-heading" id="universalTitle">Ne kontrol etmek istiyorsun?</span>
+              <span class="badge hidden" id="universalIntentBadge">Hazır</span>
+            </div>
+            <div class="row">
+              <button type="button" class="btn-sm btn-ghost kyc-only" id="glossaryToggleBtn">Terim Rehberi</button>
+              <button type="button" class="btn-sm btn-ghost" id="universalToggleBtn">Daralt</button>
+            </div>
+          </div>
+          <div class="universal-body">
+            <div class="glossary-drawer hidden kyc-only" id="glossaryDrawer" aria-label="Sade Bankacılık Terim Rehberi">
+              <div class="row row-between">
+                <span class="fw-700" id="glossaryTitle">Sade Terim Rehberi</span>
+              </div>
+              <div class="glossary-grid">
+                <div class="glossary-item"><span class="glossary-term">GLEIF / LEI (Küresel Şirket Sicili)</span>Dünya çapındaki şirketlerin 20 haneli uluslararası sicil kodu (LEI) ile ana/bağlı şirket kayıtlarını yayımlayan küresel sicil vakfı.</div>
+                <div class="glossary-item"><span class="glossary-term">UBO (Gerçek Faydalanıcı)</span>Şirketin %25 ve üzeri (yüksek riskte %10+) payına veya nihai kontrolüne sahip gerçek kişi.</div>
+                <div class="glossary-item"><span class="glossary-term">Pseudo-UBO (Üst Düzey Yönetici)</span>Gerçek kişi ortak tespit edilemediğinde veya eşiği aşan ortak yoksa dosyaya alınan Genel Müdür / Yönetim Kurulu Başkanı.</div>
+                <div class="glossary-item"><span class="glossary-term">PEP (Siyasi Nüfuz Sahibi)</span>Kamuda üst düzey görev yapan veya yapmış kişi ile birinci derece yakınları (sıkı inceleme gerektirir).</div>
+                <div class="glossary-item"><span class="glossary-term">ESR (Çevresel ve Sosyal Risk)</span>Şirketin faaliyetinin doğa, iklim, iş sağlığı veya yerel topluluk üzerinde yol açabileceği risk seviyesi (Kategori A/B/C).</div>
+                <div class="glossary-item"><span class="glossary-term">EDD (Sıkılaştırılmış İnceleme)</span>Yüksek riskli sektör, ülke veya ortaklık yapısında ek belge (gelir/servet kaynağı, üst yönetici onayı) istenmesi.</div>
+              </div>
+            </div>
+            <div class="guided-grid kyc-only" id="guidedTasksGrid" aria-label="Hızlı Görev Seçimi">
+              <button type="button" class="guided-card active" data-guided-task="entity">
+                <span class="guided-card-title" id="guidedTitleEntity">Şirket / Kişi</span>
+              </button>
+              <button type="button" class="guided-card" data-guided-task="ubo-builder">
+                <span class="guided-card-title" id="guidedTitleUbo">Ortaklık Şeması</span>
+              </button>
+              <button type="button" class="guided-card" data-guided-task="advisory">
+                <span class="guided-card-title" id="guidedTitleAdv">Sektör &amp; Risk</span>
+              </button>
+              <button type="button" class="guided-card" data-guided-task="payment-crypto">
+                <span class="guided-card-title" id="guidedTitlePay">IBAN / Havale / Kripto</span>
+              </button>
+            </div>
+            <div class="search-bar">
+              <input type="text" id="universalInput" class="flex-2" placeholder="Örn: Apple Inc., Sberbank, TR33..., VKN veya SWIFT metni..." autocomplete="off" />
+              <button type="button" class="primary" id="universalRunBtn">Kontrol Et</button>
+              <button type="button" class="hidden" id="universalStopBtn">Durdur</button>
+            </div>
+            <div class="doc-dropzone kyc-only" id="docUploadZone">
+              <input type="file" id="docUploadInput" class="hidden" multiple accept=".pdf,.docx,.txt,.csv,.json,.xml,.eml,.md,.mt103,.fin,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff" />
+              <span id="docUploadLbl">1–6 belge / fotoğraf bırakın veya Ctrl+V ile yapıştırın (PDF, DOCX, JPG, PNG)</span>
+              <div class="row">
+                <button type="button" class="btn-sm" id="docUploadBtn">Belge Seç</button>
+                <button type="button" class="btn-sm btn-ghost" id="docUploadSampleBtn">Örnek Dene</button>
+              </div>
+            </div>
+            <div class="doc-dropzone osint-only" id="osintExifQuickZone">
+              <input type="file" id="osintExifQuickInput" class="hidden" accept="image/jpeg,image/png,image/webp,image/gif" />
+              <span id="osintExifQuickLbl">Fotoğraf bırakın veya Ctrl+V ile yapıştırın (EXIF / GPS / SHA-256)</span>
+              <button type="button" class="btn-sm" id="osintExifQuickBtn">Fotoğraf Seç</button>
+            </div>
+            <div class="ubo-builder hidden kyc-only" id="uboBuilderCard" aria-label="Kodsuz Ortaklık Şeması Kurucu">
+              <div class="row row-between">
+                <span class="fw-700" id="uboBuilderTitle">Kodsuz Ortaklık (UBO) Şeması Kurucu</span>
+                <div class="row">
+                  <button type="button" class="btn-sm" id="uboBuilderSampleBtn">Örnek Doldur</button>
+                  <button type="button" class="btn-sm" id="uboBuilderAddRowBtn">+ Ortak Ekle</button>
+                </div>
+              </div>
+              <div class="row">
+                <input type="text" id="uboBuilderCompany" class="flex-2" placeholder="Hedef Şirket Adı (örn. Yıldız Lojistik A.Ş.)" />
+                <input type="text" id="uboBuilderCountry" class="w-sm" maxlength="3" placeholder="Ülke (TR)" value="TR" />
+                <select id="uboBuilderThreshold" class="w-md" aria-label="Ortaklık Eşiği">
+                  <option value="25">Eşik: %25 (Standart)</option>
+                  <option value="10">Eşik: %10 (Sıkı İnceleme)</option>
+                </select>
+              </div>
+              <div class="stack" id="uboBuilderRows"></div>
+              <div class="action-bar">
+                <button type="button" class="primary" id="uboBuilderRunBtn">Şemayı Çiz &amp; Tara</button>
+              </div>
+            </div>
+            <div class="guided-advisory-bar hidden kyc-only" id="guidedAdvisoryBar" aria-label="Hızlı Kırılım ve ESR Danışmanı">
+              <div class="row row-between">
+                <span class="fw-700" id="guidedAdvTitle">Hızlı Kırılım, Pseudo-UBO &amp; Çevresel-Sosyal Risk (ESR) Danışmanı</span>
+              </div>
+              <div class="row">
+                <select id="guidedAdvEntity" class="flex-1" aria-label="Şirket Türü">
+                  <option value="private_company">Özel Şirket (A.Ş. / Ltd. Şti.)</option>
+                  <option value="listed_company">Borsaya Kote Şirket (Halka Açık)</option>
+                  <option value="state_owned">Kamu Kurumu / KİT</option>
+                  <option value="regulated_fund">Denetimli Yatırım Fonu</option>
+                  <option value="unregulated_fund_spv">Denetimsiz Fon / Offshore Yapı</option>
+                  <option value="trust_foundation">Vakıf / Trust</option>
+                  <option value="association_npo">Dernek / Kooperatif</option>
+                  <option value="partnership">Adi / Komandit Ortaklık</option>
+                  <option value="financial_institution">Finansal Kuruluş (Banka / Ödeme)</option>
+                </select>
+                <select id="guidedAdvSector" class="flex-1" aria-label="Sektör Seçimi">
+                  <option value="">Standart Sektör</option>
+                  <option value="crypto_vasp">Kripto Varlık / Borsa (%10 Eşik)</option>
+                  <option value="defense_dual_use">Savunma &amp; Çift Kullanım (%10 Eşik)</option>
+                  <option value="precious_metals_dpms">Kıymetli Maden / Mücevherat (%10 Eşik)</option>
+                  <option value="extractive_oil_mining">Madencilik &amp; Petrol</option>
+                  <option value="real_estate_construction">İnşaat &amp; Gayrimenkul</option>
+                  <option value="maritime_shipping">Denizcilik &amp; Armatörlük</option>
+                  <option value="cash_intensive_msb">Nakit Yoğun / Ödeme</option>
+                  <option value="npo_charity">Kâr Amacı Gütmeyen Kuruluş</option>
+                </select>
+                <select id="guidedAdvEsr" class="flex-1" aria-label="Çevresel ve Sosyal Risk Etkeni">
+                  <option value="">Çevresel-Sosyal Risk Yok / Düşük</option>
+                  <option value="coal_thermal">Kömür / Termik Santral (Kat. A)</option>
+                  <option value="deforestation_palm">Ormansızlaşma / Kereste (Kat. A)</option>
+                  <option value="cyanide_mining">Siyanür / Atık Barajı Madenciliği (Kat. A)</option>
+                  <option value="forced_child_labor">Zorla / Çocuk İşçiliği Riski (Kat. A)</option>
+                  <option value="manufacturing_emissions">Sanayi Emisyonu / Üretim (Kat. B)</option>
+                  <option value="construction_site">Büyük Altyapı / Şantiye (Kat. B)</option>
+                </select>
+                <button type="button" class="primary" id="guidedAdvRunBtn">Kararı Göster</button>
+              </div>
+            </div>
+            <div class="row">
+              <span class="muted-xs" id="universalPresetsLbl">Örnekler:</span>
+              <button type="button" class="chip kyc-only" data-universal-preset="Apple Inc.">Apple Inc.</button>
+              <button type="button" class="chip kyc-only" data-universal-preset="Sberbank">Sberbank</button>
+              <button type="button" class="chip kyc-only" data-universal-preset="TR330006100519786457841326">IBAN Örneği</button>
+              <button type="button" class="chip kyc-only" data-universal-preset="0x8589427373D6D84E98730D7795D8f6f8731FDA16">Kripto Cüzdan</button>
+              <button type="button" class="chip kyc-only" data-universal-preset="{1:F01ISBKTRISXXXX0000000001}{2:I103SABRRUMMXXXXN}{4:&#10;:20:SYNTH-MT103-001&#10;:32A:261205USD485000,00&#10;:50K:SYNTHETIC TRANSIT LOGISTICS LTD&#10;:57A:SABRRUMMXXX&#10;:59:NORTHERN MARITIME SUPPLY LLC&#10;:70:HS 8542.31 IMO 9123453&#10;-}">SWIFT MT103</button>
+              <button type="button" class="chip kyc-only" data-universal-preset="vakıf pseudo ubo esr">Vakıf Örneği</button>
+              <button type="button" class="chip osint-only" data-universal-preset="example.com">example.com</button>
+              <button type="button" class="chip osint-only" data-universal-preset="1.1.1.1">1.1.1.1 (IP)</button>
+              <button type="button" class="chip osint-only" data-universal-preset="CVE-2024-3094">CVE-2024-3094</button>
+              <button type="button" class="chip osint-only" data-universal-preset="@torproject">@torproject</button>
+            </div>
+            <div class="live-strip hidden" id="universalLiveProgress" aria-live="polite"></div>
+            <div class="universal-verdict hidden" id="universalVerdictCard">
+              <div class="row row-between">
+                <div class="row">
+                  <span class="badge ok" id="universalTrafficPill">DÜŞÜK RİSK — TEMİZ</span>
+                  <span class="fw-700" id="universalVerdictHeadline"></span>
+                </div>
+                <div class="action-bar">
+                  <a class="btn-link btn-sm hidden" id="universalCrossSurfaceLink" href="/osint">Dijital İz'de Aç →</a>
+                  <button type="button" class="btn-sm kyc-only" id="universalSaveLedgerBtn">Deftere Kaydet</button>
+                  <button type="button" class="btn-sm" id="universalCopyMemoBtn">Notu Kopyala</button>
+                  <button type="button" class="btn-sm kyc-only" id="universalPdfBtn">PDF İndir</button>
+                  <button type="button" class="primary btn-sm" id="universalOpenDetailBtn">Detay →</button>
+                  <button type="button" class="btn-sm btn-ghost" id="universalClearBtn">Temizle</button>
+                </div>
+              </div>
+              <div class="risk-flags-strip" id="universalRiskFlags"></div>
+              <div class="universal-rows">
+                <div class="universal-cell">
+                  <span class="universal-cell-lbl" id="universalWhatFoundLbl">Risk Özeti</span>
+                  <span class="universal-cell-val" id="universalWhatFoundVal">-</span>
+                </div>
+                <div class="universal-cell">
+                  <span class="universal-cell-lbl" id="universalMeaningLbl">Kırılım &amp; Gerçek Faydalanıcı (UBO)</span>
+                  <span class="universal-cell-val" id="universalMeaningVal">-</span>
+                </div>
+                <div class="universal-cell">
+                  <span class="universal-cell-lbl" id="universalSectorEsrLbl">Sektör &amp; Çevresel-Sosyal Risk (ESR)</span>
+                  <span class="universal-cell-val" id="universalSectorEsrVal">-</span>
+                </div>
+                <div class="universal-cell">
+                  <span class="universal-cell-lbl" id="universalNextStepLbl">İstenecek Belgeler &amp; Aksiyon</span>
+                  <span class="universal-cell-val" id="universalNextStepVal">-</span>
+                </div>
+              </div>
+              <div class="findings-feed hidden" id="universalFindingsList"></div>
+              <div class="svg-box universal-ubo-box hidden" id="universalUboWrap">
+                <div class="card-head universal-ubo-head">
+                  <span id="universalUboTitle">Ortaklık &amp; Gerçek Faydalanıcı (UBO) Şeması</span>
+                  <span class="badge cyan" id="universalUboBadge">Otomatik Şema</span>
+                </div>
+                <svg id="universalUboSvg" viewBox="0 0 860 260" role="img" aria-label="Ortaklık ve Gerçek Faydalanıcı Şeması"></svg>
+              </div>
+            </div>
+            <div class="live-strip" id="universalLiveStatusBar">
+              <div class="row kyc-only">
+                <span class="badge" id="universalFeedPill">Listeler kontrol ediliyor...</span>
+                <button type="button" class="btn-sm btn-ghost" id="universalSyncBtn">Listeleri Güncelle</button>
+              </div>
+              <div class="row osint-only">
+                <span class="badge ok" id="universalOsintStatusPill">Canlı Açık Kaynak Motorları Hazır</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="calm-footer-link">
+          <button type="button" class="btn-ghost" id="supOpenWorkspaceBtn">Uzman Görünümünü Aç →</button>
+        </div>
+
+        <section class="search-shell" id="supSearchShell">
+          <div class="search-head">
+            <div class="search-head-label">
+              <span id="supSearchTitleLbl">Dijital İz Arama</span>
+              <span class="badge mono hidden" id="supSearchTargetPreview"></span>
+            </div>
+            <div class="row">
+              <span class="badge mono" id="supShaBadge">SHA-256: -</span>
+              <button type="button" class="btn-sm btn-ghost" id="supBtnOpenToolsTab">Araçlar &amp; Kasa</button>
+              <button type="button" class="btn-sm" id="supSearchToggleBtn">Daralt</button>
+            </div>
+          </div>
+          <div class="search-body">
+            <div class="search-bar">
+              <input type="text" id="supInput" placeholder="E-posta, @kullanıcı adı, +90 telefon, domain, IP, CVE, isim veya deepweb:sorgu yaz..." autocomplete="off" />
+              <select id="supTypeSelect" aria-label="Hedef Tipi">
+                <option value="">Otomatik Algıla (Tam Tarama)</option>
+                <option value="email">E-posta</option>
+                <option value="username">Kullanıcı Adı</option>
+                <option value="phone">Telefon</option>
+                <option value="domain">Domain</option>
+                <option value="ip">IP Adresi</option>
+                <option value="cve">CVE Zafiyeti</option>
+                <option value="deepweb">Darknet / Deepweb</option>
+                <option value="query">Kişi / Genel Web Sorgusu</option>
+              </select>
+              <button type="button" class="primary" id="supScanBtn">Tara</button>
+              <button type="button" id="supExportMdBtn" disabled>MD İndir</button>
+              <button type="button" id="supExportJsonBtn" disabled>JSON</button>
+            </div>
+            <div class="row row-between">
+              <div class="row">
+                <span class="muted-xs">Örnek Hedefler:</span>
+                <button type="button" class="chip" data-sup-preset="analist@example.com">analist@example.com</button>
+                <button type="button" class="chip" data-sup-preset="@torvalds">@torvalds</button>
+                <button type="button" class="chip" data-sup-preset="+90 532 123 45 67">+90 532 123 45 67</button>
+                <button type="button" class="chip" data-sup-preset="github.com">github.com</button>
+                <button type="button" class="chip" data-sup-preset="1.1.1.1">1.1.1.1</button>
+                <button type="button" class="chip" data-sup-preset="CVE-2024-3094">CVE-2024-3094</button>
+                <button type="button" class="chip" data-sup-preset="deepweb:ransomware">deepweb:ransomware</button>
+              </div>
+            </div>
+            <div id="supStatusText" class="muted-sm">Hazır.</div>
+            <div class="row hidden" id="supStagesRow"></div>
+          </div>
+        </section>
+
+        <section class="pane active" id="paneDossier">
+          <div class="kpi-grid" id="supKpiGrid"></div>
+          <div class="cards-grid" id="supDossierCards"></div>
+        </section>
+
+        <section class="pane" id="paneTruth">
+          <div class="cards-grid" id="supTruthCards"></div>
+        </section>
+
+        <section class="pane" id="paneTimeline">
+          <div class="cards-grid" id="supTimelineCards"></div>
+        </section>
+
+        <section class="pane" id="paneGraph">
+          <div class="svg-box"><svg id="supGraphSvg" viewBox="0 0 840 430" role="img" aria-label="Varlık İlişki Grafiği"></svg></div>
+          <div class="cards-grid" id="supFactsSummary"></div>
+        </section>
+
+        <section class="pane" id="paneNeural">
+          <div class="svg-box"><svg id="supNeuralSvg" viewBox="0 0 800 420" role="img" aria-label="8-12-6 MLP Diyagramı"></svg></div>
+          <div class="cards-grid" id="supNeuralCards"></div>
+        </section>
+
+        <section class="pane" id="paneAidd">
+          <div class="card feed-ribbon">
+            <div class="card-head">
+              <span id="aiddFeedCardTitle">Resmi Uyum Listeleri (16 Kaynak · Yerel İndeks)</span>
+              <div class="row">
+                <span class="badge" id="aiddFeedStatusBadge">Önbellek kontrol ediliyor...</span>
+                <span class="badge mono" id="aiddFeedShaBadge">SHA-256: -</span>
+                <button type="button" class="btn-sm" id="aiddSyncBtn">Listeleri Güncelle</button>
+              </div>
+            </div>
+            <div class="kv-list muted-xs" id="aiddFeedSummary">OFAC, UN, EU, UK, CH, TR MASAK/TER, Interpol, FBI, PEP ve Dünya Bankası listeleri yerelde indekslenir.</div>
+          </div>
+
+          <div class="subnav" id="aiddSubNav" role="tablist" aria-label="Kurumsal Uyum Alt Modülleri">
+            <button type="button" class="subnav-btn active" data-aidd-sub="core" role="tab" aria-selected="true">Temel Uyum &amp; Ortaklık</button>
+            <button type="button" class="subnav-btn" data-aidd-sub="advisory" role="tab" aria-selected="false">Kırılım &amp; ÇSR Danışmanı</button>
+            <button type="button" class="subnav-btn" data-aidd-sub="cases" role="tab" aria-selected="false">Vakalar &amp; Dört Göz</button>
+            <button type="button" class="subnav-btn" data-aidd-sub="batch" role="tab" aria-selected="false">Toplu Tarama &amp; Bağ Ağı</button>
+            <button type="button" class="subnav-btn" data-aidd-sub="payments" role="tab" aria-selected="false">Ödeme, TBML &amp; Vergi</button>
+            <button type="button" class="subnav-btn pruned-tab" data-aidd-sub="crypto" role="tab" aria-selected="false">Kripto İz &amp; Ticaret Sicili</button>
+            <button type="button" class="subnav-btn pruned-tab" data-aidd-sub="ledger" role="tab" aria-selected="false">Denetim Defteri &amp; Karne</button>
+            <button type="button" class="subnav-btn pruned-tab" data-aidd-sub="all" role="tab" aria-selected="false">Tümü</button>
+          </div>
+
+          <div class="aidd-subpane active" data-aidd-subpane="core">
+            <div class="split-2">
+              <div class="card">
+                <div class="card-head">
+                  <span>Kurumsal Uyum &amp; Çok Katmanlı Gerçek Faydalanıcı (UBO) Analizi</span>
+                </div>
+                <div class="row">
+                  <input type="text" id="aiddCompanyInput" class="flex-2" placeholder="Şirket / Kurum Adı (örn. Kuzey Yıldızı Lojistik A.Ş.)" />
+                  <input type="text" id="aiddCountryInput" class="w-sm" placeholder="Ülke Kodu (örn. TR)" maxlength="3" />
+                  <input type="text" id="aiddLeiInput" class="flex-1" placeholder="LEI / Sicil No (isteğe bağlı)" />
+                </div>
+                <div class="row">
+                  <input type="text" id="aiddDomainInput" class="flex-1" placeholder="Kurumsal Alan Adı (isteğe bağlı, örn. microsoft.com)" />
+                  <select id="aiddThresholdSelect" aria-label="Gerçek Faydalanıcı Eşiği">
+                    <option value="25">Ortaklık Eşiği: %25 (Standart İnceleme)</option>
+                    <option value="10">Ortaklık Eşiği: %10 (Sıkılaştırılmış İnceleme / Yüksek Risk)</option>
+                  </select>
+                </div>
+                <textarea id="aiddStructureInput" placeholder="Ortaklık Zinciri (isteğe bağlı, her satır bir bağ):&#10;Apex Holding Ltd [CY, entity] -> Hedef Kurum A.Ş. : 60%&#10;John Doe [GB, person] -> Apex Holding Ltd : 50%&#10;Jane Smith [TR, person, director] -> Hedef Kurum A.Ş. : 10% [voting, board_control]"></textarea>
+                <div class="row">
+                  <span class="muted-xs">Hazır Senaryolar:</span>
+                  <button type="button" class="chip" id="aiddPresetOfac50Btn">Sentetik Yaptırım %50 + Offshore Zinciri</button>
+                  <button type="button" class="chip" id="aiddPresetMicrosoftBtn">Microsoft Corp (Canlı Sicil)</button>
+                  <button type="button" class="chip" id="aiddPresetQuickScreenBtn">Hızlı Yaptırım İsim Taraması</button>
+                </div>
+                <div class="action-bar">
+                  <button type="button" class="primary" id="aiddAssessBtn">Kurumsal Uyum + Ortaklık Tara</button>
+                  <button type="button" id="aiddCorpReconBtn">Kurumsal Alan Adı Keşfi</button>
+                  <button type="button" id="aiddSendAiddToLedgerBtn">Denetim Defterine İşle</button>
+                </div>
+                <div class="export-bar">
+                  <span class="export-bar-lbl">Rapor &amp; Dışa Aktarım</span>
+                  <label class="export-toggle" for="aiddExportIncludeLedger">
+                    <input type="checkbox" id="aiddExportIncludeLedger" />
+                    <span id="aiddExportIncludeLedgerLbl">Denetim Defteri Mührünü Ekle</span>
+                  </label>
+                  <button type="button" class="btn-sm" id="aiddExportPdfBtn" disabled>PDF İndir</button>
+                  <button type="button" class="btn-sm" id="aiddExportSvgBtn" disabled>Ortaklık Şeması (SVG)</button>
+                  <button type="button" class="btn-sm" id="aiddExportHtmlBtn" disabled>Yönetici Raporu (Yazdır)</button>
+                  <button type="button" class="btn-sm" id="aiddExportBodsBtn" disabled>Sahiplik Verisi (JSON)</button>
+                  <button type="button" class="btn-sm" id="aiddExportSarBtn" disabled>Şüpheli İşlem Taslağı</button>
+                  <button type="button" class="btn-sm" id="aiddExportMdBtn" disabled>Özet Rapor (MD)</button>
+                  <button type="button" class="btn-sm" id="aiddExportJsonBtn" disabled>Ham Veri (JSON)</button>
+                </div>
+                <div id="aiddStatusText" class="muted-sm">Şirket bilgisi ve varsa ortaklık zincirini girip kurum taramasını başlatın.</div>
+                <div class="kv-list" id="aiddCorpReconResult"></div>
+                <div class="kv-list hidden" id="aiddSarPreview"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <span>Hızlı İsim &amp; Kurum Taraması (Yaptırım · Siyasi Nüfuz · Olumsuz Basın)</span>
+                </div>
+                <div class="row">
+                  <input type="text" id="aiddScreenInput" class="flex-2" placeholder="Kişi, kurum, gemi veya pasaport/LEI ID..." />
+                  <select id="aiddScreenCategory" aria-label="Tarama Kapsamı">
+                    <option value="ALL">Tümü (Yaptırım + TER + PEP + Yasaklı + AMS)</option>
+                    <option value="SANCTIONS">Yalnız Yaptırım (OFAC/EU/UK/CH/UN/MASAK)</option>
+                    <option value="TER">Yalnız TER (MASAK/İçişleri/Interpol/FBI/SDGT)</option>
+                    <option value="PEP">Yalnız PEP (TBMM/CIA/BM/AB/ABD + Wikidata)</option>
+                    <option value="DEBARMENT">Yalnız İhale Yasaklı (World Bank)</option>
+                    <option value="AMS_ONLY">Yalnız Canlı AMS &amp; Sorgu Paketi</option>
+                  </select>
+                  <select id="aiddScreenType" aria-label="Varlık Tipi">
+                    <option value="">Tüm Tipler</option>
+                    <option value="entity">Kurum / Şirket</option>
+                    <option value="individual">Gerçek Kişi</option>
+                    <option value="vessel">Gemi</option>
+                  </select>
+                  <input type="text" id="aiddScreenCountry" class="w-xs" placeholder="Ülke (TR)" maxlength="3" />
+                  <button type="button" class="primary" id="aiddScreenBtn">Tam Tara</button>
+                </div>
+                <div class="kv-list" id="aiddScreenResult">Anlık Yaptırım, TER, PEP, Dünya Bankası İhale Yasağı, Canlı AMS (Bing News EN/TR + Wikipedia + Wikidata) ve Boolean uyum sorguları burada listelenir.</div>
+              </div>
+            </div>
+
+            <div class="kpi-grid" id="aiddKpiGrid"></div>
+            <div class="card" id="aiddUboGraphWrap">
+              <div class="card-head">
+                <span>Ortaklık ve Gerçek Faydalanıcı (UBO) Şeması</span>
+                <span class="badge cyan" id="aiddUboGraphBadge">Canlı SVG</span>
+              </div>
+              <div class="svg-box"><svg id="aiddUboSvg" viewBox="0 0 860 450" role="img" aria-label="Çok Katmanlı UBO Ortaklık Ağacı"></svg></div>
+            </div>
+            <div class="cards-grid" id="aiddCardsGrid"></div>
+          </div>
+
+          <div class="aidd-subpane" data-aidd-subpane="cases">
+            <div class="card">
+              <div class="card-head">
+                <span>Kayıtlı Vakalar &amp; Değişiklik Karşılaştırma (Sürekli İzleme)</span>
+                <div class="row">
+                  <span class="badge" id="aiddGoodGuyBadge">Temiz İşaretlenen: 0</span>
+                  <button type="button" id="aiddPkycBtn">Değişiklikleri Yeniden Tara</button>
+                  <button type="button" id="aiddRefreshDossiersBtn">Yenile</button>
+                </div>
+              </div>
+              <div class="row" id="aiddCompareBar">
+                <select id="aiddCompareBaseSelect" class="flex-1" aria-label="Baz AIDD Dosyası">
+                  <option value="">Baz Vaka Seç...</option>
+                </select>
+                <select id="aiddCompareTargetSelect" class="flex-1" aria-label="Hedef AIDD Dosyası">
+                  <option value="">Karşılaştırılacak Vaka Seç...</option>
+                </select>
+                <button type="button" class="primary" id="aiddCompareBtn">Vakaları Karşılaştır (Diff)</button>
+              </div>
+              <div class="kv-list" id="aiddCompareResult"></div>
+              <div class="kv-list" id="aiddPkycResult"></div>
+              <div class="kv-list" id="aiddDossiersList"></div>
+            </div>
+
+            <div class="split-2">
+              <div class="card">
+                <div class="card-head">
+                  <span>Vaka Yönetimi &amp; Dört Göz Onay Akışı (Hazırlayan–Onaylayan + Kanıt Zinciri)</span>
+                  <div class="row">
+                    <span class="badge" id="aiddCaseSlaBadge">SLA: -</span>
+                    <span class="badge mono" id="aiddCaseChainBadge">SHA-256: -</span>
+                    <button type="button" class="primary btn-sm" id="aiddCaseOpenBtn">Aktif Dosyadan Vaka Aç</button>
+                    <button type="button" class="btn-sm" id="aiddCaseRefreshBtn">Yenile</button>
+                  </div>
+                </div>
+                <div class="kv-list" id="aiddCaseListWrap">Kayıtlı uyum vakası bulunmuyor.</div>
+                <div class="kv-list" id="aiddCaseDetailWrap"></div>
+                <div class="row">
+                  <input type="text" id="aiddEvidenceTitle" class="flex-1" placeholder="Kanıt başlığı (örn. Ticaret Sicili Özeti)" />
+                  <input type="text" id="aiddEvidenceSummary" class="flex-2" placeholder="Kanıt özeti / bulgu" />
+                  <input type="text" id="aiddEvidenceActor" class="w-sm" placeholder="Analist No" />
+                  <button type="button" id="aiddEvidenceAddBtn" disabled>Kanıt Ekle</button>
+                </div>
+                <div class="row">
+                  <input type="text" id="aiddMakerId" class="w-sm" placeholder="Hazırlayan (örn. analist-1)" />
+                  <select id="aiddMakerRec" aria-label="Hazırlayan Önerisi">
+                    <option value="APPROVE_ONBOARD">Müşteri Kabulünü Onayla</option>
+                    <option value="APPROVE_WITH_EDD">Sıkılaştırılmış İnceleme (EDD) ile Onayla</option>
+                    <option value="REJECT_EXIT">Reddet / İlişkiyi Sonlandır</option>
+                    <option value="ESCALATE_SAR">Şüpheli İşlem Bildirimi (MASAK/SAR)</option>
+                    <option value="FALSE_POSITIVE_CLOSE">Yanlış Alarm Olarak Kapat</option>
+                  </select>
+                  <input type="text" id="aiddMakerRationale" class="flex-1" placeholder="Hazırlayan gerekçesi..." />
+                  <button type="button" id="aiddMakerSubmitBtn" disabled>Dört Göz Onayına Gönder</button>
+                </div>
+                <div class="row">
+                  <input type="text" id="aiddCheckerId" class="w-md" placeholder="Onaylayan (farklı kişi!)" />
+                  <select id="aiddCheckerAction" aria-label="Onaylayan Kararı">
+                    <option value="APPROVE">Onayla</option>
+                    <option value="RETURN_TO_MAKER">Hazırlayana İade Et</option>
+                    <option value="REJECT">Reddet</option>
+                    <option value="ESCALATE_SAR">Şüpheli İşlem Olarak Sevk Et</option>
+                  </select>
+                  <input type="text" id="aiddCheckerRationale" class="flex-1" placeholder="Onaylayan karar gerekçesi..." />
+                  <button type="button" class="primary" id="aiddCheckerApproveBtn" disabled>Onaylayan Kararını Kaydet</button>
+                  <button type="button" id="aiddCaseVerifyBtn" disabled>Zinciri Doğrula</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <span>Sürekli Müşteri İzleme Listesi</span>
+                  <div class="row">
+                    <button type="button" class="primary btn-sm" id="aiddWatchSweepBtn">Sürekli Müşteri İzleme Çalıştır</button>
+                  </div>
+                </div>
+                <div class="row">
+                  <input type="text" id="aiddWatchName" class="flex-2" placeholder="İzlenecek kişi veya şirket adı..." />
+                  <input type="number" id="aiddWatchCadence" class="w-xs" min="1" max="365" value="30" placeholder="Gün" />
+                  <button type="button" id="aiddWatchAddBtn">İzlemeye Ekle</button>
+                </div>
+                <div class="kv-list" id="aiddWatchSweepResult"></div>
+                <div class="kv-list" id="aiddWatchListWrap">Sürekli pKYC izleme listesi boş.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="aidd-subpane" data-aidd-subpane="batch">
+            <div class="split-2">
+              <div class="card">
+                <div class="card-head">
+                  <span>Toplu Portföy Taraması (Batch CSV / JSON · Maks. 200 Varlık)</span>
+                </div>
+                <div class="row">
+                  <input type="file" id="aiddBatchFileInput" accept=".csv,.json,text/csv,application/json" />
+                </div>
+                <textarea id="aiddBatchInput" placeholder="CSV (ilk satır başlık: name,type,jurisdiction,domain,wallet) veya JSON dizisi yapıştırın...&#10;name,type,jurisdiction,domain&#10;Bosphorus Maritime A.S.,entity,TR,bosphorus.example&#10;Sergey Ivanov,individual,RU,"></textarea>
+                <div class="action-bar">
+                  <button type="button" class="primary" id="aiddBatchRunBtn">Toplu Tara</button>
+                  <button type="button" id="aiddBatchCsvBtn" disabled>CSV İndir</button>
+                  <button type="button" id="aiddBatchJsonBtn" disabled>JSON İndir</button>
+                </div>
+                <div class="kpi-grid" id="aiddBatchKpiGrid"></div>
+                <div class="kv-list" id="aiddBatchTableWrap"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <span>Çapraz-Vaka İstihbarat Ağı</span>
+                  <div class="row">
+                    <button type="button" class="primary btn-sm" id="aiddNetworkRunBtn">Tüm Vakaları Çapraz Bağla</button>
+                    <button type="button" class="btn-sm" id="aiddNetworkSvgBtn" disabled>Ağ SVG İndir</button>
+                  </div>
+                </div>
+                <div class="svg-box" id="aiddNetworkGraphWrap">
+                  <svg id="aiddNetworkSvg" viewBox="0 0 860 360" role="img" aria-label="Çapraz Vaka İstihbarat Ağı"></svg>
+                </div>
+                <div class="kv-list" id="aiddNetworkDetails">Kayıtlı AIDD dosyaları arasında ortak UBO, yaptırım, IP, domain, e-posta ve LEI bağlarını tespit etmek için butona basın.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="aidd-subpane" data-aidd-subpane="payments">
+            <div class="card">
+              <div class="card-head">
+                <span id="aiddPaymentTitle">SWIFT MT103 / ISO 20022 &amp; Ticari Aklama (TBML) / Gölge Filo Tarama</span>
+                <div class="row">
+                  <select id="aiddPaymentFormat" aria-label="Mesaj Formatı">
+                    <option value="auto">Otomatik Algıla (MT103 / pacs.008 / Metin)</option>
+                    <option value="mt103">SWIFT MT103</option>
+                    <option value="pacs008">ISO 20022 pacs.008 XML</option>
+                    <option value="text">Ticari Fatura / Konşimento Metni</option>
+                  </select>
+                  <button type="button" class="chip" id="aiddPaymentSampleMt103Btn">Sentetik MT103</button>
+                  <button type="button" class="chip" id="aiddPaymentSamplePacsBtn">Sentetik pacs.008</button>
+                  <button type="button" class="primary" id="aiddPaymentRunBtn">Ödeme / Ticari Aklama Tara</button>
+                  <button type="button" class="btn-sm" id="aiddSendPaymentToLedgerBtn">Denetim Defterine İşle</button>
+                </div>
+              </div>
+              <textarea id="aiddPaymentInput" placeholder="SWIFT MT103, ISO 20022 pacs.008 XML veya ticari fatura / konşimento metni (BIC, IMO, MMSI, uçak kuyruk no, HS/GTİP) yapıştırın..."></textarea>
+              <div class="kv-list" id="aiddPaymentResultWrap">SWIFT MT103, ISO 20022 pacs.008, BIC yaptırım/ülke riski, IMO kontrol hanesi &amp; MMSI gölge filo, uçak kuyruk no ve çift-kullanım HS/GTİP tarama sonuçları burada görünür.</div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <span id="aiddCompTitle">Finansal Kimlik Doğrulama (IBAN/LEI/VKN) &amp; Vergi Uyumu (FATCA–CRS)</span>
+                <div class="row">
+                  <button type="button" class="chip" id="aiddCompSampleBtn">Sentetik Vergi Uyumu Örneği</button>
+                  <button type="button" class="primary" id="aiddCompRunBtn">Kimlik &amp; Vergi Uyumu Kontrol Et</button>
+                  <button type="button" class="btn-sm" id="aiddSendCompToLedgerBtn">Denetim Defterine İşle</button>
+                </div>
+              </div>
+              <div class="row">
+                <input type="text" id="aiddCompIban" class="flex-2" placeholder="IBAN (örn. TR330006100519786457841326)" />
+                <input type="text" id="aiddCompLei" class="flex-1" placeholder="LEI (20 karakter ISO 17442)" />
+                <input type="text" id="aiddCompVkn" class="w-sm" placeholder="VKN (10 hane)" />
+              </div>
+              <div class="row">
+                <input type="text" id="aiddCompTaxRes" class="flex-1" placeholder="Beyan Vergi İkametgâhları (örn. TR, DE)" />
+                <select id="aiddCompUsDeclared" aria-label="ABD Kişisi Beyanı">
+                  <option value="false">ABD Kişisi Beyanı: Hayır</option>
+                  <option value="true">ABD Kişisi Beyanı: Evet</option>
+                </select>
+                <input type="text" id="aiddCompBirthCountry" class="w-md" placeholder="Doğum Ülkesi (örn. TR / US)" />
+                <input type="text" id="aiddCompPhone" class="w-md" placeholder="Telefon (örn. +90... / +1...)" />
+              </div>
+              <textarea id="aiddCompDocText" placeholder="Opsiyonel: KYC / öz beyan belge metnini yapıştırın (IBAN, BIC, LEI, VKN, MERSİS ve ABD/CRS göstergeleri otomatik çıkarılır)..."></textarea>
+              <div class="kv-list" id="aiddCompResultWrap">IBAN (ISO 13616 mod-97), LEI (ISO 17442 mod-97), GİB VKN / NVİ TCKN / MERSİS doğrulama ve IRS FATCA + OECD CRS makullük sonuçları burada gösterilir.</div>
+            </div>
+          </div>
+
+          <div class="aidd-subpane" data-aidd-subpane="crypto">
+            <div class="split-2">
+              <div class="card">
+                <div class="card-head">
+                  <span id="aiddCryptoTitle">Çok Adımlı Kripto Fon İzleyici (BTC / ETH / TRX)</span>
+                  <div class="row">
+                    <button type="button" class="chip" id="aiddCryptoSampleBtn">Yaptırımlı Adres Örneği</button>
+                    <button type="button" class="btn-sm" id="aiddCryptoSvgBtn" disabled>Akış Şeması İndir</button>
+                    <button type="button" class="btn-sm" id="aiddSendCryptoToLedgerBtn">Denetim Defterine İşle</button>
+                  </div>
+                </div>
+                <div class="row">
+                  <input type="text" id="aiddCryptoAddr" class="flex-2" placeholder="BTC (bc1/1/3), ETH (0x...) veya TRX (T...) cüzdan adresi..." />
+                  <select id="aiddCryptoHops" aria-label="Tarama Derinliği (Hop)">
+                    <option value="0">Hop 0 (Doğrudan OFAC)</option>
+                    <option value="1">Hop 1 (Doğrudan Karşı Taraf)</option>
+                    <option value="2" selected>Hop 2 (Çok Adımlı Taint)</option>
+                  </select>
+                  <button type="button" class="primary" id="aiddCryptoTraceBtn">Kripto İzle</button>
+                </div>
+                <div class="svg-box" id="aiddCryptoGraphWrap">
+                  <svg id="aiddCryptoSvg" viewBox="0 0 860 280" role="img" aria-label="Kripto Multi-Hop Fon Akış Grafiği"></svg>
+                </div>
+                <div class="kv-list" id="aiddCryptoResultWrap">BTC, ETH ve TRX cüzdanları için Hop 0/1/2 OFAC yaptırım ve mikser maruziyeti analizi burada görünür.</div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <span id="aiddRegTitle">Canlı Küresel Şirket Sicili &amp; Ortaklık Ağacı (GLEIF / SEC)</span>
+                  <div class="row">
+                    <button type="button" class="btn-sm" id="aiddRegSvgBtn" disabled>Sicil Şeması İndir</button>
+                  </div>
+                </div>
+                <div class="row">
+                  <input type="text" id="aiddRegLei" class="flex-1" placeholder="20 Haneli LEI Sicil Kodu (isteğe bağlı, örn. HWUPKR0MPOU8FGXBT394)" />
+                  <input type="text" id="aiddRegQuery" class="flex-1" placeholder="Şirket Adı (örn. Apple Inc.)" />
+                  <button type="button" class="primary" id="aiddRegRunBtn">Sicil Ağacını Çöz</button>
+                </div>
+                <div class="svg-box" id="aiddRegGraphWrap">
+                  <svg id="aiddRegSvg" viewBox="0 0 860 280" role="img" aria-label="GLEIF Otomatik Kurumsal UBO Ağacı"></svg>
+                </div>
+                <div class="kv-list" id="aiddRegResultWrap">GLEIF (Küresel Tüzel Kişi Kimlik Vakfı) ve SEC kayıtlarından şirketin ana/bağlı şirket ortaklık ağacını otomatik çıkarır.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="aidd-subpane" data-aidd-subpane="ledger">
+            <div class="split-2">
+              <div class="card">
+                <div class="card-head">
+                  <span id="aiddLedgerTitle">Soruşturma Denetim Defteri (Tam Kapsam Zinciri)</span>
+                  <div class="row">
+                    <span class="badge mono" id="aiddLedgerChainBadge">SHA-256: -</span>
+                    <span class="badge" id="aiddLedgerProofBadge">Durum: -</span>
+                  </div>
+                </div>
+                <div class="row">
+                  <input type="text" id="aiddLedgerInvId" class="flex-1" placeholder="Soruşturma ID (örn. INV-2026-001)" />
+                  <input type="text" id="aiddLedgerSubject" class="flex-2" placeholder="Kurum / Kişi Adı (yeni kayıt için)" />
+                </div>
+                <div class="row">
+                  <select id="aiddLedgerCheckKey" class="flex-1" aria-label="Kontrol Anahtarı">
+                    <option value="sanctions_ofac_un_eu">Yaptırım Listesi Taraması (OFAC/UN/EU/MASAK)</option>
+                    <option value="pep_check">Siyasi Nüfuz Sahibi (PEP) Kontrolü</option>
+                    <option value="adverse_media">Olumsuz Basın Taraması</option>
+                    <option value="ubo_ownership_50pct">Gerçek Faydalanıcı (UBO) &amp; %50 Kuralı</option>
+                    <option value="identifier_checksum">Finansal Kimlik Doğrulama (IBAN/LEI/VKN)</option>
+                    <option value="corp_recon_dns">Kurumsal Alan Adı &amp; Altyapı Keşfi</option>
+                    <option value="swift_tbml">Ödeme Mesajı &amp; Ticari Aklama (TBML)</option>
+                    <option value="fatca_crs">Vergi Uyumu (FATCA / CRS)</option>
+                    <option value="crypto_taint">Kripto Fon İzleme</option>
+                    <option value="registry_gleif_sec">Ticaret Sicili &amp; Ortaklık Ağacı</option>
+                  </select>
+                  <select id="aiddLedgerStatus" class="w-md" aria-label="Kapsam Durumu">
+                    <option value="checked_no_hit">Kontrol Edildi — Eşleşme Yok</option>
+                    <option value="hit">Eşleşme Bulundu (İnceleme Gerekli)</option>
+                    <option value="inconclusive">Sonuç Kesin Değil</option>
+                    <option value="skipped">Atlandı</option>
+                    <option value="pending">Bekliyor</option>
+                  </select>
+                </div>
+                <div class="row">
+                  <input type="text" id="aiddLedgerRationale" class="flex-2" placeholder="Gerekçe / kanıt özeti (eşleşme çözümlemesi için en az 8 karakter)..." />
+                </div>
+                <div class="action-bar">
+                  <button type="button" class="primary" id="aiddLedgerRecordBtn">Kapsam Kaydet</button>
+                  <button type="button" id="aiddLedgerVerifyBtn">Denetim Defterini Doğrula</button>
+                </div>
+                <div class="kv-list" id="aiddLedgerWrap">Soruşturma kapsam durumu, eksik kontroller, çözülmemiş eşleşme kayıtları ve değiştirilemez SHA-256 zincir doğrulaması burada görünür.</div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <span id="aiddEvalTitle">Doğruluk Karnesi (Kesinlik / Duyarlılık / F1 / Yanlış Alarm)</span>
+                  <span class="badge" id="aiddEvalGateBadge">Kalite Kapısı: Bekleniyor</span>
+                </div>
+                <div class="action-bar">
+                  <button type="button" class="primary" id="aiddEvalRunBtn">Doğruluk Karnesi Çalıştır</button>
+                </div>
+                <div class="kv-list" id="aiddEvalWrap">4 altın test paketi (Fonetik/Transliterasyon, Ödeme/Ticari Aklama, Vergi Kimliği, Kripto Çok Adımlı İzleme) için çevrimdışı doğruluk metrikleri burada listelenir.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="aidd-subpane" data-aidd-subpane="advisory" id="aiddSubAdvisory">
+            <div class="card">
+              <div class="card-head">
+                <span id="aiddAdvTitle">KYC &amp; Gerçek Faydalanıcı Danışmanı · Sektör · Çevresel-Sosyal Risk (ESR)</span>
+                <span class="badge" id="aiddAdvBadge">Danışman Hazır</span>
+              </div>
+              <div class="row">
+                <select id="aiddAdvEntityType" class="flex-1" aria-label="Tüzel Kişi Türü">
+                  <option value="private_company">Özel Şirket (A.Ş. / Ltd. Şti.)</option>
+                  <option value="listed_company">Borsaya Kote Şirket (Regulated Market)</option>
+                  <option value="state_owned">Kamu Kurumu / KİT (SOE)</option>
+                  <option value="regulated_fund">Denetimli Yatırım Fonu (UCITS/SPK/AIFMD)</option>
+                  <option value="unregulated_fund_spv">Denetimsiz Fon / PE / Hedge / Offshore SPV</option>
+                  <option value="trust_foundation">Trust / Vakıf (FATF Rec. 25)</option>
+                  <option value="association_npo">Dernek / Kooperatif / NPO</option>
+                  <option value="partnership">Ortaklık (Adi / Komandit / LP / LLP)</option>
+                  <option value="financial_institution">Finansal Kuruluş (Banka / Ödeme / Sigorta)</option>
+                </select>
+                <input type="number" id="aiddAdvMaxPct" class="w-md" min="0" max="100" step="1" placeholder="Maks. Gerçek Kişi %" />
+                <input type="text" id="aiddAdvCountry" class="w-sm" maxlength="3" placeholder="Ülke (TR)" />
+              </div>
+              <div class="row">
+                <select id="aiddAdvSector" class="flex-1" aria-label="Sektör Riski">
+                  <option value="">Sektör Seç (Opsiyonel)</option>
+                  <option value="crypto_vasp">Kripto Varlık Hizmet Sağlayıcı (VASP)</option>
+                  <option value="defense_dual_use">Savunma Sanayi &amp; Çift Kullanım</option>
+                  <option value="gambling_gaming">Şans Oyunları &amp; Bahis</option>
+                  <option value="precious_metals_dpms">Kıymetli Madenler &amp; Mücevherat (DPMS)</option>
+                  <option value="cash_intensive_msb">Nakit Yoğun / Ödeme &amp; MSB</option>
+                  <option value="real_estate_construction">Gayrimenkul &amp; İnşaat</option>
+                  <option value="extractive_oil_mining">Madencilik, Petrol &amp; Doğal Kaynak</option>
+                  <option value="maritime_shipping">Denizcilik &amp; Armatörlük</option>
+                  <option value="npo_charity">Kar Amacı Gütmeyen Kuruluş (NPO)</option>
+                  <option value="luxury_art_antiques">Sanat, Antika &amp; Lüks Emtia</option>
+                  <option value="scrap_waste_metals">Hurda Metal &amp; Atık Ticareti</option>
+                  <option value="adult_tobacco_restricted">Kısıtlı Tüketim / Tütün</option>
+                </select>
+                <select id="aiddAdvEsr" class="flex-1" aria-label="ESR Faktörü">
+                  <option value="">ESR / Çevresel-Sosyal Etken (Opsiyonel)</option>
+                  <option value="coal_thermal">Kömür Madenciliği / Termik Santral (Cat-A)</option>
+                  <option value="deforestation_palm">Ormansızlaşma / Palm Yağı / Kereste (Cat-A)</option>
+                  <option value="cyanide_mining">Siyanür / Atık Barajı Madenciliği (Cat-A)</option>
+                  <option value="controversial_weapons">Tartışmalı Silahlar (Cat-A)</option>
+                  <option value="forced_child_labor">Zorla / Çocuk İşçiliği (Cat-A)</option>
+                  <option value="indigenous_land_conflict">Yerel Topluluk / Arazi İhtilafı (Cat-A)</option>
+                  <option value="hazardous_spills">Tehlikeli Kimyasal / Petrol Sızıntısı (Cat-A)</option>
+                  <option value="manufacturing_emissions">İmalat / Endüstriyel Emisyon (Cat-B)</option>
+                  <option value="construction_site">İnşaat / Altyapı Sahası (Cat-B)</option>
+                  <option value="maritime_emissions">Denizcilik Emisyon / Balast (Cat-B)</option>
+                  <option value="low_impact_services">Düşük Etki / Yazılım &amp; Danışmanlık (Cat-C)</option>
+                </select>
+              </div>
+              <div class="row">
+                <label class="chk-pill" for="aiddAdvBearer"><input type="checkbox" id="aiddAdvBearer" /> <span id="aiddAdvBearerLbl">Hamiline Pay</span></label>
+                <label class="chk-pill" for="aiddAdvNominee"><input type="checkbox" id="aiddAdvNominee" /> <span id="aiddAdvNomineeLbl">Vekil Ortak (Nominee)</span></label>
+                <label class="chk-pill" for="aiddAdvControl"><input type="checkbox" id="aiddAdvControl" /> <span id="aiddAdvControlLbl">Başka Yollarla Kontrol</span></label>
+              </div>
+              <div class="row">
+                <input type="text" id="aiddAdvQuery" class="flex-2" placeholder="Doğal dil sorusu yazın (örn. vakıf pseudo ubo, kömür madeni esr, borsaya kote kırılım)..." />
+              </div>
+              <div class="row">
+                <span class="muted-xs" id="aiddAdvPresetsLbl">Hazır Senaryolar:</span>
+                <button type="button" class="chip" id="aiddAdvPresetListedBtn">Borsaya Kote Kırılım</button>
+                <button type="button" class="chip" id="aiddAdvPresetPseudoBtn">Üst Düzey Yönetici (Pseudo-UBO)</button>
+                <button type="button" class="chip" id="aiddAdvPresetTrustBtn">Vakıf / Trust (Rol Bazlı)</button>
+                <button type="button" class="chip" id="aiddAdvPresetEsrBtn">Madencilik + ÇSR Kat. A</button>
+              </div>
+              <div class="action-bar">
+                <button type="button" class="primary" id="aiddAdvRunBtn">Danışmanlık Analizi Çalıştır</button>
+                <button type="button" id="aiddSendAdvToLedgerBtn">Denetim Defterine İşle</button>
+              </div>
+              <div class="kv-list" id="aiddAdvResultWrap">Tüzel kişi türü, ortaklık eşiği, Pseudo-UBO / SMO kuralı, yüksek riskli sektör ve Equator/IFC ESR kategorisi burada değerlendirilir.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="pane" id="paneTools">
+          <div class="cards-grid">
+            <div class="card osint-only">
+              <div class="card-head"><span>Görsel EXIF, GPS &amp; pHash Adli Analizi</span></div>
+              <div class="kv-list">
+                <div>JPEG, PNG, WebP veya GIF yükle; kamera modeli, tarih, koordinat (GPS + harita linki), SHA-256 ve pHash hesaplanır.</div>
+              </div>
+              <input type="file" id="supExifInput" accept="image/jpeg,image/png,image/webp,image/gif" />
+              <div class="kv-list" id="supExifResult"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><span>DPAPI API Anahtar Kasası (Opsiyonel Pro Motorlar)</span></div>
+              <div class="kv-list">
+                <div>HIBP, EmailRep, Hunter, Shodan, VirusTotal veya OpenSanctions anahtarlarını yerel DPAPI ile mühürle; asla düz metin saklanmaz.</div>
+              </div>
+              <div class="row">
+                <select id="supKeyProvider">
+                  <option value="hibp">HIBP v3</option>
+                  <option value="emailrep">EmailRep.io</option>
+                  <option value="hunter">Hunter.io</option>
+                  <option value="virustotal">VirusTotal</option>
+                  <option value="opensanctions">OpenSanctions</option>
+                  <option value="companies_house">UK Companies House</option>
+                  <option value="opencorporates">OpenCorporates</option>
+                  <option value="shodan">Shodan</option>
+                </select>
+                <input type="password" id="supKeyValue" class="flex-1" placeholder="API Anahtarı yapıştır..." />
+                <button type="button" class="primary" id="supSaveKeyBtn">Mühürle &amp; Kaydet</button>
+              </div>
+              <div class="kv-list" id="supKeysList"></div>
+            </div>
+
+            <div class="card osint-only">
+              <div class="card-head"><span>Kayıtlı Vakalar Arşivi</span><button type="button" id="supRefreshCasesBtn">Yenile</button></div>
+              <div class="kv-list" id="supCasesList"></div>
+            </div>
+
+            <div class="card osint-only">
+              <div class="card-head">
+                <span>Kurulu Motor Envanteri</span>
+                <div class="row">
+                  <span class="badge" id="supToolsSummaryBadge">Motorlar yükleniyor...</span>
+                  <span class="badge violet" id="supEngineCountBadge">-</span>
+                </div>
+              </div>
+              <div class="kv-list" id="supEnginesList"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="supToast"></div>
+

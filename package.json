@@ -1,0 +1,21 @@
+{
+  "name": "tepegoz",
+  "version": "7.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "TEPEGÖZ v7 — Zero-dependency Corporate KYC/AIDD/ESR & OSINT Intelligence Platform",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "start:kyc": "node -e \"process.env.TEPEGOZ_APP_MODE='kyc';process.env.PORT=process.env.PORT||'4546';require('./server.js')\"",
+    "start:osint": "node -e \"process.env.TEPEGOZ_APP_MODE='osint';process.env.PORT=process.env.PORT||'4547';require('./server.js')\"",
+    "test": "node scripts/run-tests.js",
+    "e2e": "node tests/e2e/run-e2e.js",
+    "eval": "node eval/run-eval.js",
+    "mcp": "node src/mcp/tepegoz-mcp.js",
+    "check": "node -e \"const fs=require('fs'),path=require('path'),cp=require('child_process');function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory()&&e.name!=='node_modules'&&e.name!=='.git')walk(p);else if(e.isFile()&&e.name.endsWith('.js')){const r=cp.spawnSync(process.execPath,['--check',p],{stdio:'inherit'});if(r.status!==0)process.exit(r.status||1);}}}walk('.');\""
+  }
+}
