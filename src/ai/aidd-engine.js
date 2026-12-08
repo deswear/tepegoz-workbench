@@ -52,6 +52,37 @@ const STAGE_RULES = [
 
 const ADVERSE_MEDIA_PATTERNS = AMS_KEYWORD_RULES.map((r) => new RegExp(r.re.source, "i"));
 
+const AMS_METHODOLOGY_STANDARD = "Wolfsberg Group NNS FAQs (2022) · ACAMS Disposition Framework · FATF Predicate Offenses · RDC/GRID";
+
+const AMS_DISPOSITION_CODES = Object.freeze([
+  { code: "FP-HOM", kind: "FALSE_POSITIVE", labelTr: "Adaş / İsim Çakışması (Farklı Kişi/Şirket)", labelEn: "Homonym / Name Mismatch" },
+  { code: "FP-THR", kind: "FALSE_POSITIVE", labelTr: "Mağdur / Üçüncü Taraf / Dolaylı Atıf", labelEn: "Victim / Third-Party / Bystander Mention" },
+  { code: "FP-CIV", kind: "FALSE_POSITIVE", labelTr: "Ticari/Hukuki Uyuşmazlık (Mali Suç Değil)", labelEn: "Civil / Non-Financial Crime Matter" },
+  { code: "FP-STA", kind: "FALSE_POSITIVE", labelTr: "Eski Kayıt (5+ Yıl, Hüküm Yok)", labelEn: "Stale Historical Record (>5y, No Conviction)" },
+  { code: "FP-DUP", kind: "FALSE_POSITIVE", labelTr: "Mükerrer Haber", labelEn: "Duplicate Alert" },
+  { code: "FP-SRC", kind: "FALSE_POSITIVE", labelTr: "Doğrulanmamış / Düşük Güvenilirlikli Kaynak", labelEn: "Low-Credibility / Unverified Source" },
+  { code: "TP-ESC", kind: "TRUE_POSITIVE", labelTr: "Gerçek Eşleşme — Uyum Görevlisine Sevk (Md. 26/A)", labelEn: "True Match — Escalate to Compliance Officer" },
+]);
+
+const FATF_PREDICATE_MAP = Object.freeze({
+  TER: { tr: "FATF Öncül Suç: Terör ve Terörizmin Finansmanı (6415 S.K.)", en: "FATF Predicate: Terrorism & Terrorist Financing" },
+  SAN: { tr: "FATF R.6/R.7: Yaptırım İhlali ve Malvarlığı Dondurma", en: "FATF R.6/R.7: Sanctions Evasion & Asset Freeze" },
+  MLD: { tr: "FATF Öncül Suç: Suçtan Kaynaklanan Malvarlığı Değerlerini Aklama (TCK 282)", en: "FATF Predicate: Money Laundering" },
+  FRD: { tr: "FATF Öncül Suç: Dolandırıcılık / Zimmet", en: "FATF Predicate: Fraud & Embezzlement" },
+  BRB: { tr: "FATF Öncül Suç: Yolsuzluk ve Rüşvet", en: "FATF Predicate: Corruption & Bribery" },
+  TAX: { tr: "FATF Öncül Suç: Vergi Suçları (VUK 359)", en: "FATF Predicate: Direct & Indirect Tax Crimes" },
+  REG: { tr: "Düzenleyici Yaptırım / İdari Para Cezası", en: "Regulatory Enforcement / Debarment" },
+  ORG: { tr: "FATF Öncül Suç: Organize Suç Örgütü ve Kaçakçılık", en: "FATF Predicate: Organized Crime & Smuggling" },
+  CYB: { tr: "FATF Öncül Suç: Siber Suç ve Kripto Varlık İhlali", en: "FATF Predicate: Cybercrime & Illicit Crypto" },
+  PEP: { tr: "FATF R.12: Kamusal Nüfuz Sahibi Kişi (KNSK / PEP)", en: "FATF R.12: Politically Exposed Person (PEP)" },
+});
+
+const VICTIM_ROLE_RE = /\b(victim|victims|targeted|targeting|impersonat\w*|spoof\w*|phishing|scam\s+alert|warns?\s+(?:customers?|users?|clients?)|magdur\w*|hedef\s+alan|taklit\s+ed\w*|sahte\s+site|oltalama|kimlik\s+avi|musterilerini\s+uyar\w*|dolandiricilar\w*\s+karsi\s+uyar\w*)\b/;
+const BYSTANDER_ROLE_RE = /\b(prosecutor\w*|defense\s+attorney|representing\s+the|whistleblower|analyst\s+at|reported\s+by|commented\s+on|avukati|tanik\w*|ihbarci\w*|uzmani\s+acikladi)\b/;
+const CIVIL_MATTER_RE = /\b(patent\s+dispute|copyright\s+infringement|trademark\s+dispute|divorce|custody\s+battle|employment\s+dispute|unfair\s+dismissal|telif\s+hakki|patent\s+davasi|bosanma|kidem\s+tazminati|ise\s+iade)\b/;
+const TIER_1_SOURCE_RE = /(\.gov\b|\.gov\.tr\b|\.europa\.eu\b|\bun\.org\b|\bmasak\b|\bofac\b|\bsec\.gov\b|\bdoj\b|\bfca\b|\bspk\b|\bbddk\b|\breuters\b|\bbloomberg\b|\bft\.com\b|\bwsj\b|\bbbc\b|\bapnews\b|\bafp\b|\baa\.com\.tr\b|\bwikipedia\b|\bglobal\s+wire\b)/i;
+const TIER_3_SOURCE_RE = /(\bblogspot\b|\bwordpress\b|\bmedium\.com\b|\breddit\b|\bsubstack\b|\btumblr\b|\bforum\b|\bquora\b|\btiktok\b|\brumor\b)/i;
+
 function resolveDossiersPath(dataDir) {
   return path.join(aiddSanctions.resolveDataDir(dataDir), DOSSIERS_FILENAME);
 }
@@ -240,13 +271,188 @@ function classifyAdverseText(text, pubDate = "") {
   return classifyRdcEvent(text, pubDate);
 }
 
-function matchesHomonymContext(entityName, text) {
+function wordMatchesToken(word, tok) {
+  if (!word || !tok) return false;
+  if (word === tok) return true;
+  if (tok.length >= 5 && word.startsWith(tok) && word.length <= tok.length + 3) return true;
+  return false;
+}
+
+function getDistinctiveEntityTokens(entityName) {
   const normEnt = aiddSanctions.normalizeEntityName(entityName, { stripSuffixes: true });
+  if (!normEnt) return { normEnt: "", checkTokens: [] };
+  const rawWords = normEnt.split(" ").filter(Boolean);
+  const filtered = rawWords.filter((t) => t.length >= 3 && !aiddSanctions.GENERIC_NOISE_WORDS.has(t));
+  const checkTokens = filtered.length ? filtered : rawWords.filter((t) => t.length >= 2);
+  return { normEnt, checkTokens };
+}
+
+function classifyAmsSourceTier(source = "", url = "") {
+  const hay = `${source || ""} ${url || ""}`.toLowerCase();
+  if (TIER_1_SOURCE_RE.test(hay)) {
+    return { sourceTier: "TIER_1_OFFICIAL_WIRE", sourceWeight: 1.00 };
+  }
+  if (TIER_3_SOURCE_RE.test(hay)) {
+    return { sourceTier: "TIER_3_UNVERIFIED", sourceWeight: 0.65 };
+  }
+  return { sourceTier: "TIER_2_MAINSTREAM", sourceWeight: 0.90 };
+}
+
+function matchesHomonymContext(entityName, text) {
+  const { normEnt, checkTokens } = getDistinctiveEntityTokens(entityName);
   const normText = aiddSanctions.normalizeEntityName(text, { stripSuffixes: false });
-  if (!normEnt || !normText) return false;
-  const tokens = normEnt.split(" ").filter((t) => t.length >= 3 && !aiddSanctions.GENERIC_NOISE_WORDS.has(t));
-  const checkTokens = tokens.length ? tokens : normEnt.split(" ").filter((t) => t.length >= 2);
-  return checkTokens.some((tok) => normText.includes(tok));
+  if (!normEnt || !normText || checkTokens.length === 0) return false;
+  if (` ${normText} `.includes(` ${normEnt} `)) return true;
+
+  const textWords = normText.split(" ").filter(Boolean);
+  if (textWords.length === 0) return false;
+
+  let matchedCount = 0;
+  for (const tok of checkTokens) {
+    if (textWords.some((w) => wordMatchesToken(w, tok))) {
+      matchedCount += 1;
+    }
+  }
+  if (checkTokens.length === 1) return matchedCount >= 1;
+  if (checkTokens.length === 2) return matchedCount >= 2;
+  return matchedCount >= Math.max(2, Math.ceil(checkTokens.length * 0.65));
+}
+
+function evaluateAdverseHitContext({ entityName, text, pubDate = "", source = "", url = "", cls = {}, nowMs = Date.now() } = {}) {
+  const { normEnt, checkTokens } = getDistinctiveEntityTokens(entityName);
+  const normText = aiddSanctions.normalizeEntityName(text, { stripSuffixes: false });
+  const textWords = normText ? normText.split(" ").filter(Boolean) : [];
+
+  let entityMatchStrength = "NONE";
+  if (normEnt && normText && ` ${normText} `.includes(` ${normEnt} `)) {
+    entityMatchStrength = "EXACT_PHRASE";
+  } else if (checkTokens.length > 0 && textWords.length > 0) {
+    const matchedToks = checkTokens.filter((tok) => textWords.some((w) => wordMatchesToken(w, tok)));
+    if (matchedToks.length >= 2) entityMatchStrength = "MULTI_TOKEN";
+    else if (matchedToks.length === 1 && checkTokens.length === 1) entityMatchStrength = "SINGLE_TOKEN";
+  }
+
+  // Wolfsberg Linguistic Proximity Window
+  const entityIndices = [];
+  for (let i = 0; i < textWords.length; i += 1) {
+    if (checkTokens.some((tok) => wordMatchesToken(textWords[i], tok))) {
+      entityIndices.push(i);
+    }
+  }
+  const kwTokens = [];
+  for (const rawKw of Array.isArray(cls.matchedKeywords) ? cls.matchedKeywords : []) {
+    const nkw = aiddSanctions.normalizeEntityName(rawKw, { stripSuffixes: false });
+    if (nkw) kwTokens.push(nkw.split(" ")[0]);
+  }
+  const kwIndices = [];
+  for (let i = 0; i < textWords.length; i += 1) {
+    if (kwTokens.some((k) => textWords[i] === k || (k.length >= 5 && textWords[i].startsWith(k)))) {
+      kwIndices.push(i);
+    }
+  }
+
+  let proximityWords = null;
+  if (entityIndices.length && kwIndices.length) {
+    let minDist = Infinity;
+    for (const ei of entityIndices) {
+      for (const ki of kwIndices) {
+        const d = Math.abs(ei - ki);
+        if (d < minDist) minDist = d;
+      }
+    }
+    if (Number.isFinite(minDist)) proximityWords = minDist;
+  }
+
+  let proximityTier = "MODERATE";
+  let proximityFactor = 0.85;
+  if (proximityWords !== null) {
+    if (proximityWords <= 12) {
+      proximityTier = "TIGHT";
+      proximityFactor = 1.00;
+    } else if (proximityWords <= 30) {
+      proximityTier = "MODERATE";
+      proximityFactor = 0.85;
+    } else {
+      proximityTier = "DISTANT";
+      proximityFactor = 0.55;
+    }
+  } else if (textWords.length <= 25) {
+    proximityTier = "TIGHT";
+    proximityFactor = 1.00;
+  }
+
+  // Wolfsberg Role Disambiguation
+  const eventCode = cls.eventCode || "REG";
+  const stageCode = cls.stageCode || "ALL";
+  let roleClassification = "SUBJECT_PRIMARY";
+  let roleFactor = 1.00;
+  let autoDiscounted = false;
+  let suggestedDispositionCode = null;
+  let discountReason = "";
+
+  if (VICTIM_ROLE_RE.test(normText) && stageCode !== "CVT" && eventCode !== "TER" && eventCode !== "SAN") {
+    roleClassification = "VICTIM_TARGET";
+    roleFactor = 0.25;
+    autoDiscounted = true;
+    suggestedDispositionCode = "FP-THR";
+    discountReason = "Hedef varlık haberde fail değil mağdur / taklit edilen marka veya uyarı veren konumunda (Wolfsberg NNS Rol Ayrımı).";
+  } else if (BYSTANDER_ROLE_RE.test(normText) && stageCode !== "CVT" && eventCode !== "TER" && eventCode !== "SAN") {
+    roleClassification = "BYSTANDER_COUNSEL";
+    roleFactor = 0.30;
+    autoDiscounted = true;
+    suggestedDispositionCode = "FP-THR";
+    discountReason = "Hedef varlık haberde üçüncü taraf / hukukçu / yorumcu olarak geçiyor (Wolfsberg NNS Rol Ayrımı).";
+  } else if (CIVIL_MATTER_RE.test(normText) && !["TER", "SAN", "MLD", "BRB", "ORG"].includes(eventCode)) {
+    roleClassification = "NON_FINCRIME_CIVIL";
+    roleFactor = 0.25;
+    autoDiscounted = true;
+    suggestedDispositionCode = "FP-CIV";
+    discountReason = "Haber mali suç / FATF öncül suçu yerine ticari veya hukuki uyuşmazlık niteliğinde.";
+  }
+
+  // ACAMS Temporal Lookback
+  let staleLookback = false;
+  if (pubDate) {
+    const parsed = Date.parse(String(pubDate));
+    if (Number.isFinite(parsed)) {
+      const ageYears = Math.max(0, (nowMs - parsed) / (365.25 * 86_400_000));
+      if (ageYears > 5 && stageCode !== "CVT" && eventCode !== "TER" && eventCode !== "SAN") {
+        staleLookback = true;
+        if (!suggestedDispositionCode) suggestedDispositionCode = "FP-STA";
+      }
+    }
+  }
+
+  const { sourceTier, sourceWeight } = classifyAmsSourceTier(source, url);
+  const adjustedScore = Math.max(5, Math.min(100, Math.round((cls.rdcScore || 40) * proximityFactor * roleFactor * sourceWeight)));
+
+  let confidenceLevel = "MEDIUM";
+  if (autoDiscounted || proximityTier === "DISTANT" || sourceTier === "TIER_3_UNVERIFIED" || staleLookback) {
+    confidenceLevel = "LOW";
+  } else if ((entityMatchStrength === "EXACT_PHRASE" || entityMatchStrength === "MULTI_TOKEN") && proximityTier === "TIGHT") {
+    confidenceLevel = "HIGH";
+  }
+
+  const fatfPredicate = FATF_PREDICATE_MAP[eventCode] || {
+    tr: "FATF Mali Suç / Düzenleyici Risk",
+    en: "FATF Financial Crime / Regulatory Risk",
+  };
+
+  return {
+    entityMatchStrength,
+    proximityWords,
+    proximityTier,
+    roleClassification,
+    autoDiscounted,
+    suggestedDispositionCode,
+    discountReason,
+    staleLookback,
+    sourceTier,
+    fatfPredicate,
+    adjustedScore,
+    confidenceLevel,
+    methodology: AMS_METHODOLOGY_STANDARD,
+  };
 }
 
 function buildComplianceQueryPack(rawName, opts = {}) {
@@ -433,6 +639,7 @@ async function runAdverseMediaAndPep(entities = [], opts = {}) {
   const fetchFn = opts.fetchFn || globalThis.fetch;
   const pepMatches = [];
   const adverseHits = [];
+  const discountedAdverseHits = [];
   const executedQueries = [];
   const queryPacks = [];
 
@@ -448,13 +655,22 @@ async function runAdverseMediaAndPep(entities = [], opts = {}) {
     }
     if (ADVERSE_MEDIA_PATTERNS.some((re) => re.test(text))) {
       const cls = classifyRdcEvent(text);
-      adverseHits.push({
+      const ctx = evaluateAdverseHitContext({
+        entityName: ent.label,
+        text,
+        source: "Yerel Profil/Notlar",
+        cls,
+      });
+      const item = {
         entity: ent.label,
         source: "Yerel Profil/Notlar",
         title: `${ent.label} icin olumsuz anahtar kelime eslesmesi`,
         url: "",
         ...cls,
-      });
+        ...ctx,
+      };
+      if (ctx.autoDiscounted) discountedAdverseHits.push(item);
+      else adverseHits.push(item);
     }
   }
 
@@ -474,13 +690,14 @@ async function runAdverseMediaAndPep(entities = [], opts = {}) {
       if (!cleanName || cleanName.length < 3) continue;
       const quoted = `"${cleanName}"`;
 
-      // Bing News RSS requires concise queries without OR / parentheses
+      // Bing News RSS requires concise queries without OR / parentheses; quote multi-word names to suppress homonyms
+      const bingTarget = cleanName.includes(" ") ? quoted : cleanName;
       const bingQueries = [
-        { category: "AMS_EN", engine: "Bing News RSS (EN)", q: `${cleanName} sanctions`, url: `https://www.bing.com/news/search?q=${encodeURIComponent(`${cleanName} sanctions`)}&format=rss` },
-        { category: "AMS_EN", engine: "Bing News RSS (EN)", q: `${cleanName} fraud`, url: `https://www.bing.com/news/search?q=${encodeURIComponent(`${cleanName} fraud`)}&format=rss` },
-        { category: "AMS_EN", engine: "Bing News RSS (EN)", q: `${cleanName} laundering`, url: `https://www.bing.com/news/search?q=${encodeURIComponent(`${cleanName} laundering`)}&format=rss` },
-        { category: "AMS_TR", engine: "Bing News RSS (TR)", q: `${cleanName} MASAK`, url: `https://www.bing.com/news/search?q=${encodeURIComponent(`${cleanName} MASAK`)}&format=rss&setlang=tr&cc=TR` },
-        { category: "AMS_TR", engine: "Bing News RSS (TR)", q: `${cleanName} yolsuzluk`, url: `https://www.bing.com/news/search?q=${encodeURIComponent(`${cleanName} yolsuzluk`)}&format=rss&setlang=tr&cc=TR` },
+        { category: "AMS_EN", engine: "Bing News RSS (EN)", q: `${bingTarget} sanctions`, url: `https://www.bing.com/news/search?q=${encodeURIComponent(`${bingTarget} sanctions`)}&format=rss` },
+        { category: "AMS_EN", engine: "Bing News RSS (EN)", q: `${bingTarget} fraud`, url: `https://www.bing.com/news/search?q=${encodeURIComponent(`${bingTarget} fraud`)}&format=rss` },
+        { category: "AMS_EN", engine: "Bing News RSS (EN)", q: `${bingTarget} laundering`, url: `https://www.bing.com/news/search?q=${encodeURIComponent(`${bingTarget} laundering`)}&format=rss` },
+        { category: "AMS_TR", engine: "Bing News RSS (TR)", q: `${bingTarget} MASAK`, url: `https://www.bing.com/news/search?q=${encodeURIComponent(`${bingTarget} MASAK`)}&format=rss&setlang=tr&cc=TR` },
+        { category: "AMS_TR", engine: "Bing News RSS (TR)", q: `${bingTarget} yolsuzluk`, url: `https://www.bing.com/news/search?q=${encodeURIComponent(`${bingTarget} yolsuzluk`)}&format=rss&setlang=tr&cc=TR` },
       ];
 
       const wikiEnQuery = `"${cleanName}" sanctions OR fraud OR laundering`;
@@ -505,14 +722,26 @@ async function runAdverseMediaAndPep(entities = [], opts = {}) {
               if (!matchesHomonymContext(cleanName, fullTxt)) continue;
               const cls = classifyRdcEvent(fullTxt, it.pubDate);
               if (cls.matchedKeywords.length === 0) continue;
-              adverseHits.push({
+              const src = it.source || bq.engine;
+              const ctx = evaluateAdverseHitContext({
+                entityName: cleanName,
+                text: fullTxt,
+                pubDate: it.pubDate,
+                source: src,
+                url: it.link,
+                cls,
+              });
+              const hitObj = {
                 entity: t.label,
-                source: it.source || bq.engine,
+                source: src,
                 title: it.title,
                 url: it.link,
                 seenDate: it.pubDate,
                 ...cls,
-              });
+                ...ctx,
+              };
+              if (ctx.autoDiscounted) discountedAdverseHits.push(hitObj);
+              else adverseHits.push(hitObj);
             }
           } catch {
             executedQueries.push({ category: bq.category, engine: bq.engine, entity: cleanName, query: bq.q, url: bq.url, status: 0, resultCount: 0, durationMs: Date.now() - t0 });
@@ -534,13 +763,25 @@ async function runAdverseMediaAndPep(entities = [], opts = {}) {
                 if (!matchesHomonymContext(cleanName, h.title || "")) continue;
                 const cls = classifyRdcEvent(combo);
                 if (cls.matchedKeywords.length > 0) {
-                  adverseHits.push({
-                    entity: t.label,
-                    source: `Wikipedia (${lang})`,
-                    title: `${h.title}: ${snippet.slice(0, 140)}`,
-                    url: `https://${lang.toLowerCase()}.wikipedia.org/wiki/${encodeURIComponent(String(h.title || "").replace(/ /g, "_"))}`,
-                    ...cls,
+                  const src = `Wikipedia (${lang})`;
+                  const wikiUrl = `https://${lang.toLowerCase()}.wikipedia.org/wiki/${encodeURIComponent(String(h.title || "").replace(/ /g, "_"))}`;
+                  const ctx = evaluateAdverseHitContext({
+                    entityName: cleanName,
+                    text: combo,
+                    source: src,
+                    url: wikiUrl,
+                    cls,
                   });
+                  const hitObj = {
+                    entity: t.label,
+                    source: src,
+                    title: `${h.title}: ${snippet.slice(0, 140)}`,
+                    url: wikiUrl,
+                    ...cls,
+                    ...ctx,
+                  };
+                  if (ctx.autoDiscounted) discountedAdverseHits.push(hitObj);
+                  else adverseHits.push(hitObj);
                 }
               }
             } catch {
@@ -591,14 +832,26 @@ async function runAdverseMediaAndPep(entities = [], opts = {}) {
               if (!title || !matchesHomonymContext(cleanName, title)) continue;
               const cls = classifyRdcEvent(title, art.seendate);
               if (cls.matchedKeywords.length === 0) continue;
-              adverseHits.push({
+              const src = art.domain || "GDELT 2.0";
+              const ctx = evaluateAdverseHitContext({
+                entityName: cleanName,
+                text: title,
+                pubDate: art.seendate || "",
+                source: src,
+                url: art.url || "",
+                cls,
+              });
+              const hitObj = {
                 entity: t.label,
-                source: art.domain || "GDELT 2.0",
+                source: src,
                 title,
                 url: art.url || "",
                 seenDate: art.seendate || "",
                 ...cls,
-              });
+                ...ctx,
+              };
+              if (ctx.autoDiscounted) discountedAdverseHits.push(hitObj);
+              else adverseHits.push(hitObj);
             }
           } catch {
             executedQueries.push({ category: "AMS_EN", engine: "GDELT 2.0", entity: cleanName, query: gdeltQuery, url: gdeltUrl, status: 0, resultCount: 0, durationMs: Date.now() - t0 });
@@ -610,23 +863,26 @@ async function runAdverseMediaAndPep(entities = [], opts = {}) {
     }
   }
 
-  // Deduplicate adverse hits by normalized title
-  const seenTitles = new Set();
-  const dedupedHits = [];
-  for (const h of adverseHits) {
-    const key = `${h.entity}:${String(h.title || "").toLowerCase().slice(0, 90)}`;
-    if (seenTitles.has(key)) continue;
-    seenTitles.add(key);
-    dedupedHits.push(h);
-  }
-  dedupedHits.sort((a, b) => {
-    return (b.rdcScore || 0) - (a.rdcScore || 0);
-  });
+  // Deduplicate adverse & auto-discounted hits by normalized title
+  const dedupeByTitle = (arr) => {
+    const seenTitles = new Set();
+    const out = [];
+    for (const h of arr) {
+      const key = `${h.entity}:${String(h.title || "").toLowerCase().slice(0, 90)}`;
+      if (seenTitles.has(key)) continue;
+      seenTitles.add(key);
+      out.push(h);
+    }
+    out.sort((a, b) => (b.adjustedScore ?? b.rdcScore ?? 0) - (a.adjustedScore ?? a.rdcScore ?? 0));
+    return out;
+  };
+  const dedupedHits = dedupeByTitle(adverseHits);
+  const dedupedDiscounted = dedupeByTitle(discountedAdverseHits);
 
   let score = 0;
   if (pepMatches.length > 0) score += Math.min(55, 35 + pepMatches.length * 15);
   if (dedupedHits.length > 0) {
-    const topRdc = dedupedHits[0].rdcScore || 40;
+    const topRdc = dedupedHits[0].adjustedScore ?? dedupedHits[0].rdcScore ?? 40;
     const extraHitsBonus = Math.min(25, Math.max(0, dedupedHits.length - 1) * 8);
     score = Math.max(score, Math.min(100, Math.round(topRdc * 0.8 + extraHitsBonus)));
   }
@@ -636,6 +892,9 @@ async function runAdverseMediaAndPep(entities = [], opts = {}) {
     score,
     pepMatches,
     adverseHits: dedupedHits.slice(0, 18),
+    discountedAdverseHits: dedupedDiscounted.slice(0, 12),
+    methodology: AMS_METHODOLOGY_STANDARD,
+    dispositionCodes: AMS_DISPOSITION_CODES,
     executedQueries,
     queryPacks,
   };
@@ -1606,11 +1865,16 @@ module.exports = {
   FATF_BLACK_LIST,
   FATF_GREY_LIST,
   HIGH_SANCTIONS_COUNTRIES,
+  AMS_METHODOLOGY_STANDARD,
+  AMS_DISPOSITION_CODES,
+  FATF_PREDICATE_MAP,
   classifyJurisdiction,
+  classifyAmsSourceTier,
   parseRssNewsItems,
   classifyRdcEvent,
   classifyAdverseText,
   matchesHomonymContext,
+  evaluateAdverseHitContext,
   buildComplianceQueryPack,
   fetchWithTimeout,
   queryOptionalOpenSanctions,

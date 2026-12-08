@@ -193,6 +193,16 @@
         return String(it.text || "");
       }
 
+      const AMS_FP_REASON_OPTIONS = [
+        { code: "FP-HOM", tr: "FP-HOM · Adaş / Farklı Kişi-Şirket", en: "FP-HOM · Homonym / Mismatch" },
+        { code: "FP-THR", tr: "FP-THR · Mağdur / 3. Taraf Atfı", en: "FP-THR · Victim / Third-Party" },
+        { code: "FP-CIV", tr: "FP-CIV · Ticari / Hukuki Uyuşmazlık", en: "FP-CIV · Civil / Non-Crime" },
+        { code: "FP-STA", tr: "FP-STA · 5+ Yıl Eski / Hüküm Yok", en: "FP-STA · Stale (>5y, No Conviction)" },
+        { code: "FP-DUP", tr: "FP-DUP · Mükerrer Haber", en: "FP-DUP · Duplicate Alert" },
+        { code: "FP-SRC", tr: "FP-SRC · Doğrulanmamış Kaynak", en: "FP-SRC · Low-Credibility Source" },
+      ];
+      let currentAmsDispositions = new Map();
+
       function renderUniversalFindings(sections) {
         if (!universalFindingsList) return;
         universalFindingsList.textContent = "";
@@ -316,14 +326,82 @@
               metaLine.textContent = String(obj.meta);
               main.appendChild(metaLine);
             }
+            if (obj.allowDisposition) {
+              const dispRow = document.createElement("div");
+              dispRow.className = "ams-disp-row";
+              const dispSel = document.createElement("select");
+              dispSel.className = "ams-disp-select";
+              dispSel.setAttribute("aria-label", isEn ? "False positive disposition code" : "Hatalı eşleşme dışlama kodu");
+              for (const opt of AMS_FP_REASON_OPTIONS) {
+                const oEl = document.createElement("option");
+                oEl.value = opt.code;
+                oEl.textContent = isEn ? opt.en : opt.tr;
+                if (obj.suggestedDispositionCode && obj.suggestedDispositionCode === opt.code) {
+                  oEl.selected = true;
+                }
+                dispSel.appendChild(oEl);
+              }
+              const dispBtn = document.createElement("button");
+              dispBtn.type = "button";
+              dispBtn.className = "ams-disp-btn";
+              dispBtn.textContent = isEn ? "Dismiss (False Positive)" : "Hatalı Eşleşme (Dışla)";
+              const dispBadge = document.createElement("span");
+              dispBadge.className = "ams-disp-badge hidden";
+              const itemKey = String(obj.itemKey || obj.url || obj.title || groupRowCount);
+              dispBtn.addEventListener("click", () => {
+                const isDismissed = currentAmsDispositions.has(itemKey);
+                if (isDismissed) {
+                  currentAmsDispositions.delete(itemKey);
+                  row.classList.remove("is-dismissed");
+                  dispSel.disabled = false;
+                  dispBtn.textContent = isEn ? "Dismiss (False Positive)" : "Hatalı Eşleşme (Dışla)";
+                  dispBadge.textContent = "";
+                  dispBadge.classList.add("hidden");
+                } else {
+                  const code = dispSel.value || "FP-HOM";
+                  const optObj = AMS_FP_REASON_OPTIONS.find((x) => x.code === code);
+                  const reasonLbl = optObj ? (isEn ? optObj.en : optObj.tr) : code;
+                  currentAmsDispositions.set(itemKey, { code, reason: reasonLbl, title: String(obj.title || "-") });
+                  row.classList.add("is-dismissed");
+                  dispSel.disabled = true;
+                  dispBtn.textContent = isEn ? "Restore" : "Geri Al";
+                  dispBadge.textContent = `${code} · ${isEn ? "Excluded" : "Dışlandı"}`;
+                  dispBadge.classList.remove("hidden");
+                }
+                if (box._cntPill) {
+                  const dismissedCnt = box.querySelectorAll(".finding-row.is-dismissed").length;
+                  const activeCnt = Math.max(0, box._totalRows - dismissedCnt);
+                  box._cntPill.textContent = dismissedCnt > 0 ? `${activeCnt}/${box._totalRows}` : String(box._totalRows);
+                }
+                if (typeof currentUniversalState?.refreshMemo === "function") {
+                  currentUniversalState.refreshMemo(currentDocsChecklistState);
+                }
+              });
+              dispRow.appendChild(dispSel);
+              dispRow.appendChild(dispBtn);
+              dispRow.appendChild(dispBadge);
+              main.appendChild(dispRow);
+            }
             left.appendChild(main);
             row.appendChild(left);
 
             const rawUrl = obj.url ? String(obj.url).trim() : "";
             const hasSafeUrl = /^https?:\/\//i.test(rawUrl);
-            if (obj.score || hasSafeUrl) {
+            if (obj.confidenceLevel || obj.score || hasSafeUrl) {
               const right = document.createElement("div");
               right.className = "finding-row-right";
+              if (obj.confidenceLevel) {
+                const confEl = document.createElement("span");
+                const cLv = String(obj.confidenceLevel).toUpperCase();
+                const cCls = cLv === "HIGH" ? " conf-high" : cLv === "LOW" ? " conf-low" : " conf-med";
+                confEl.className = "ams-conf-pill" + cCls;
+                confEl.textContent = cLv === "HIGH"
+                  ? (isEn ? "High Conf." : "Yüksek Güven")
+                  : cLv === "LOW"
+                  ? (isEn ? "Low Conf." : "Düşük Güven")
+                  : (isEn ? "Med. Conf." : "Orta Güven");
+                right.appendChild(confEl);
+              }
               if (obj.score) {
                 const scEl = document.createElement("span");
                 scEl.className = "finding-score" + scoreToneClass(obj.score, sev);
@@ -1215,7 +1293,7 @@
         if (tabKey) setActiveDossierTab(tabKey);
       });
 
-      function buildExecutiveMemo({ headline, pillLabel, contextText, whatFound, meaning, sectorEsr, nextStep, findings, docsState, isEn }) {
+      function buildExecutiveMemo({ headline, pillLabel, contextText, whatFound, meaning, sectorEsr, nextStep, findings, docsState, amsDispositions, isEn }) {
         const lines = [
           `TEPEGÖZ ${isEn ? "COMPLIANCE BRIEF" : "UYUM GÖREVLİSİ DEĞERLENDİRME NOTU (5549 S.K.)"}`,
           `${isEn ? "Subject" : "Müşteri / Konu"}: ${headline || "-"}`,
@@ -1245,6 +1323,12 @@
           for (const d of docsState) {
             const refs = [d.lawRef ? `TR: ${d.lawRef}` : "", d.tag].filter(Boolean).join(" | ");
             lines.push(`[${d.checked ? "x" : " "}] ${d.title}${refs ? ` (${refs})` : ""}`);
+          }
+        }
+        if (amsDispositions && amsDispositions.size > 0) {
+          lines.push("", isEn ? "ADVERSE MEDIA FALSE-POSITIVE DISPOSITIONS (WOLFSBERG / ACAMS):" : "WOLFSBERG / ACAMS HATALI EŞLEŞME KARARLARI (DIŞLAMA KAYDI):");
+          for (const entry of amsDispositions.values()) {
+            lines.push(`- [${entry.code}] ${entry.reason}: ${entry.title}`);
           }
         }
         return lines.join("\n");
@@ -1488,6 +1572,7 @@
 
       function renderUniversalVerdict({ level, headline, metrics, contextText, riskFlags, whatFound, meaning, sectorEsr, nextStep, detailTab, detailSub, crossSurface, uboRenderOpts, ledgerPayload, findings, memoText, pdfDossier, defaultTab }) {
         if (!universalVerdictCard) return;
+        currentAmsDispositions = new Map();
         if (universalEmptyGuide) universalEmptyGuide.classList.add("hidden");
         universalVerdictCard.classList.remove("hidden", "verdict-ok", "verdict-warn", "verdict-bad", "is-loading");
         universalVerdictCard.removeAttribute("aria-busy");
@@ -1531,6 +1616,7 @@
             nextStep,
             findings: regularFindings.length ? regularFindings : allSections,
             docsState,
+            amsDispositions: currentAmsDispositions,
             isEn,
           });
         };
@@ -1541,6 +1627,7 @@
           crossSurface: crossSurface || null,
           ledgerPayload,
           memoText: "",
+          refreshMemo,
           pdfDossier: pdfDossier || buildUniversalPdfDossier({ level, headline, contextText, whatFound, meaning, sectorEsr, nextStep, findings: allSections, ledgerPayload }),
         };
         if (universalVerdictHeadline) universalVerdictHeadline.textContent = headline || "";
@@ -2439,27 +2526,60 @@
             },
             {
               title: isEn ? "Live Adverse Media" : "Canlı Olumsuz Haber & Kayıtlar",
-              clean: !newsHits.length,
+              clean: !newsHits.length && !(Array.isArray(ams.discountedAdverseHits) && ams.discountedAdverseHits.length),
               passedLabel: isEn ? "Adverse Media" : "Olumsuz Basın",
-              items: newsHits.length
-                ? newsHits.slice(0, 5).map((h) => {
-                    const rawDate = String(h.seenDate || h.publishedAt || "").trim();
-                    const fmtDate = /^\d{8}T/.test(rawDate)
-                      ? `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}`
-                      : rawDate.slice(0, 16);
-                    const newsMeta = [
-                      h.category ? trLabel(h.category, isEn) : "",
-                      fmtDate,
-                    ].filter(Boolean).join(" · ");
-                    return {
-                      sev: "warn",
-                      tag: h.source || h.eventCode || "Basın",
-                      title: h.title || h.snippet || h.name || JSON.stringify(h),
-                      meta: newsMeta,
-                      url: h.url || "",
-                    };
-                  })
-                : [{ sev: "ok", tag: "TEMİZ", title: isEn ? "No adverse media hit returned." : "Olumsuz haber taramasında eşleşme dönmedi." }],
+              items: (() => {
+                const discounted = Array.isArray(ams.discountedAdverseHits) ? ams.discountedAdverseHits : [];
+                const rows = newsHits.length
+                  ? newsHits.slice(0, 6).map((h) => {
+                      const rawDate = String(h.seenDate || h.publishedAt || "").trim();
+                      const fmtDate = /^\d{8}T/.test(rawDate)
+                        ? `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}`
+                        : rawDate.slice(0, 16);
+                      const fatfLbl = h.fatfPredicate ? (isEn ? h.fatfPredicate.en : h.fatfPredicate.tr) : "";
+                      const proxLbl = h.proximityWords != null
+                        ? (isEn ? `${h.proximityWords}w proximity` : `${h.proximityWords} kelime yakınlık`)
+                        : "";
+                      const tierLbl = h.sourceTier === "TIER_1_OFFICIAL_WIRE"
+                        ? (isEn ? "Tier-1 Wire" : "1. Kademe Kaynak")
+                        : h.sourceTier === "TIER_3_UNVERIFIED"
+                        ? (isEn ? "Tier-3 Unverified" : "3. Kademe Doğrulanmamış")
+                        : "";
+                      const newsMeta = [
+                        h.category ? trLabel(h.category, isEn) : "",
+                        fatfLbl,
+                        proxLbl,
+                        tierLbl,
+                        fmtDate,
+                      ].filter(Boolean).join(" · ");
+                      const effScore = h.adjustedScore ?? h.rdcScore;
+                      return {
+                        sev: h.severity === "CRITICAL" ? "bad" : (h.confidenceLevel === "LOW" && Number(effScore || 0) < 40) ? "info" : "warn",
+                        tag: h.source || h.eventCode || "Basın",
+                        title: h.title || h.snippet || h.name || JSON.stringify(h),
+                        meta: newsMeta,
+                        score: effScore != null ? String(effScore) : "",
+                        confidenceLevel: h.confidenceLevel || "MEDIUM",
+                        allowDisposition: true,
+                        suggestedDispositionCode: h.suggestedDispositionCode || "",
+                        itemKey: h.url || h.title || "",
+                        url: h.url || "",
+                      };
+                    })
+                  : [{ sev: "ok", tag: "TEMİZ", title: isEn ? "No adverse media hit returned." : "Olumsuz haber taramasında gerçek suç/yaptırım eşleşmesi dönmedi." }];
+                if (discounted.length) {
+                  const codes = [...new Set(discounted.map((d) => d.suggestedDispositionCode).filter(Boolean))].join(", ") || "FP-THR";
+                  rows.push({
+                    sev: "info",
+                    tag: "WOLFSBERG NNS",
+                    title: isEn
+                      ? `${discounted.length} victim/bystander/civil article(s) auto-discounted (${codes})`
+                      : `${discounted.length} mağdur/üçüncü taraf/hukuki haber Wolfsberg NNS metodolojisiyle otomatik elendi (${codes})`,
+                    meta: discounted.slice(0, 2).map((d) => `${d.suggestedDispositionCode || "FP"}: ${d.title || ""}`).join(" | "),
+                  });
+                }
+                return rows;
+              })(),
             },
             {
               title: isEn ? "Official Corporate Registry (GLEIF / SEC)" : "Resmi Şirket Sicili (GLEIF / SEC)",
