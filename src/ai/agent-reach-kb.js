@@ -373,55 +373,6 @@ function parseJinaMarkdown(url, body) {
   });
 }
 
-const VTT_TIME_RE =
-  /^(?:\d{2,}:)?\d{2}:\d{2}\.\d{3}[ \t]+-->[ \t]+(?:\d{2,}:)?\d{2}:\d{2}\.\d{3}(?:[ \t]|$)/;
-const HTML_TAG_RE = /<[^>]+>/g;
-
-function decodeHtmlEntities(str) {
-  return String(str || "")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&#x27;/gi, "'");
-}
-
-/**
- * WebVTT altyazı metninden zaman damgalarını, etiketleri ve ardışık otomatik-altyazı tekrarlarını temizler.
- */
-function vttToText(vtt) {
-  const out = [];
-  let inCue = false;
-  let blockStart = true;
-  let metadata = false;
-  for (const rawLine of String(vtt || "").split(/\r?\n/)) {
-    const s = rawLine.trim();
-    if (!s) {
-      inCue = false;
-      blockStart = true;
-      metadata = false;
-      continue;
-    }
-    if (blockStart) {
-      blockStart = false;
-      metadata =
-        s === "NOTE" || s === "STYLE" || s === "REGION" || s.startsWith("NOTE ") || s.startsWith("NOTE\t");
-    }
-    if (metadata) continue;
-    if (VTT_TIME_RE.test(s)) {
-      inCue = true;
-      continue;
-    }
-    if (!inCue) continue;
-    const clean = decodeHtmlEntities(s.replace(HTML_TAG_RE, "")).trim();
-    if (clean && (out.length === 0 || out[out.length - 1] !== clean)) {
-      out.push(clean);
-    }
-  }
-  return out.join("\n");
-}
-
 async function fetchWithTimeout(url, options = {}, fetchImpl = globalThis.fetch, timeoutMs = TIMEOUT_MS) {
   if (typeof fetchImpl !== "function") {
     throw Object.assign(new Error("fetch unavailable"), { code: ERROR_CODES.UPSTREAM_BROKEN });
@@ -1043,108 +994,6 @@ async function runReachAction(channelName, actionName, params = {}, options = {}
   return envelope;
 }
 
-// ── Niyet Ayrıştırma ve Jarvis Beyin Entegrasyonu ──
-
-const URL_IN_TEXT_RE = /https?:\/\/[^\s"'`<>)\]]+/i;
-const READ_VERB_RE =
-  /\b(oku|okur|okusana|ozetle|özetle|incele|icinde\s+ne|içinde\s+ne|ne\s+yaziyor|ne\s+yazıyor|icerigi|içeriği|metni|acikla|açıkla|agent[\s-]*reach)\b/i;
-const WEB_SEARCH_VERB_RE =
-  /\b(web[\s']*de\s+ara|internette\s+ara|agent[\s-]*reach\s+ile\s+ara|exa\s+ile\s+ara|web\s+aramasi|web\s+araması)\b/i;
-const OPEN_ONLY_RE = /\b(tarayicida\s+ac|tarayıcıda\s+aç|sekmede\s+ac|sekmede\s+aç)\b/i;
-
-function isAgentReachQuery(text) {
-  const raw = String(text || "").trim();
-  if (!raw) return false;
-  if (OPEN_ONLY_RE.test(raw)) return false;
-  if (WEB_SEARCH_VERB_RE.test(raw)) return true;
-  const urlMatch = raw.match(URL_IN_TEXT_RE);
-  if (urlMatch) {
-    try {
-      normalizePublicHttpUrl(urlMatch[0]);
-      if (READ_VERB_RE.test(raw) || hostMatches(urlMatch[0], "github.com", "v2ex.com")) {
-        return true;
-      }
-    } catch {
-      return false;
-    }
-  }
-  if (/\bv2ex\b/i.test(raw) && /\b(gundem|gündem|populer|popüler|hot|baslik|başlık|neler)\b/i.test(raw)) {
-    return true;
-  }
-  return false;
-}
-
-function parseAgentReachIntent(text) {
-  const raw = String(text || "").trim();
-  const urlMatch = raw.match(URL_IN_TEXT_RE);
-  if (urlMatch) {
-    try {
-      const url = normalizePublicHttpUrl(urlMatch[0]);
-      const channel = detectChannelForUrl(url);
-      return { channel, action: "read", params: { target: url } };
-    } catch {
-      // fall through
-    }
-  }
-  if (/\bv2ex\b/i.test(raw)) {
-    return { channel: "v2ex", action: "hot", params: { limit: 6 } };
-  }
-  const query = raw
-    .replace(WEB_SEARCH_VERB_RE, " ")
-    .replace(/\b(agent[\s-]*reach|exa|jina|lütfen|lutfen|bana|jarvis|argus)\b/gi, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 200);
-  return { channel: "web", action: "search", params: { query: query || raw.slice(0, 200), limit: 5 } };
-}
-
-function buildPromptContext(envelope) {
-  if (!envelope) return "";
-  if (!envelope.ok) {
-    return `Agent-Reach Canlı Sonuç (${envelope.channel}/${envelope.action}): alınamadı — [${envelope.error?.code}] ${envelope.error?.message}. Kullanıcıya bunu kısaca söyle; içerik uydurma.`;
-  }
-  const items = Array.isArray(envelope.items) ? envelope.items.slice(0, 6) : [];
-  if (items.length === 0) {
-    return `Agent-Reach Canlı Sonuç (${envelope.channel}/${envelope.action}, ${envelope.backend}): sonuç bulunamadı.`;
-  }
-  const lines = items.map((it, idx) => {
-    const title = it.title ? `${it.title}` : it.url || `Kayıt ${idx + 1}`;
-    const snippet = String(it.text || "")
-      .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 420);
-    return `${idx + 1}. ${title}${it.url ? ` (${it.url})` : ""}${snippet ? ` — ${snippet}` : ""}`;
-  });
-  return (
-    `Agent-Reach Canlı Sonuçları (${envelope.channel}/${envelope.action} • arka uç: ${envelope.backend} • ${items.length} kayıt):\n` +
-    lines.join("\n") +
-    "\nKurallar: Yalnızca bu doğrulanmış içeriğe dayanarak Türkçe özetle. Okunmayan kısmı uydurma."
-  );
-}
-
-function formatReachFallbackReply(envelope) {
-  if (!envelope) return "";
-  if (!envelope.ok) {
-    return `Agent-Reach (${envelope.channel}/${envelope.action}) erişemedi: [${envelope.error?.code}] ${envelope.error?.message}`;
-  }
-  if (!envelope.items || envelope.items.length === 0) {
-    return `Agent-Reach (${envelope.channel}/${envelope.action}) için sonuç bulunamadı.`;
-  }
-  if (envelope.action === "read" && envelope.items.length === 1) {
-    const item = envelope.items[0];
-    const head = item.title ? `${item.title} (${item.url || envelope.channel})` : item.url || envelope.channel;
-    const snippet = String(item.text || "").replace(/\s+/g, " ").trim().slice(0, 500);
-    return `Agent-Reach [${envelope.backend}] Okuma Özeti — ${head}:\n${snippet || "(Metin içeriği boş)"}`;
-  }
-  return (
-    `Agent-Reach [${envelope.channel}/${envelope.backend}] sonuçları:\n` +
-    envelope.items
-      .slice(0, 5)
-      .map((it, i) => `${i + 1}. ${it.title || it.url || "Kayıt"}${it.url ? ` — ${it.url}` : ""}`)
-      .join("\n")
-  );
-}
-
 function _resetForTests() {
   cache.clear();
 }
@@ -1161,16 +1010,11 @@ module.exports = {
   isAntibotPage,
   parseExaText,
   parseJinaMarkdown,
-  vttToText,
   parseGithubTarget,
   parseV2exTopicId,
   detectChannelForUrl,
   runReachAction,
   fetchWithTimeout,
   readBoundedText,
-  isAgentReachQuery,
-  parseAgentReachIntent,
-  buildPromptContext,
-  formatReachFallbackReply,
   _resetForTests,
 };

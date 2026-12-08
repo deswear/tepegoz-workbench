@@ -1,6 +1,6 @@
 const fs = require("fs");
 const path = require("path");
-const { foldTurkish, truncateCleanly } = require("../core/text-utils");
+const { foldTurkish } = require("../core/text-utils");
 
 const DEFAULT_KB_PATH = path.join(__dirname, "..", "knowledge", "osint-framework.json");
 // Ek OSINT kaynakları: yalnızca varsayılan bilgi tabanı yüklenirken birleştirilir (aynı adlı araçlar atlanır).
@@ -109,15 +109,6 @@ const QUERY_EXPANSIONS = {
   kanit: ["evidence", "capture", "documentation", "forensic", "archive"],
   egitim: ["training", "courses", "geoguesser", "quiz"],
 };
-
-const STRONG_OSINT_TOKENS = new Set([
-  "aml", "kyc", "fatca", "crs", "yaptirim", "uyumluluk", "subdomain", "dork",
-  "sizinti", "malware", "tehdit", "zafiyet", "blokzincir", "dezenformasyon",
-  "kripto", "cuzdan", "koordinat", "geolocation", "whois", "shodan", "censys",
-]);
-
-const OSINT_INTENT_RE =
-  /\b(osint|istihbarat|framework|dork|whois|shodan|censys|crt\.sh|subdomain|sanctions|yaptirim|ofac|opensanctions|edgar|opencorporates|uyumluluk|kyc|aml|threat\s*intel|cti|ioc|malware|geoint|geolocation|suncalc|opsec|sock\s*puppet|wayback|hibp|whatsmyname|sherlock|holehe|maltego|spiderfoot|alan\s*adi|kullanici\s*adi|sirket\s*arastir|firma\s*arastir|istihbarat\s*arac)\b/;
 
 let cachedIndex = null;
 
@@ -373,18 +364,6 @@ function detectObservables(text) {
   return hits;
 }
 
-function isOsintQuery(text) {
-  if (typeof text !== "string" && typeof text !== "number") return false;
-  const folded = foldTurkish(text);
-  if (!folded) return false;
-  if (OSINT_INTENT_RE.test(folded)) return true;
-  if (detectObservables(text).length > 0) return true;
-  const tokens = tokenizeSearchText(text);
-  if (tokens.some((t) => STRONG_OSINT_TOKENS.has(t))) return true;
-  const matchedExpansions = new Set(tokens.filter((t) => Object.hasOwn(QUERY_EXPANSIONS, t)));
-  return matchedExpansions.size >= 2;
-}
-
 function scoreToolEntry(tool, queryFolded, rawTokens, expandedTokens, categoryFilterFolded) {
   if (categoryFilterFolded && !tool._catFolded.includes(categoryFilterFolded)) {
     return 0;
@@ -519,157 +498,12 @@ function listCategories(kbPath = DEFAULT_KB_PATH) {
   };
 }
 
-function buildPromptContext(query, { maxTools = 6, kbPath = DEFAULT_KB_PATH } = {}) {
-  if (!isOsintQuery(query)) return "";
-  const res = searchTools(query, { limit: maxTools, kbPath });
-  if (res.tools.length === 0 && res.observables.length === 0) return "";
-
-  const lines = [];
-  if (res.observables.length > 0) {
-    lines.push(
-      "Tespit Edilen OSINT Göstergeleri: " +
-        res.observables
-          .map((o) => `${o.label}=${o.value} (${o.tools.map((t) => `${t.name}: ${t.url}`).join(" | ")})`)
-          .join("; ")
-    );
-  }
-  if (res.matchedCategories.length > 0) {
-    lines.push(
-      "İlgili OSINT Framework Kategorileri: " +
-        res.matchedCategories.map((c) => `${c.trName} [${c.liveCount} aktif araç]`).join(", ")
-    );
-  }
-  if (res.tools.length > 0) {
-    lines.push("OSINT Framework Eşleşen Araçlar (yalnızca bu doğrulanmış URL'leri öner):");
-    for (const t of res.tools) {
-      const flags = t.flags?.length ? ` [${t.flags.join(",")}]` : "";
-      const summary = truncateCleanly(t.bestFor || t.description || t.path, 95);
-      const nextLine = `- ${t.name}${flags} (${t.category}) => ${t.url}${summary ? ` — ${summary}` : ""}`;
-      const candidate = [...lines, nextLine].join("\n");
-      if (candidate.length > 1450) break;
-      lines.push(nextLine);
-    }
-  }
-  return lines.join("\n");
-}
-
-function formatOsintFallbackReply(query, kbPath = DEFAULT_KB_PATH) {
-  if (!isOsintQuery(query)) return null;
-  const res = searchTools(query, { limit: 5, kbPath });
-  if (res.tools.length === 0 && res.observables.length === 0) return null;
-
-  const parts = [];
-  if (res.observables.length > 0) {
-    const obs = res.observables[0];
-    parts.push(
-      `${obs.label} (${obs.value}) için hazır OSINT Framework rotası: ` +
-        obs.tools.slice(0, 3).map((t) => `${t.name} (${t.url})`).join(" | ")
-    );
-  }
-  if (res.tools.length > 0) {
-    parts.push(
-      `OSINT Framework (${res.totalMatched} eşleşme) en uygun araçlar: ` +
-        res.tools
-          .slice(0, 4)
-          .map((t) => `${t.name} — ${t.url}`)
-          .join(" | ")
-    );
-  }
-  return parts.join(" • ");
-}
-
-function pickTopToolsForCategory(kb, catName, maxCount = 5) {
-  return kb.tools
-    .filter((t) => t.category === catName && !t.deprecated)
-    .sort((a, b) => (b.bestFor ? 1 : 0) - (a.bestFor ? 1 : 0))
-    .slice(0, maxCount)
-    .map((t) => `${t.name} (${t.url})`);
-}
-
-function getTrainingFacts(kbPath = DEFAULT_KB_PATH) {
-  const kb = loadOsintKb(kbPath);
-  const facts = [
-    {
-      q: "OSINT Framework nedir ve kaç kategori ile araç içerir?",
-      a: `Justin Nordine (lockfale) tarafından geliştirilen açık kaynaklı OSINT bilgi haritasıdır (osintframework.com / github.com/lockfale/OSINT-Framework). ${kb.meta.totalCategories} ana kategori, ${kb.meta.totalFolders} klasör ve ${kb.meta.totalTools} araç (${kb.meta.liveTools} aktif) içerir.`,
-      source: "osint-framework",
-    },
-    {
-      q: "OSINT Framework üzerindeki (T), (D), (R) ve (M) işaretleri ne anlama gelir?",
-      a: "(T) yerel kurulum gerektiren araçları (Tool), (D) Google Dork gelişmiş arama sorgularını, (R) ücretsiz/kısmi erişim için kayıt (Registration) gerektiren siteleri, (M) ise URL içindeki arama teriminin elle düzenlenmesi (Manual) gerektiğini gösterir.",
-      source: "osint-framework",
-    },
-  ];
-
-  const categorySpecs = [
-    ["Business Records", "Şirket araştırması, faaliyet raporu ve ticari kayıtlar için OSINT Framework araçları nelerdir?"],
-    ["Compliance & Risk Intelligence", "Yaptırım taraması, AML/KYC, PEP ve gerçek faydalanıcı (FATCA/CRS uyumluluk) için OSINT Framework araçları nelerdir?"],
-    ["Public Records", "Kamu kayıtları, mahkeme, mülk, vergi ve patent araştırması için OSINT Framework araçları nelerdir?"],
-    ["Domain Name", "Alan adı, WHOIS, subdomain, crt.sh sertifika ve pasif DNS OSINT araçları nelerdir?"],
-    ["Cloud Infrastructure", "AWS, Azure, GCP ve S3 bucket bulut altyapısı OSINT araçları nelerdir?"],
-    ["IP & MAC Address", "IP adresi, ASN, BGP, Shodan port keşfi ve itibar kontrolü OSINT araçları nelerdir?"],
-    ["Username", "Kullanıcı adı (username) ve sosyal profil taraması için OSINT Framework araçları nelerdir?"],
-    ["Email Address", "E-posta doğrulama, veri sızıntısı ve tersine e-posta OSINT araçları nelerdir?"],
-    ["People Search Engines", "Kişi arama ve açık profil tarama motorları OSINT Framework içinde hangileridir?"],
-    ["Telephone Numbers", "Telefon numarası, operatör ve tersine numara OSINT araçları nelerdir?"],
-    ["Social Networks", "Sosyal medya platformları (LinkedIn, X/Twitter, Instagram, Facebook, Reddit) OSINT araçları nelerdir?"],
-    ["Instant Messaging", "Telegram, Discord, Slack ve mesajlaşma platformları OSINT araçları nelerdir?"],
-    ["Images / Videos / Docs", "Görsel, yüz tanıma, EXIF metadata, video ve belge (PDF) OSINT araçları nelerdir?"],
-    ["Geolocation Tools / Maps", "Coğrafi konum (GEOINT), koordinat, uydu ve SunCalc gölge analizi OSINT araçları nelerdir?"],
-    ["Transportation", "Araç plakası/VIN, uçuş (ADS-B) ve denizcilik (AIS) ulaşım OSINT araçları nelerdir?"],
-    ["Search Engines", "OSINT için özel arama motorları, Google Dork ve kod/akademik arama araçları nelerdir?"],
-    ["Archives", "Web arşivi (Wayback Machine), önbellek ve sızıntı veri seti OSINT araçları nelerdir?"],
-    ["Disinformation & Media Verification", "Dezenformasyon tespiti, deepfake analizi ve medya doğrulama OSINT araçları nelerdir?"],
-    ["Blockchain & Cryptocurrency", "Bitcoin, Ethereum, DeFi, cüzdan ve blokzincir takibi için OSINT araçları nelerdir?"],
-    ["Cyber Threat Intelligence", "Siber tehdit istihbaratı (CTI), CVE/NVD zafiyet, IOC ve phishing OSINT araçları nelerdir?"],
-    ["Malicious File Analysis", "Zararlı dosya, hash, PCAP, Office/PDF ve malware analizi OSINT araçları nelerdir?"],
-    ["Dark Web", "Dark Web, Tor ve onion araştırmaları için OSINT Framework kaynakları nelerdir?"],
-    ["Encoding / Decoding", "Base64, Hex, XOR, barkod/QR ve JavaScript çözümleme OSINT araçları nelerdir?"],
-    ["Tools", "OSINT otomasyonu, grafik ilişki haritalama ve keşif çerçeveleri nelerdir?"],
-    ["AI Tools", "Yapay zekâ içerik tespiti ve OSINT için LLM araçları nelerdir?"],
-    ["OpSec", "OSINT araştırmalarında operasyonel güvenlik (OpSec), persona ve anonimlik araçları nelerdir?"],
-    ["Documentation / Evidence Capture", "OSINT belgeleme, ekran yakalama ve dijital kanıt koruma araçları nelerdir?"],
-    ["Mobile OSINT", "Android ve iOS mobil uygulama / cihaz OSINT araçları nelerdir?"],
-    ["Online Communities", "Forum, blog, IRC ve çevrimiçi topluluk arama OSINT araçları nelerdir?"],
-    ["Language Translation", "Çok dilli OSINT araştırmaları için çeviri araçları nelerdir?"],
-    ["Classifieds", "İlan ve ikinci el platformlarında OSINT taraması için hangi kaynaklar kullanılır?"],
-    ["Dating", "Flört/tanışma platformlarında OSINT araştırması için listelenen kaynaklar nelerdir?"],
-    ["Training", "OSINT pratik eğitimi, GeoGuessr ve doğrulama alıştırmaları nelerdir?"],
-  ];
-
-  for (const [catName, question] of categorySpecs) {
-    const cat = kb.categories.find((c) => c.name === catName);
-    if (!cat) continue;
-    const topTools = pickTopToolsForCategory(kb, catName, 4);
-    const subPreview = cat.subcategories.slice(0, 5).join(", ");
-    const subText = subPreview ? ` Alt başlıklar: ${subPreview}.` : "";
-    const answer = truncateCleanly(
-      `${cat.trName} (${cat.liveCount} aktif araç): ${topTools.join(", ")}.${subText}`,
-      580
-    );
-    facts.push({ q: question, a: answer, source: "osint-framework" });
-  }
-
-  return facts;
-}
-
-function buildTrainingPairs(limit = 40, kbPath = DEFAULT_KB_PATH) {
-  return getTrainingFacts(kbPath)
-    .slice(0, limit)
-    .map((f) => ({ user: f.q, assistant: f.a }));
-}
-
 module.exports = {
   DEFAULT_KB_PATH,
   DEFAULT_LEGEND_LABELS,
   buildToolLegend,
   loadOsintKb,
   detectObservables,
-  isOsintQuery,
   searchTools,
   listCategories,
-  buildPromptContext,
-  formatOsintFallbackReply,
-  getTrainingFacts,
-  buildTrainingPairs,
 };
