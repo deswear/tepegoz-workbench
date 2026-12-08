@@ -12,6 +12,7 @@ const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const aiddSanctions = require("./aidd-sanctions");
+const aiddPhonetics = require("./aidd-phonetics");
 const aiddUbo = require("./aidd-ubo");
 const aiddExport = require("./aidd-export");
 const { validateLei } = require("./aidd-identifiers-fatca-crs");
@@ -53,10 +54,42 @@ let _fetchImplOverride = null;
 let _cachedSanctionsWalletMap = null;
 let _cachedSanctionsCacheKey = "";
 
+const REGISTRY_CACHE_TTL_MS = 10 * 60 * 1000;
+const REGISTRY_CACHE_MAX = 64;
+const _registryTreeCache = new Map();
+
+function _clearRegistryCacheForTests() {
+  _registryTreeCache.clear();
+}
+
+function _makeRegistryCacheKey({ rawLei, companyName, rawCik, maxDepth, includeChildren, includeSecEdgar, lang }) {
+  return [
+    rawLei || "",
+    String(companyName || "").trim().toLowerCase(),
+    rawCik || "",
+    Number(maxDepth) || 3,
+    includeChildren ? "1" : "0",
+    includeSecEdgar ? "1" : "0",
+    String(lang || "tr").toLowerCase(),
+  ].join("|");
+}
+
 function _makeError(code, message) {
   const err = new Error(message);
   err.code = code;
   return err;
+}
+
+function _cleanSecDisplayName(raw) {
+  const s = String(raw || "").trim();
+  const cikStrip = s.replace(/\(\s*CIK\s+\d+\s*\)/gi, " ").trim();
+  const tickerMatch = cikStrip.match(/\(\s*([A-Z0-9.-]{1,6})\s*\)/);
+  const ticker = tickerMatch ? tickerMatch[1].toUpperCase() : "";
+  const cleanName = cikStrip
+    .replace(/\(\s*[A-Z0-9.-]{1,6}\s*\)/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return { cleanName, ticker };
 }
 
 function _setFetchImplForTests(fn) {
@@ -638,12 +671,106 @@ ${nodeParts.join("\n")}
 </svg>`;
 }
 
+function _hasGleifRelationships(rec) {
+  const rels = rec?.relationships || {};
+  const hasDirectParent = Boolean(rels["direct-parent"]?.links?.related);
+  const hasUltimateParent = Boolean(rels["ultimate-parent"]?.links?.related);
+  const hasChildren = Boolean(rels["direct-children"]?.links?.related);
+  return {
+    hasParents: hasDirectParent || hasUltimateParent,
+    hasChildren,
+    hasAny: hasDirectParent || hasUltimateParent || hasChildren,
+  };
+}
+
+function _scoreGleifCandidate(rec, query) {
+  const attrs = rec?.attributes || {};
+  const ent = attrs.entity || {};
+  const name = String(ent.legalName?.name || attrs.legalName || "").trim();
+  const status = String(ent.status || attrs.registration?.status || "").trim().toUpperCase();
+  const rel = _hasGleifRelationships(rec);
+  const qNorm = String(query || "").trim().toLowerCase();
+  const nNorm = name.toLowerCase();
+
+  let score = 0;
+  if (rel.hasAny) score += 50;
+  if (rel.hasChildren) score += 25;
+  if (status === "ACTIVE") score += 15;
+  if (qNorm && (nNorm === qNorm || nNorm.startsWith(qNorm))) score += 15;
+  if (/(ucits|\bfund\b|likvidaci|v[eé]gelsz[aá]mol[aá]s|in liquidation|dissolved|merged)/i.test(name)) {
+    score -= 30;
+  }
+  return score;
+}
+
+function _pickBestGleifCandidate(records, query) {
+  const list = Array.isArray(records) ? records.filter((r) => r && typeof r === "object") : [];
+  if (!list.length) return null;
+  const seen = new Set();
+  let best = null;
+  let bestScore = -Infinity;
+  for (const rec of list) {
+    const id = String(rec.id || rec.attributes?.lei || "");
+    if (id && seen.has(id)) continue;
+    if (id) seen.add(id);
+    const s = _scoreGleifCandidate(rec, query);
+    if (best === null || s > bestScore) {
+      best = rec;
+      bestScore = s;
+    }
+  }
+  return best;
+}
+
+const NON_LATIN_SCRIPT_RE = /[\u0370-\u03FF\u0400-\u052F\u0590-\u05FF\u0600-\u06FF\u0900-\u097F\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/;
+
+function _pickReadableGleifName(ent, rawLegalName) {
+  const base = String(rawLegalName || "").trim();
+  if (!base || !NON_LATIN_SCRIPT_RE.test(base)) return base;
+
+  const candidates = [];
+  if (Array.isArray(ent?.otherNames)) {
+    for (const item of ent.otherNames) {
+      const nm = String(item?.name || "").trim();
+      if (!nm || NON_LATIN_SCRIPT_RE.test(nm)) continue;
+      const type = String(item?.type || "").toUpperCase();
+      const lang = String(item?.language || "").toLowerCase();
+      let score = 0;
+      if (type === "ALTERNATIVE_LANGUAGE_LEGAL_NAME") score += 40;
+      else if (type === "TRADING_OR_OPERATING_NAME") score += 20;
+      else if (type === "PREVIOUS_LEGAL_NAME") score -= 20;
+      if (lang === "en" || lang === "tr") score += 25;
+      if (nm.length >= 8 && nm.length <= 60) score += 10;
+      candidates.push({ nm, score });
+    }
+  }
+  if (Array.isArray(ent?.transliteratedOtherNames)) {
+    for (const item of ent.transliteratedOtherNames) {
+      const nm = String(item?.name || "").trim();
+      if (!nm || NON_LATIN_SCRIPT_RE.test(nm)) continue;
+      candidates.push({ nm, score: 15 });
+    }
+  }
+
+  if (candidates.length > 0) {
+    candidates.sort((a, b) => b.score - a.score);
+    return candidates[0].nm;
+  }
+
+  const transliterated = String(aiddPhonetics.transliterateToLatin(base) || "").trim();
+  if (transliterated && !NON_LATIN_SCRIPT_RE.test(transliterated)) {
+    return transliterated.replace(/\b([a-z])/g, (m) => m.toUpperCase());
+  }
+  return base;
+}
+
 function _gleifRecordToEntity(rec) {
   if (!rec || typeof rec !== "object") return null;
   const attrs = rec.attributes || {};
   const ent = attrs.entity || {};
   const lei = String(rec.id || attrs.lei || "").trim().toUpperCase();
-  const legalName = String(ent.legalName?.name || attrs.legalName || lei || "").trim();
+  const rawLegalName = String(ent.legalName?.name || attrs.legalName || lei || "").trim();
+  const legalName = _pickReadableGleifName(ent, rawLegalName) || rawLegalName;
   const country = String(ent.legalAddress?.country || ent.jurisdiction || "").trim().toUpperCase().slice(0, 2);
   const status = String(ent.status || attrs.registration?.status || "ACTIVE").trim().toUpperCase();
   const category = String(ent.category || "").trim().toUpperCase();
@@ -651,6 +778,7 @@ function _gleifRecordToEntity(rec) {
   return {
     lei,
     legalName,
+    ...(rawLegalName && rawLegalName !== legalName ? { nativeLegalName: rawLegalName } : {}),
     country,
     status,
     category,
@@ -680,6 +808,18 @@ async function resolveLiveCorporateTree(input = {}, opts = {}) {
   const maxDepth = Math.max(1, Math.min(4, Number(input.maxDepth ?? opts.maxDepth) || 3));
   const includeChildren = input.includeChildren !== false;
   const includeSecEdgar = input.includeSecEdgar !== false;
+  const lang = String(opts.lang || "tr").toLowerCase();
+  const canUseCache = opts.useCache === true || (!opts.fetchImpl && !_fetchImplOverride && opts.bypassCache !== true);
+  const cacheKey = _makeRegistryCacheKey({ rawLei, companyName, rawCik, maxDepth, includeChildren, includeSecEdgar, lang });
+
+  if (canUseCache && _registryTreeCache.has(cacheKey)) {
+    const cached = _registryTreeCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return { ...cached.value, cached: true };
+    }
+    _registryTreeCache.delete(cacheKey);
+  }
+
   const fetchOpts = { fetchImpl: opts.fetchImpl, timeoutMs: opts.timeoutMs || 8000 };
   const warnings = [];
   const resolvedAt = new Date().toISOString();
@@ -698,10 +838,29 @@ async function resolveLiveCorporateTree(input = {}, opts = {}) {
         warnings.push(`GLEIF LEI kaydı bulunamadı (HTTP ${res.status}).`);
       }
     } else {
-      const url = `https://api.gleif.org/api/v1/lei-records?filter[entity.legalName]=${encodeURIComponent(companyName)}&page[size]=5`;
+      const url = `https://api.gleif.org/api/v1/lei-records?filter[entity.legalName]=${encodeURIComponent(companyName)}&page[size]=10`;
       const res = await safeAllowlistedFetch(url, fetchOpts);
-      if (res.ok && Array.isArray(res.json?.data) && res.json.data.length > 0) {
-        primaryEntity = _gleifRecordToEntity(res.json.data[0]);
+      let candidates = res.ok && Array.isArray(res.json?.data) ? res.json.data : [];
+      let best = _pickBestGleifCandidate(candidates, companyName);
+      const bestName = String(best?.attributes?.entity?.legalName?.name || "");
+      const needsFulltextFallback =
+        !best ||
+        !_hasGleifRelationships(best).hasAny ||
+        /(ucits|\bfund\b|likvidaci|v[eé]gelsz[aá]mol[aá]s|in liquidation)/i.test(bestName);
+      if (needsFulltextFallback) {
+        try {
+          const ftUrl = `https://api.gleif.org/api/v1/lei-records?filter[fulltext]=${encodeURIComponent(companyName)}&page[size]=10`;
+          const ftRes = await safeAllowlistedFetch(ftUrl, fetchOpts);
+          if (ftRes.ok && Array.isArray(ftRes.json?.data) && ftRes.json.data.length > 0) {
+            candidates = [...candidates, ...ftRes.json.data];
+            best = _pickBestGleifCandidate(candidates, companyName);
+          }
+        } catch {
+          // ignore fulltext fallback error
+        }
+      }
+      if (best) {
+        primaryEntity = _gleifRecordToEntity(best);
         if (primaryEntity) gleifRecordsCount += 1;
       } else {
         warnings.push(`GLEIF şirket adı araması eşleşme döndürmedi (HTTP ${res.status}).`);
@@ -723,7 +882,7 @@ async function resolveLiveCorporateTree(input = {}, opts = {}) {
     };
   }
 
-  // 2. Walk GLEIF direct-parent & ultimate-parent upward (cycle-safe!) + optional direct-children
+  // 2. Walk GLEIF parents, direct-children (up to 12), and optional SEC EDGAR in parallel
   const nodeByLei = new Map();
   const edges = [];
   const edgeSeen = new Set();
@@ -759,10 +918,15 @@ async function resolveLiveCorporateTree(input = {}, opts = {}) {
   const primaryId = registerNode(primaryEntity, true);
   let actualDepth = 0;
 
-  if (primaryEntity.lei) {
+  const fetchParentsBranch = async () => {
+    const parentEntities = [];
+    let ultimateParent = null;
+    const parentWarnings = [];
+    if (!primaryEntity.lei) {
+      return { parentEntities, ultimateParent, parentWarnings };
+    }
     const visitedParents = new Set([primaryEntity.lei]);
     let curLei = primaryEntity.lei;
-    let curId = primaryId;
 
     for (let depth = 1; depth <= maxDepth; depth += 1) {
       let parentEnt = null;
@@ -776,27 +940,22 @@ async function resolveLiveCorporateTree(input = {}, opts = {}) {
         }
       } catch (err) {
         if (err.code === "EXTERNAL_HOST_BLOCKED") throw err;
-        warnings.push(`GLEIF direct-parent (${curLei}): ${err.message}`);
+        parentWarnings.push(`GLEIF direct-parent (${curLei}): ${err.message}`);
       }
 
       if (!parentEnt) break;
-      gleifRecordsCount += 1;
-      const parentId = registerNode(parentEnt, false);
-      addRelEdge(parentId, curId, 100, "GLEIF Direct Parent");
-      actualDepth = depth;
+      parentEntities.push({ parentEnt, depth });
 
       if (!parentEnt.lei || visitedParents.has(parentEnt.lei)) {
         if (parentEnt.lei && visitedParents.has(parentEnt.lei)) {
-          warnings.push(`GLEIF sahiplik döngüsü tespit edildi ve kırıldı: ${parentEnt.lei}`);
+          parentWarnings.push(`GLEIF sahiplik döngüsü tespit edildi ve kırıldı: ${parentEnt.lei}`);
         }
         break;
       }
       visitedParents.add(parentEnt.lei);
       curLei = parentEnt.lei;
-      curId = parentId;
     }
 
-    // Check ultimate-parent if distinct from current top parent
     try {
       const upRes = await safeAllowlistedFetch(
         `https://api.gleif.org/api/v1/lei-records/${encodeURIComponent(primaryEntity.lei)}/ultimate-parent`,
@@ -805,10 +964,7 @@ async function resolveLiveCorporateTree(input = {}, opts = {}) {
       if (upRes.ok && upRes.json?.data) {
         const upEnt = _gleifRecordToEntity(upRes.json.data);
         if (upEnt && upEnt.lei && !visitedParents.has(upEnt.lei)) {
-          gleifRecordsCount += 1;
-          const upId = registerNode(upEnt, false);
-          addRelEdge(upId, curId, 100, "GLEIF Ultimate Parent");
-          actualDepth += 1;
+          ultimateParent = upEnt;
         }
       }
     } catch (err) {
@@ -816,32 +972,40 @@ async function resolveLiveCorporateTree(input = {}, opts = {}) {
       // non-fatal 404 when entity itself is ultimate parent
     }
 
-    // Direct children (subsidiaries)
-    if (includeChildren) {
-      try {
-        const chRes = await safeAllowlistedFetch(
-          `https://api.gleif.org/api/v1/lei-records/${encodeURIComponent(primaryEntity.lei)}/direct-children?page[size]=8`,
-          fetchOpts
-        );
-        if (chRes.ok && Array.isArray(chRes.json?.data)) {
-          for (const chRaw of chRes.json.data.slice(0, 8)) {
-            const chEnt = _gleifRecordToEntity(chRaw);
-            if (!chEnt || chEnt.lei === primaryEntity.lei) continue;
-            gleifRecordsCount += 1;
-            const chId = registerNode(chEnt, false);
-            addRelEdge(primaryId, chId, 100, "GLEIF Subsidiary");
-          }
-        }
-      } catch (err) {
-        if (err.code === "EXTERNAL_HOST_BLOCKED") throw err;
-        warnings.push(`GLEIF direct-children atlandı: ${err.message}`);
-      }
-    }
-  }
+    return { parentEntities, ultimateParent, parentWarnings };
+  };
 
-  // 3. Optional SEC EDGAR enrichment (gracefully non-fatal!)
-  let secEdgar = null;
-  if (includeSecEdgar && (rawCik || primaryEntity.country === "US" || companyName)) {
+  const fetchChildrenBranch = async () => {
+    const childEntities = [];
+    const childWarnings = [];
+    if (!primaryEntity.lei || !includeChildren) {
+      return { childEntities, childWarnings };
+    }
+    try {
+      const chRes = await safeAllowlistedFetch(
+        `https://api.gleif.org/api/v1/lei-records/${encodeURIComponent(primaryEntity.lei)}/direct-children?page[size]=12`,
+        fetchOpts
+      );
+      if (chRes.ok && Array.isArray(chRes.json?.data)) {
+        for (const chRaw of chRes.json.data.slice(0, 12)) {
+          const chEnt = _gleifRecordToEntity(chRaw);
+          if (!chEnt || chEnt.lei === primaryEntity.lei) continue;
+          childEntities.push(chEnt);
+        }
+      }
+    } catch (err) {
+      if (err.code === "EXTERNAL_HOST_BLOCKED") throw err;
+      childWarnings.push(`GLEIF direct-children atlandı: ${err.message}`);
+    }
+    return { childEntities, childWarnings };
+  };
+
+  const fetchSecBranch = async () => {
+    let secEdgar = null;
+    const secWarnings = [];
+    if (!(includeSecEdgar && (rawCik || primaryEntity.country === "US" || companyName))) {
+      return { secEdgar, secWarnings };
+    }
     try {
       if (rawCik) {
         const cik10 = rawCik.padStart(10, "0");
@@ -859,28 +1023,79 @@ async function resolveLiveCorporateTree(input = {}, opts = {}) {
       } else if (primaryEntity.legalName) {
         const q = encodeURIComponent(`"${primaryEntity.legalName}"`);
         const sRes = await safeAllowlistedFetch(`https://efts.sec.gov/LATEST/search-index?q=${q}&forms=10-K,20-F`, fetchOpts);
-        if (sRes.ok && sRes.json?.hits?.hits?.length > 0) {
-          const top = sRes.json.hits.hits[0]?._source || {};
-          secEdgar = {
-            cik: Array.isArray(top.ciks) ? String(top.ciks[0] || "").padStart(10, "0") : "",
-            name: Array.isArray(top.display_names) ? top.display_names[0] : primaryEntity.legalName,
-            tickers: [],
-            exchanges: [],
-            form: top.form || "10-K",
-            fileDate: top.file_date || "",
-            isPublicIssuer: true,
-          };
+        if (sRes.ok && Array.isArray(sRes.json?.hits?.hits) && sRes.json.hits.hits.length > 0) {
+          const targetNames = [primaryEntity.legalName, companyName].filter(Boolean);
+          for (const hit of sRes.json.hits.hits.slice(0, 10)) {
+            const top = hit?._source || {};
+            const names = Array.isArray(top.display_names) ? top.display_names : [];
+            let matchedInfo = null;
+            for (const rawDisp of names) {
+              const info = _cleanSecDisplayName(rawDisp);
+              if (!info.cleanName) continue;
+              const bestSim = Math.max(...targetNames.map((t) => aiddSanctions.similarityScore(t, info.cleanName)));
+              if (bestSim >= 82) {
+                matchedInfo = { rawDisp, ...info };
+                break;
+              }
+            }
+            if (matchedInfo) {
+              secEdgar = {
+                cik: Array.isArray(top.ciks) ? String(top.ciks[0] || "").padStart(10, "0") : "",
+                name: matchedInfo.rawDisp || primaryEntity.legalName,
+                tickers: matchedInfo.ticker ? [matchedInfo.ticker] : [],
+                exchanges: [],
+                form: top.form || "10-K",
+                fileDate: top.file_date || "",
+                isPublicIssuer: true,
+              };
+              break;
+            }
+          }
         }
-      }
-      if (secEdgar?.isPublicIssuer && nodeByLei.has(primaryId)) {
-        nodeByLei.get(primaryId).isPublicListed = true;
-        primaryEntity.isPublicListed = true;
       }
     } catch (err) {
       if (err.code === "EXTERNAL_HOST_BLOCKED") throw err;
-      warnings.push(`SEC EDGAR zenginleştirme atlandı: ${err.message}`);
+      secWarnings.push(`SEC EDGAR zenginleştirme atlandı: ${err.message}`);
     }
+    return { secEdgar, secWarnings };
+  };
+
+  const [parentsRes, childrenRes, secRes] = await Promise.all([
+    fetchParentsBranch(),
+    fetchChildrenBranch(),
+    fetchSecBranch(),
+  ]);
+
+  // Deterministic merge: direct parents -> ultimate parent -> children -> SEC EDGAR
+  let curId = primaryId;
+  for (const { parentEnt, depth } of parentsRes.parentEntities) {
+    gleifRecordsCount += 1;
+    const parentId = registerNode(parentEnt, false);
+    addRelEdge(parentId, curId, 100, "GLEIF Direct Parent");
+    actualDepth = depth;
+    curId = parentId;
   }
+  if (parentsRes.ultimateParent) {
+    gleifRecordsCount += 1;
+    const upId = registerNode(parentsRes.ultimateParent, false);
+    addRelEdge(upId, curId, 100, "GLEIF Ultimate Parent");
+    actualDepth += 1;
+  }
+  warnings.push(...parentsRes.parentWarnings);
+
+  for (const chEnt of childrenRes.childEntities) {
+    gleifRecordsCount += 1;
+    const chId = registerNode(chEnt, false);
+    addRelEdge(primaryId, chId, 100, "GLEIF Subsidiary");
+  }
+  warnings.push(...childrenRes.childWarnings);
+
+  const secEdgar = secRes.secEdgar;
+  if (secEdgar?.isPublicIssuer && nodeByLei.has(primaryId)) {
+    nodeByLei.get(primaryId).isPublicListed = true;
+    primaryEntity.isPublicListed = true;
+  }
+  warnings.push(...secRes.secWarnings);
 
   const hierarchyNodes = [...nodeByLei.values()];
   const uboAnalysis = aiddUbo.solveUboGraph({
@@ -904,12 +1119,13 @@ async function resolveLiveCorporateTree(input = {}, opts = {}) {
 
   const summary = `GLEIF (${gleifRecordsCount} kayıt) -> ${hierarchyNodes.length} kurumsal düğüm, ${edges.length} sahiplik bağı, üst zincir derinliği ${actualDepth}${secEdgar?.isPublicIssuer ? " · SEC EDGAR halka açık ihraççı doğrulandı" : ""}.`;
 
-  return {
+  const result = {
     ok: true,
     resolvedAt,
     query: { lei: rawLei || null, companyName: companyName || null, cik: rawCik || null },
     primaryEntity,
     gleifRecordsCount,
+    secMatched: Boolean(secEdgar?.isPublicIssuer),
     secEdgar,
     hierarchy: {
       nodes: hierarchyNodes,
@@ -922,6 +1138,19 @@ async function resolveLiveCorporateTree(input = {}, opts = {}) {
     warnings: warnings.slice(0, 10),
     summary,
   };
+
+  if (canUseCache) {
+    if (_registryTreeCache.size >= REGISTRY_CACHE_MAX) {
+      const oldestKey = _registryTreeCache.keys().next().value;
+      if (oldestKey !== undefined) _registryTreeCache.delete(oldestKey);
+    }
+    _registryTreeCache.set(cacheKey, {
+      expiresAt: Date.now() + REGISTRY_CACHE_TTL_MS,
+      value: result,
+    });
+  }
+
+  return result;
 }
 
 module.exports = {
@@ -934,4 +1163,5 @@ module.exports = {
   renderCryptoFlowSvg,
   resolveLiveCorporateTree,
   _setFetchImplForTests,
+  _clearRegistryCacheForTests,
 };

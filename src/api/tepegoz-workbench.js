@@ -36,6 +36,8 @@ function buildWorkbenchHtml() {
     "<head>",
     '  <meta charset="UTF-8" />',
     '  <meta name="viewport" content="width=device-width, initial-scale=1.0" />',
+    '  <meta name="description" content="TEPEGÖZ v7 — Yerel öncelikli Kurumsal Uyum (5549 S.K. / MASAK / FATF) ve Dijital İz (OSINT) İstihbarat Platformu" />',
+    '  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%2338bdf8\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z\'/%3E%3Ccircle cx=\'12\' cy=\'12\' r=\'3.2\'/%3E%3Ccircle cx=\'12\' cy=\'12\' r=\'1.2\' fill=\'%2338bdf8\' stroke=\'none\'/%3E%3C/svg%3E" />',
     "  <title>TEPEGÖZ SUPREME v3 — Universal Truth Workbench</title>",
     "  <style>",
     css,

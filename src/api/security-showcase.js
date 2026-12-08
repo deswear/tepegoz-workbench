@@ -29,7 +29,7 @@ const SHOWCASE_SCRIPT = `
     var out = $("vaultOut");
     out.textContent = "Sunucuya soruluyor...";
     api("/api/demo/security").then(function (d) {
-      out.innerHTML = "";
+      out.textContent = "";
       var rows = [
         ["Sunucu işletim sistemi", d.platform || "?"],
         ["DPAPI kullanılabilir mi?", d.dpapiAvailable ? "Evet" : "Hayır"],
@@ -127,7 +127,7 @@ const SHOWCASE_SCRIPT = `
     api("/api/demo/injection-check", { text: text, source: source }).then(function (d) {
       var out = $("injOut");
       if (d._status !== 200) { out.textContent = "Hata: " + (d.error || d._status); return; }
-      out.innerHTML = "";
+      out.textContent = "";
       var head = document.createElement("div");
       head.className = "log " + (d.tainted ? "ok" : "");
       head.textContent = (source === "user" ? "Kaynak: kullanıcının kendisi → güvenilir" : "Kaynak: " + source + " → dış içerik etiketi ✓") +
@@ -178,7 +178,7 @@ const SHOWCASE_SCRIPT = `
   function audit(tamper) {
     api("/api/demo/audit", tamper ? { tamper: tamper } : {}).then(function (d) {
       var out = $("auditOut");
-      out.innerHTML = "";
+      out.textContent = "";
       var broken = d.verify && d.verify.brokenAt;
       (d.entries || []).forEach(function (e) {
         var row = document.createElement("div");

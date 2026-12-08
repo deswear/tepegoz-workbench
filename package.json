@@ -3,7 +3,21 @@
   "version": "7.0.0",
   "private": true,
   "license": "MIT",
-  "description": "TEPEGÖZ v7 — Zero-dependency Corporate KYC/AIDD/ESR & OSINT Intelligence Platform",
+  "author": "TEPEGÖZ Contributors",
+  "description": "TEPEGÖZ v7 — Zero-dependency Corporate KYC/AIDD/ESR (5549 S.K. / MASAK / FATF) & OSINT Intelligence Platform",
+  "keywords": [
+    "kyc",
+    "aml",
+    "aidd",
+    "masak",
+    "fatf",
+    "ubo",
+    "sanctions",
+    "osint",
+    "compliance",
+    "mcp",
+    "zero-dependency"
+  ],
   "main": "server.js",
   "engines": {
     "node": ">=22.0.0"
@@ -15,6 +29,8 @@
     "test": "node scripts/run-tests.js",
     "e2e": "node tests/e2e/run-e2e.js",
     "eval": "node eval/run-eval.js",
+    "verify": "npm run check && npm test && npm run eval && npm run e2e",
+    "docker:build": "docker build -t tepegoz:7.0.0 .",
     "mcp": "node src/mcp/tepegoz-mcp.js",
     "check": "node -e \"const fs=require('fs'),path=require('path'),cp=require('child_process');function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory()&&e.name!=='node_modules'&&e.name!=='.git')walk(p);else if(e.isFile()&&e.name.endsWith('.js')){const r=cp.spawnSync(process.execPath,['--check',p],{stdio:'inherit'});if(r.status!==0)process.exit(r.status||1);}}}walk('.');\""
   }

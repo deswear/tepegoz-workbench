@@ -203,43 +203,92 @@
         MEDIUM: "Orta Risk",
         HIGH: "Yüksek Risk",
         CRITICAL: "Kritik Risk",
-        STANDARD_CDD: "Standart Müşteri İncelemesi (CDD)",
-        MEDIUM_REVIEW: "Orta Risk — Ek İnceleme",
-        HIGH_EDD: "Yüksek Risk — Sıkılaştırılmış İnceleme (EDD)",
-        PROHIBITED_ESCALATE: "Yasaklı / Kritik — Üst Makama Sevk",
+        STANDARD_CDD: "Standart Müşterinin Tanınması (5549 S.K. Md. 3)",
+        MEDIUM_REVIEW: "Orta Risk — İlave Doğrulama",
+        HIGH_EDD: "Yüksek Risk — Sıkılaştırılmış Tedbirler (Md. 26/A)",
+        PROHIBITED_ESCALATE: "Yasaklı / Kritik — Uyum Görevlisine Sevk",
         EXEMPT_LISTED_STOP: "Borsaya Kote Şirket — Kırılım Durur",
         ROLE_BASED_FATF_R25: "Rol Bazlı Kırılım (Kurucu / Mütevelli / Lehtar)",
         PSEUDO_UBO_SMO: "Üst Düzey Yönetici (Pseudo-UBO) Gerekli",
-        SOVEREIGN_SMO_PEP: "Kamu Kurumu — Üst Yönetici & Siyasi Nüfuz Kontrolü",
-        NATURAL_PERSON_UBO: "Gerçek Kişi Ortak (%25+ / %10+)",
+        SOVEREIGN_SMO_PEP: "Kamu Kurumu — Üst Yönetici & KNSK Kontrolü (Md. 12)",
+        NATURAL_PERSON_UBO: "Gerçek Kişi Faydalanıcı (%25+ / Md. 26/A %10+)",
         CATEGORY_A: "Kategori A (Yüksek Çevresel-Sosyal Risk)",
-        CATEGORY_B: "Kategori B (Orta Çevresel-Sosyal Risk)",
-        CATEGORY_C: "Kategori C (Düşük Çevresel-Sosyal Risk)",
-        private_company: "Özel Şirket",
-        listed_company: "Borsaya Kote Şirket",
-        state_owned: "Kamu Kurumu / KİT",
-        regulated_fund: "Denetimli Yatırım Fonu",
-        unregulated_fund_spv: "Denetimsiz Fon / Offshore Yapı (SPV)",
-        trust_foundation: "Trust / Vakıf",
-        association_npo: "Dernek / Kooperatif / Kâr Amacı Gütmeyen Kuruluş",
-        partnership: "Ortaklık (Adi / Komandit)",
-        financial_institution: "Finansal Kuruluş",
-        BLOCK_HOLD: "Durdur / Bloke Et",
-        ESCALATE_COMPLIANCE: "Uyum Birimine Sevk Et",
-        ENHANCED_REVIEW: "Sıkılaştırılmış İnceleme",
+        CATEGORY_B: "Kategori B (Orta ÇED / ÇSR — 2872 S.K.)",
+        CATEGORY_C: "Kategori C (Düşük ÇED / ÇSR — 2872 S.K.)",
+        private_company: "Özel Şirket (A.Ş. / Ltd. Şti.)",
+        listed_company: "Borsaya Kote Şirket (6362 SPKn)",
+        state_owned: "Kamu Kurumu / KİT (Md. 12)",
+        regulated_fund: "Denetimli Yatırım Fonu (6362 SPKn)",
+        unregulated_fund_spv: "Denetimsiz Fon / Yurt Dışı Özel Amaçlı Yapı",
+        trust_foundation: "Vakıf / Güven Fonu (TMK / 5737 S.K.)",
+        association_npo: "Dernek / Kooperatif (5253 / 1163 S.K.)",
+        partnership: "Adi / Komandit Ortaklık (6098 TBK)",
+        financial_institution: "Finansal Kuruluş (5411 / 6493 S.K.)",
+        BLOCK_HOLD: "İşlemi Durdur / Bloke Et",
+        ESCALATE_COMPLIANCE: "Uyum Görevlisine Sevk Et",
+        ENHANCED_REVIEW: "Sıkılaştırılmış Tedbirler (Md. 26/A)",
         RELEASE: "Serbest Bırak (Temiz)",
         PASS: "Geçti (Temiz)",
         FAIL: "Başarısız (Hatalı)",
         CURE_REQUIRED: "Belge / Düzeltme Gerekli",
-        MANUAL_REVIEW: "Analist İncelemesi Gerekli",
+        MANUAL_REVIEW: "Uyum İncelemesi Gerekli",
         REJECT_BLOCK: "Reddet / Durdur",
-        EDD_REQUIRED: "Sıkılaştırılmış İnceleme (EDD) Zorunlu",
-        STANDARD_REVIEW: "Standart İnceleme",
+        EDD_REQUIRED: "Sıkılaştırılmış Tedbirler Zorunlu (Md. 26/A)",
+        STANDARD_REVIEW: "Standart Müşterinin Tanınması",
         STANDARD: "Standart Sektör",
         ELEVATED: "Artırılmış Sektör Riski",
         HIGH_RISK: "Yüksek Riskli Sektör",
         PROHIBITED_RESTRICTED: "Kısıtlı / Yasaklı Sektör",
         APPROVE: "Onaylandı",
+        EXACT: "Tam Eşleşme",
+        STRONG: "Güçlü Eşleşme",
+        POSSIBLE: "Olası Eşleşme",
+        NONE: "Eşleşme Yok",
+        ACTIVE: "Aktif",
+        INACTIVE: "Pasif",
+        ISSUED: "Geçerli",
+        LAPSED: "Süresi Dolmuş",
+        UNVERIFIED: "Doğrulanmadı",
+        DIRECT_SANCTIONED: "Doğrudan Yaptırımlı Cüzdan",
+        HOP1_DIRECT_EXPOSURE: "1. Adım Doğrudan Temas",
+        HOP2_INDIRECT_EXPOSURE: "2. Adım Dolaylı Temas",
+        CLEAN_NO_EXPOSURE: "Temiz — Yaptırım Teması Yok",
+        OFAC_SDN: "OFAC SDN",
+        OFAC_CONS: "OFAC Kons.",
+        UN_SC: "BM Güvenlik",
+        EU_FSF: "AB Yaptırım",
+        UK_FCDO: "İngiltere UK",
+        CH_SECO: "İsviçre SECO",
+        TR_MASAK_TER: "TR MASAK",
+        TR_ICISLERI_TER: "TR İçişleri",
+        INTERPOL_RED: "Interpol",
+        US_FBI_WANTED: "FBI",
+        WB_DEBAR: "Dünya Bankası",
+        TR_TBMM_PEP: "TBMM KNSK",
+        CIA_LEADERS_PEP: "Devlet Lideri (KNSK)",
+        UN_GA_PEP: "BM KNSK",
+        EU_MEPS_PEP: "AP KNSK",
+        US_CONGRESS_PEP: "ABD Kongre (KNSK)",
+        EXACT_NAME: "Birebir İsim Eşleşmesi",
+        ALIAS_EXACT: "Takma Ad Eşleşmesi",
+        PRIMARY_NAME_FUZZY: "Benzer İsim Eşleşmesi",
+        ALIAS_FUZZY: "Benzer Takma Ad",
+        PHONETIC: "Fonetik Eşleşme",
+        ID_MATCH: "Kimlik / Sicil Eşleşmesi",
+        PAYMENT_BIC: "Banka Kodu (BIC)",
+        TBML_DUAL_USE: "Çift Kullanımlı Ürün (TBML) · 5201 / 7262 S.K.",
+        WATCHLIST: "Malvarlığı Dondurma / Yaptırım",
+        MARITIME_SHADOW_FLEET: "Denizcilik / Gölge Filo",
+        WIRE_STRIPPING: "Mesaj Gizleme Şüphesi",
+        AMS_SANCTIONS: "Yaptırım / Kaçınma",
+        AMS_FINANCIAL_CRIME: "Suç Gelirlerinin Aklanması (5549 S.K.)",
+        AMS_CORRUPTION: "Yolsuzluk / Rüşvet",
+        AMS_TERRORISM: "Terörün Finansmanı (6415 S.K.)",
+        AMS_FRAUD: "Dolandırıcılık",
+        AMS_CYBER_CRIME: "Siber Suç",
+        AMS_ORGANIZED_CRIME: "Organize Suç",
+        AMS_REGULATORY: "Mevzuat / Düzenleyici İhlal",
+        AMS_GENERAL: "Olumsuz Basın",
       };
       function trLabel(code, isEn = currentAiddLang === "en") {
         const raw = String(code ?? "").trim();
@@ -254,6 +303,8 @@
       const navTabDossierLblEl = document.getElementById("navTabDossierLbl");
       const navTabToolsLblEl = document.getElementById("navTabToolsLbl");
       const supSearchTitleLblEl = document.getElementById("supSearchTitleLbl");
+      const appFooterNoteEl = document.getElementById("appFooterNote");
+      const appFooterMetaEl = document.getElementById("appFooterMeta");
 
       function applyAiddLanguage(lang) {
         currentAiddLang = lang === "en" ? "en" : "tr";
@@ -275,8 +326,8 @@
         if (workspaceToggleBtn) {
           const isCalm = workspaceShell?.classList.contains("calm-mode");
           workspaceToggleBtn.textContent = isCalm
-            ? (isEn ? "Specialist Tools" : "Uzman Araçları")
-            : (isEn ? "Calm Mode" : "Sade Mod");
+            ? (isEn ? "Advanced" : "Gelişmiş")
+            : (isEn ? "Simple" : "Sade");
         }
         if (openWorkspaceBtn) {
           openWorkspaceBtn.textContent = isEn ? "Open specialist view →" : "Uzman Görünümünü Aç →";
@@ -290,7 +341,7 @@
           aiddSyncBtn.textContent = isEn ? "Sync Lists" : "Listeleri Güncelle";
         }
         if (aiddAssessBtn && !aiddAssessBtn.disabled) {
-          aiddAssessBtn.textContent = isEn ? "Run Compliance + UBO Assessment" : "Kurumsal Uyum + Ortaklık Tara";
+          aiddAssessBtn.textContent = isEn ? "Run Compliance + UBO Assessment" : "Müşterinin Tanınması + Ortaklık Tara";
         }
         if (aiddCorpReconBtn && !aiddCorpReconBtn.disabled) {
           aiddCorpReconBtn.textContent = isEn ? "Corporate Domain Recon" : "Kurumsal Alan Adı Keşfi";
@@ -299,7 +350,7 @@
         if (aiddExportSvgBtn) aiddExportSvgBtn.textContent = isEn ? "Ownership Diagram (SVG)" : "Ortaklık Şeması (SVG)";
         if (aiddExportHtmlBtn) aiddExportHtmlBtn.textContent = isEn ? "Executive Report (Print)" : "Yönetici Raporu (Yazdır)";
         if (aiddExportBodsBtn) aiddExportBodsBtn.textContent = isEn ? "Ownership Data (JSON)" : "Sahiplik Verisi (JSON)";
-        if (aiddExportSarBtn) aiddExportSarBtn.textContent = isEn ? "Suspicious Activity Draft" : "Şüpheli İşlem Taslağı";
+        if (aiddExportSarBtn) aiddExportSarBtn.textContent = isEn ? "Suspicious Activity Draft" : "Şüpheli İşlem Taslağı (ŞİB)";
         if (aiddExportMdBtn) aiddExportMdBtn.textContent = isEn ? "Summary Report (MD)" : "Özet Rapor (MD)";
         if (aiddExportJsonBtn) aiddExportJsonBtn.textContent = isEn ? "Raw Data (JSON)" : "Ham Veri (JSON)";
         if (aiddBatchRunBtn && !aiddBatchRunBtn.disabled) aiddBatchRunBtn.textContent = isEn ? "Run Batch Screen" : "Toplu Tara";
@@ -309,15 +360,15 @@
         if (aiddPaymentTitle) {
           aiddPaymentTitle.textContent = isEn
             ? "SWIFT MT103 / ISO 20022 & TBML / Shadow Fleet Screening"
-            : "SWIFT MT103 / ISO 20022 & Ticari Aklama (TBML) / Gölge Filo Tarama";
+            : "SWIFT MT103 / ISO 20022 & Ticaret Temelli Aklama / Gölge Filo";
         }
         if (aiddPaymentRunBtn && !aiddPaymentRunBtn.disabled) {
-          aiddPaymentRunBtn.textContent = isEn ? "Screen Payment / TBML" : "Ödeme / Ticari Aklama Tara";
+          aiddPaymentRunBtn.textContent = isEn ? "Screen Payment / TBML" : "Ödeme / Ticaret Aklama Tara";
         }
         if (aiddCompTitle) {
           aiddCompTitle.textContent = isEn
             ? "Financial Identifiers (IBAN/LEI/VKN) & FATCA–CRS Check"
-            : "Finansal Kimlik Doğrulama (IBAN/LEI/VKN) & Vergi Uyumu (FATCA–CRS)";
+            : "Kimlik Doğrulama (IBAN/LEI/VKN) & Vergi Uyumu (6677 S.K. FATCA–CRS)";
         }
         if (aiddCompRunBtn && !aiddCompRunBtn.disabled) {
           aiddCompRunBtn.textContent = isEn ? "Run Identifier & Tax Check" : "Kimlik & Vergi Uyumu Kontrol Et";
@@ -325,7 +376,7 @@
         if (aiddCryptoTitle) {
           aiddCryptoTitle.textContent = isEn
             ? "Multi-Hop Crypto Taint Tracer (BTC / ETH / TRX)"
-            : "Çok Adımlı Kripto Fon İzleyici (BTC / ETH / TRX)";
+            : "Çok Adımlı Kripto Varlık İzleyici — KVHS (7518 S.K.)";
         }
         if (aiddCryptoTraceBtn && !aiddCryptoTraceBtn.disabled) {
           aiddCryptoTraceBtn.textContent = isEn ? "Trace Crypto" : "Kripto İzle";
@@ -333,7 +384,7 @@
         if (aiddRegTitle) {
           aiddRegTitle.textContent = isEn
             ? "Live Corporate Registry Auto-UBO Tree (GLEIF / SEC EDGAR)"
-            : "Canlı Ticaret Sicili Otomatik Ortaklık Ağacı (GLEIF / SEC)";
+            : "Canlı Sicil ve Gerçek Faydalanıcı Ağacı (TTK / GLEIF / SEC)";
         }
         if (aiddRegRunBtn && !aiddRegRunBtn.disabled) {
           aiddRegRunBtn.textContent = isEn ? "Resolve Registry Tree" : "Sicil Ağacını Çöz";
@@ -341,13 +392,13 @@
         if (aiddLedgerTitle) {
           aiddLedgerTitle.textContent = isEn
             ? "Investigation Audit Ledger (Tamper-Evident Chain)"
-            : "Soruşturma Denetim Defteri (Tam Kapsam Zinciri)";
+            : "Muhafaza ve İbraz Defteri (5549 S.K. Md. 8)";
         }
         if (aiddLedgerRecordBtn && !aiddLedgerRecordBtn.disabled) {
           aiddLedgerRecordBtn.textContent = isEn ? "Record Coverage" : "Kapsam Kaydet";
         }
         if (aiddLedgerVerifyBtn && !aiddLedgerVerifyBtn.disabled) {
-          aiddLedgerVerifyBtn.textContent = isEn ? "Verify Ledger & Goal" : "Denetim Defterini Doğrula";
+          aiddLedgerVerifyBtn.textContent = isEn ? "Verify Ledger & Goal" : "Muhafaza Defterini Doğrula";
         }
         if (aiddEvalTitle) {
           aiddEvalTitle.textContent = isEn
@@ -357,16 +408,40 @@
         if (aiddEvalRunBtn && !aiddEvalRunBtn.disabled) {
           aiddEvalRunBtn.textContent = isEn ? "Run Accuracy Scorecard" : "Doğruluk Karnesi Çalıştır";
         }
-        const sendLabel = isEn ? "Send to Audit Ledger" : "Denetim Defterine İşle";
+        const sendLabel = isEn ? "Send to Audit Ledger" : "Muhafaza Defterine İşle";
         if (aiddSendAiddToLedgerBtn && !aiddSendAiddToLedgerBtn.disabled) aiddSendAiddToLedgerBtn.textContent = sendLabel;
         if (aiddSendPaymentToLedgerBtn && !aiddSendPaymentToLedgerBtn.disabled) aiddSendPaymentToLedgerBtn.textContent = sendLabel;
         if (aiddSendCompToLedgerBtn && !aiddSendCompToLedgerBtn.disabled) aiddSendCompToLedgerBtn.textContent = sendLabel;
         if (aiddSendCryptoToLedgerBtn && !aiddSendCryptoToLedgerBtn.disabled) aiddSendCryptoToLedgerBtn.textContent = sendLabel;
-        if (aiddExportIncludeLedgerLbl) aiddExportIncludeLedgerLbl.textContent = isEn ? "Include Audit Ledger Seal" : "Denetim Defteri Mührünü Ekle";
+        if (aiddExportIncludeLedgerLbl) aiddExportIncludeLedgerLbl.textContent = isEn ? "Include Audit Ledger Seal" : "Muhafaza Defteri Mührünü Ekle";
         if (universalTitle) {
           universalTitle.textContent = SURFACE === "osint"
             ? (isEn ? "Investigate domain, IP, email, or handle" : "Alan adı, IP, e-posta veya kullanıcı araştır")
-            : (isEn ? "Check customer, document, or payment" : "Müşteri, belge veya işlem kontrol et");
+            : (isEn ? "Check customer, document, or payment" : "Müşterinin tanınması, belge veya işlem kontrolü");
+        }
+        if (universalTaglineKyc) {
+          universalTaglineKyc.textContent = isEn
+            ? "16 official watchlists · GLEIF / SEC corporate registry · FATF & Turkish MASAK document matrix"
+            : "5549 S.K. Müşterinin Tanınması · 16 Resmi Malvarlığı Dondurma & KNSK Listesi · MASAK & TTK Belge Matrisi";
+        }
+        if (universalTaglineOsint) {
+          universalTaglineOsint.textContent = isEn
+            ? "DNS · RDAP · CTI · Breach & open-source intelligence correlation"
+            : "DNS · RDAP · CTI · Sızıntı & açık kaynak korelasyonu";
+        }
+        if (dossierTabFindingsLbl) dossierTabFindingsLbl.textContent = isEn ? "Findings & Risk" : "Bulgular & Risk";
+        if (dossierTabDocsLbl) dossierTabDocsLbl.textContent = isEn ? "Required Documents" : "İstenecek Belgeler";
+        if (dossierTabUboLbl) dossierTabUboLbl.textContent = isEn ? "Ownership Tree" : "Ortaklık Şeması";
+        if (dossierTabAllLbl) dossierTabAllLbl.textContent = isEn ? "Full Dossier" : "Tek Sayfa";
+        if (appFooterNoteEl) {
+          appFooterNoteEl.textContent = isEn
+            ? "TEPEGÖZ v7.0 · Local-first analytical compliance platform · Advisory aid only, not legal advice or official filing."
+            : "TEPEGÖZ v7.0 · Yerel öncelikli analitik destek platformu · Hukuki görüş veya resmi MASAK bildirimi yerine geçmez.";
+        }
+        if (appFooterMetaEl) {
+          appFooterMetaEl.textContent = isEn
+            ? "Zero external dependencies · SHA-256 CSP · 127.0.0.1"
+            : "Sıfır dış bağımlılık · SHA-256 CSP · 127.0.0.1";
         }
         if (docUploadLbl) {
           docUploadLbl.textContent = isEn
@@ -381,20 +456,9 @@
             : "Fotoğraf bırakın veya Ctrl+V ile yapıştırın (EXIF / GPS / SHA-256)";
         }
         if (osintExifQuickBtn && !osintExifQuickBtn.disabled) osintExifQuickBtn.textContent = isEn ? "Choose Photo" : "Fotoğraf Seç";
-        if (universalCopyMemoBtn) universalCopyMemoBtn.textContent = isEn ? "Copy Memo" : "Notu Kopyala";
+        if (universalCopyMemoBtn) universalCopyMemoBtn.textContent = isEn ? "Copy Memo" : "Uyum Notunu Kopyala";
         if (universalPdfBtn && !universalPdfBtn.disabled) universalPdfBtn.textContent = isEn ? "PDF" : "PDF İndir";
         if (universalClearBtn) universalClearBtn.textContent = isEn ? "Clear" : "Temizle";
-        if (universalSub) {
-          if (SURFACE === "osint") {
-            universalSub.textContent = isEn
-              ? "Enter a domain, IP address, email, @username, phone, CVE, or deepweb:query."
-              : "Alan adı, IP adresi, e-posta, @kullanıcı adı, telefon, CVE zafiyeti veya deepweb:sorgu yazın.";
-          } else {
-            universalSub.textContent = isEn
-              ? "Enter a company, person, IBAN, crypto address, SWIFT wire, or ownership/ESR question."
-              : "Tek kutuya şirket, kişi, IBAN, kripto cüzdan, alan adı, SWIFT mesajı veya ortaklık/ÇSR sorusu yazın.";
-          }
-        }
         if (universalInput) {
           if (SURFACE === "osint") {
             universalInput.placeholder = isEn
@@ -409,40 +473,38 @@
         if (universalRunBtn && !universalRunBtn.disabled) universalRunBtn.textContent = isEn ? "Check" : "Kontrol Et";
         if (universalPresetsLbl) universalPresetsLbl.textContent = isEn ? "Examples:" : "Örnekler:";
         if (universalOpenDetailBtn) universalOpenDetailBtn.textContent = isEn ? "Details →" : "Detay →";
-        if (universalSaveLedgerBtn && !universalSaveLedgerBtn.disabled) universalSaveLedgerBtn.textContent = isEn ? "Save Ledger" : "Deftere Kaydet";
-        if (universalWhatFoundLbl) universalWhatFoundLbl.textContent = isEn ? "Risk Summary" : "Risk Özeti";
-        if (universalMeaningLbl) universalMeaningLbl.textContent = isEn ? "Ownership & UBO Drill-Down" : "Kırılım & Gerçek Faydalanıcı (UBO)";
-        if (universalSectorEsrLbl) universalSectorEsrLbl.textContent = isEn ? "Sector & ESR Risk" : "Sektör & Çevresel-Sosyal Risk (ESR)";
-        if (universalNextStepLbl) universalNextStepLbl.textContent = isEn ? "Required Documents & Action" : "İstenecek Belgeler & Aksiyon";
-        if (universalUboTitle) universalUboTitle.textContent = isEn ? "Ownership & UBO Diagram" : "Ortaklık & Gerçek Faydalanıcı (UBO) Şeması";
+        if (universalSaveLedgerBtn && !universalSaveLedgerBtn.disabled) universalSaveLedgerBtn.textContent = isEn ? "Save Ledger" : "Muhafaza Defterine Kaydet";
+        if (universalWhatFoundLbl) universalWhatFoundLbl.textContent = isEn ? "Risk Summary" : "Mevzuat & Risk Özeti";
+        if (universalMeaningLbl) universalMeaningLbl.textContent = isEn ? "Ownership & UBO Drill-Down" : "Ortaklık Kırılımı & Gerçek Faydalanıcı (Md. 17/A)";
+        if (universalSectorEsrLbl) universalSectorEsrLbl.textContent = isEn ? "Sector & ESR Risk" : "Sektör Riski & ÇED / ÇSR (2872 S.K.)";
+        if (universalNextStepLbl) universalNextStepLbl.textContent = isEn ? "Required Documents & Action" : "Mevzuat Dayanağı & Gerekli Tedbirler";
+        if (universalUboTitle) universalUboTitle.textContent = isEn ? "Ownership & UBO Diagram" : "Ortaklık Yapısı ve Gerçek Faydalanıcı Şeması";
+        if (universalUboDownloadBtn) universalUboDownloadBtn.textContent = isEn ? "Download SVG" : "SVG İndir";
         if (universalToggleBtn) {
           const isCollapsed = universalShell?.classList.contains("collapsed");
           universalToggleBtn.textContent = isCollapsed ? (isEn ? "Expand" : "Aç") : (isEn ? "Collapse" : "Daralt");
         }
-        if (aiddAdvTitle) aiddAdvTitle.textContent = isEn ? "KYC & UBO Advisor · Sector · ESR (FATF / Equator / IFC)" : "KYC & Gerçek Faydalanıcı Danışmanı · Sektör · Çevresel-Sosyal Risk (ESR)";
-        if (aiddAdvBearerLbl) aiddAdvBearerLbl.textContent = isEn ? "Bearer Shares" : "Hamiline Pay";
-        if (aiddAdvNomineeLbl) aiddAdvNomineeLbl.textContent = isEn ? "Nominee Shareholder" : "Vekil Ortak";
-        if (aiddAdvControlLbl) aiddAdvControlLbl.textContent = isEn ? "Control by Other Means" : "Başka Yollarla Kontrol";
+        if (aiddAdvTitle) aiddAdvTitle.textContent = isEn ? "KYC & UBO Advisor · Sector · ESR (FATF / Equator / IFC)" : "Müşterinin Tanınması, Gerçek Faydalanıcı (Md. 17/A) & ÇED/ÇSR Danışmanı";
+        if (aiddAdvBearerLbl) aiddAdvBearerLbl.textContent = isEn ? "Bearer Shares" : "Hamiline Yazılı Pay (TTK Md. 489)";
+        if (aiddAdvNomineeLbl) aiddAdvNomineeLbl.textContent = isEn ? "Nominee Shareholder" : "Başkası Hesabına / Vekil Ortak (Md. 15)";
+        if (aiddAdvControlLbl) aiddAdvControlLbl.textContent = isEn ? "Control by Other Means" : "Diğer Yollarla Fiili Kontrol (Md. 17/A)";
         if (aiddAdvPresetsLbl) aiddAdvPresetsLbl.textContent = isEn ? "Presets:" : "Hazır Senaryolar:";
-        if (aiddAdvRunBtn && !aiddAdvRunBtn.disabled) aiddAdvRunBtn.textContent = isEn ? "Run Advisory Analysis" : "Danışmanlık Analizi Çalıştır";
+        if (aiddAdvRunBtn && !aiddAdvRunBtn.disabled) aiddAdvRunBtn.textContent = isEn ? "Run Advisory Analysis" : "Mevzuat Analizi Çalıştır";
         if (aiddSendAdvToLedgerBtn && !aiddSendAdvToLedgerBtn.disabled) aiddSendAdvToLedgerBtn.textContent = sendLabel;
         if (glossaryToggleBtn) {
           const gOpen = glossaryDrawer && !glossaryDrawer.classList.contains("hidden");
           glossaryToggleBtn.textContent = isEn ? (gOpen ? "Hide Glossary" : "Glossary") : (gOpen ? "Rehberi Gizle" : "Terim Rehberi");
         }
         if (guidedTitleEntity) guidedTitleEntity.textContent = isEn ? "Company / Person" : "Şirket / Kişi";
-        if (guidedSubEntity) guidedSubEntity.textContent = isEn ? "Enter a name to check sanctions, adverse news, ownership tree, and required documents." : "Adını yazın — yaptırım, olumsuz haber, ortaklık şeması ve istenecek belgeleri görün.";
         if (guidedTitleUbo) guidedTitleUbo.textContent = isEn ? "Ownership Tree" : "Ortaklık Şeması";
-        if (guidedSubUbo) guidedSubUbo.textContent = isEn ? "Add owners row by row with \"+ Add Owner\" — zero syntax needed." : "Kod yazmadan \"+ Ortak Ekle\" ile ortakları girin, pay oranını ve şemayı otomatik çıkarın.";
-        if (guidedTitleAdv) guidedTitleAdv.textContent = isEn ? "Sector & Risk" : "Sektör & Risk";
-        if (guidedSubAdv) guidedSubAdv.textContent = isEn ? "Pick legal entity type and sector to see where UBO drill-down stops and ESR category." : "Şirket tipini ve sektörü seçin — kırılımın nerede durduğunu ve ÇSR riskini görün.";
+        if (guidedTitleAdv) guidedTitleAdv.textContent = isEn ? "Sector & Risk" : "Mevzuat & Risk Danışmanı";
         if (guidedTitlePay) guidedTitlePay.textContent = isEn ? "IBAN / Wire / Crypto" : "IBAN / Havale / Kripto";
-        if (guidedSubPay) guidedSubPay.textContent = isEn ? "Paste an IBAN, tax ID, payment message, or crypto wallet for instant validation." : "IBAN, VKN, havale metni veya kripto cüzdan yapıştırıp anında doğrulayın.";
-        if (uboBuilderTitle) uboBuilderTitle.textContent = isEn ? "No-Code Ownership (UBO) Builder" : "Kodsuz Ortaklık (UBO) Şeması Kurucu";
+        if (uboBuilderTitle) uboBuilderTitle.textContent = isEn ? "No-Code Ownership (UBO) Builder" : "Kodsuz Ortaklık (UBO) Şeması Kurucu (Md. 17/A)";
         if (uboBuilderAddRowBtn) uboBuilderAddRowBtn.textContent = isEn ? "+ Add Owner" : "+ Ortak Ekle";
         if (uboBuilderSampleBtn) uboBuilderSampleBtn.textContent = isEn ? "Fill Sample" : "Örnek Doldur";
         if (uboBuilderRunBtn && !uboBuilderRunBtn.disabled) uboBuilderRunBtn.textContent = isEn ? "Draw Tree & Screen" : "Şemayı Çiz & Tara";
         if (guidedAdvRunBtn && !guidedAdvRunBtn.disabled) guidedAdvRunBtn.textContent = isEn ? "Show Decision" : "Kararı Göster";
+        if (typeof updatePaletteButtonLabel === "function") updatePaletteButtonLabel();
         updateUniversalIntentBadge();
       }
 
@@ -492,6 +554,7 @@
 
       function renderAiddUboTree(ubo, dossier) {
         if (!aiddUboSvg) return;
+        const pal = getPaletteColors();
         aiddUboSvg.textContent = "";
         const nodes = Array.isArray(ubo?.nodes) ? ubo.nodes : [];
         const edges = Array.isArray(ubo?.edges) ? ubo.edges : [];
@@ -503,7 +566,7 @@
         if (!nodes.length) {
           const t = document.createElementNS(SVG_NS, "text");
           t.setAttribute("x", "430"); t.setAttribute("y", "225"); t.setAttribute("text-anchor", "middle");
-          t.setAttribute("fill", "#94a3b8"); t.setAttribute("font-size", "13");
+          t.setAttribute("fill", pal.muted); t.setAttribute("font-size", "13");
           t.textContent = "Kurumsal Uyum analizi çalıştırıldığında çok katmanlı Gerçek Faydalanıcı (UBO) ortaklık ağacı burada çizilir.";
           aiddUboSvg.appendChild(t);
           return;
@@ -564,7 +627,7 @@
         const uboIds = new Set((ubo.ubos || []).map((u) => u.id));
         const pepNames = new Set((dossier?.adverseMediaPep?.pepMatches || []).map((p) => String(p.entity || "").toLowerCase()));
 
-        // Edges with arrow markers and dark pill backing behind % labels
+        // Edges with arrow markers and pill backing behind % labels
         for (const e of edges) {
           const p1 = pos.get(e.from);
           const p2 = pos.get(e.to);
@@ -574,7 +637,7 @@
           pathEl.setAttribute("d", `M ${p1.x} ${p1.y + 22} C ${p1.x} ${midY}, ${p2.x} ${midY}, ${p2.x} ${p2.y - 25}`);
           pathEl.setAttribute("fill", "none");
           const blockedEdge = nodes.find((n) => n.id === e.from && (n.directlySanctioned || n.blockedByOfac50Rule));
-          pathEl.setAttribute("stroke", blockedEdge ? "#f43f5e" : e.inferredFromRegistry ? "#a78bfa" : "#38bdf8");
+          pathEl.setAttribute("stroke", blockedEdge ? pal.bad : e.inferredFromRegistry ? pal.violet : pal.info);
           pathEl.setAttribute("stroke-width", blockedEdge ? "2.4" : "1.8");
           pathEl.setAttribute("marker-end", `url(#${blockedEdge ? "uboArrowBlocked" : e.inferredFromRegistry ? "uboArrowInferred" : "uboArrowNormal"})`);
           if (e.inferredFromRegistry) pathEl.setAttribute("stroke-dasharray", "5,4");
@@ -591,14 +654,14 @@
           pill.setAttribute("width", String(pillW));
           pill.setAttribute("height", "18");
           pill.setAttribute("rx", "5");
-          pill.setAttribute("fill", "rgba(6, 10, 17, 0.92)");
-          pill.setAttribute("stroke", blockedEdge ? "rgba(244,63,94,0.55)" : "rgba(148,163,184,0.32)");
+          pill.setAttribute("fill", pal.pillBg);
+          pill.setAttribute("stroke", blockedEdge ? pal.bad : pal.pillStroke);
           pill.setAttribute("stroke-width", "1");
           aiddUboSvg.appendChild(pill);
 
           const lbl = document.createElementNS(SVG_NS, "text");
           lbl.setAttribute("x", String(mx)); lbl.setAttribute("y", String(my + 3));
-          lbl.setAttribute("text-anchor", "middle"); lbl.setAttribute("fill", blockedEdge ? "#fda4af" : "#e2e8f0");
+          lbl.setAttribute("text-anchor", "middle"); lbl.setAttribute("fill", blockedEdge ? pal.badText : pal.text);
           lbl.setAttribute("font-size", "10"); lbl.setAttribute("font-weight", "700");
           lbl.textContent = pctStr;
           aiddUboSvg.appendChild(lbl);
@@ -618,27 +681,27 @@
               n.opaque);
           const isUbo = uboIds.has(n.id);
           const fill = isBlocked
-            ? "rgba(244,63,94,0.20)"
+            ? pal.badFill
             : isListed
-            ? "rgba(234,179,8,0.16)"
+            ? pal.warnFill
             : isHighRisk
-            ? "rgba(245,158,11,0.18)"
+            ? pal.highFill
             : n.isTarget
-            ? "rgba(56,189,248,0.18)"
+            ? pal.infoFill
             : isUbo
-            ? "rgba(20,184,166,0.20)"
-            : "rgba(16,24,40,0.95)";
+            ? pal.tealFill
+            : pal.nodeBg;
           const stroke = isBlocked
-            ? "#f43f5e"
+            ? pal.bad
             : isListed
-            ? "#eab308"
+            ? pal.warn
             : isHighRisk
-            ? "#f59e0b"
+            ? pal.high
             : n.isTarget
-            ? "#38bdf8"
+            ? pal.info
             : isUbo
-            ? "#14b8a6"
-            : "#64748b";
+            ? pal.teal
+            : pal.neutral;
 
           const tierCount = tierCountMap.get(n.id) || 1;
           const cardW = tierCount <= 4 ? 172 : Math.max(122, Math.floor(800 / tierCount) - 12);
@@ -667,7 +730,7 @@
 
           const nameTxt = document.createElementNS(SVG_NS, "text");
           nameTxt.setAttribute("x", String(p.x + 2)); nameTxt.setAttribute("y", String(p.y - 3));
-          nameTxt.setAttribute("text-anchor", "middle"); nameTxt.setAttribute("fill", "#e2e8f0");
+          nameTxt.setAttribute("text-anchor", "middle"); nameTxt.setAttribute("fill", pal.textStrong);
           nameTxt.setAttribute("font-size", "11"); nameTxt.setAttribute("font-weight", "700");
           const rawLbl = String(n.label || "");
           const shortName = rawLbl.length > maxChars ? rawLbl.slice(0, maxChars - 2) + "…" : rawLbl;
@@ -677,7 +740,7 @@
           const subTxt = document.createElementNS(SVG_NS, "text");
           subTxt.setAttribute("x", String(p.x + 2)); subTxt.setAttribute("y", String(p.y + 13));
           subTxt.setAttribute("text-anchor", "middle");
-          subTxt.setAttribute("fill", isBlocked ? "#fda4af" : isUbo ? "#99f6e4" : "#94a3b8");
+          subTxt.setAttribute("fill", isBlocked ? pal.badText : isUbo ? pal.tealText : pal.muted);
           subTxt.setAttribute("font-size", "9.5");
           const tag = isBlocked ? "YAPTIRIM/BLOKE" : isListed ? "BORSAYA KOTE" : n.isTarget ? "HEDEF" : isUbo ? `Gerçek Faydalanıcı %${n.effectivePct}` : `${n.kind === "person" ? "Kişi" : "Kurum"} %${n.effectivePct || 0}`;
           subTxt.textContent = `${n.country || "--"} · ${tag}`;
@@ -689,15 +752,15 @@
         legFrame.setAttribute("x", "38"); legFrame.setAttribute("y", "412");
         legFrame.setAttribute("width", "784"); legFrame.setAttribute("height", "28");
         legFrame.setAttribute("rx", "7");
-        legFrame.setAttribute("fill", "rgba(11, 17, 29, 0.92)");
-        legFrame.setAttribute("stroke", "rgba(148, 163, 184, 0.22)");
+        legFrame.setAttribute("fill", pal.legendBg);
+        legFrame.setAttribute("stroke", pal.legendStroke);
         aiddUboSvg.appendChild(legFrame);
 
         const legendItems = [
-          { x: 56, stroke: "#f43f5e", fill: "rgba(244,63,94,0.22)", label: "Yaptırım / OFAC %50", dash: false },
-          { x: 245, stroke: "#f59e0b", fill: "rgba(245,158,11,0.20)", label: "Yüksek Risk / PEP / Opak", dash: false },
-          { x: 465, stroke: "#eab308", fill: "rgba(234,179,8,0.18)", label: "Borsaya Açık (Listed)", dash: true },
-          { x: 660, stroke: "#14b8a6", fill: "rgba(20,184,166,0.22)", label: "Temiz UBO / Kurum", dash: false },
+          { x: 56, stroke: pal.bad, fill: pal.badFill, label: "Yaptırım / OFAC %50", dash: false },
+          { x: 245, stroke: pal.high, fill: pal.highFill, label: "Yüksek Risk / PEP / Opak", dash: false },
+          { x: 465, stroke: pal.warn, fill: pal.warnFill, label: "Borsaya Açık (Listed)", dash: true },
+          { x: 660, stroke: pal.teal, fill: pal.tealFill, label: "Temiz UBO / Kurum", dash: false },
         ];
         for (const lg of legendItems) {
           const box = document.createElementNS(SVG_NS, "rect");
@@ -708,7 +771,7 @@
           aiddUboSvg.appendChild(box);
           const tx = document.createElementNS(SVG_NS, "text");
           tx.setAttribute("x", String(lg.x + 18)); tx.setAttribute("y", "430");
-          tx.setAttribute("fill", "#cbd5e1"); tx.setAttribute("font-size", "10");
+          tx.setAttribute("fill", pal.text); tx.setAttribute("font-size", "10");
           tx.textContent = lg.label;
           aiddUboSvg.appendChild(tx);
         }
@@ -731,22 +794,20 @@
         if (!d) return;
 
         aiddKpiGrid.textContent = "";
+        const overallNum = Number(d.overallScore || 0);
         const kpis = [
-          { lbl: "Uyum Kararı", val: trLabel(d.decision), cls: d.riskTier === "CRITICAL" ? "bad" : d.riskTier === "HIGH" ? "warn" : d.riskTier === "LOW" ? "ok" : "cyan" },
-          { lbl: "Bileşik Risk Skoru", val: `${d.overallScore}/100 (${trLabel(d.riskTier)})`, cls: "" },
-          { lbl: "Yaptırım & %50 Kuralı", val: `${d.pillars?.sanctions ?? 0}/100`, cls: d.ubo?.ofac50Triggered ? "bad" : "" },
-          { lbl: "Gerçek Faydalanıcı / Opaklık", val: `${d.ubo?.ubos?.length || 0} Ortak · Opak ${d.pillars?.uboTransparency ?? 0}`, cls: "" },
-          { lbl: "Ülke Riski", val: `${d.pillars?.jurisdiction ?? 0}/100`, cls: "" },
-          { lbl: "Gözden Geçirme", val: d.reviewCycleMonths === 0 ? "DERHAL DURDUR" : `${d.reviewCycleMonths} Ay`, cls: "" },
+          { lbl: "Uyum Kararı", val: trLabel(d.decision), cls: d.riskTier === "CRITICAL" ? "bad" : d.riskTier === "HIGH" ? "high" : d.riskTier === "MEDIUM" ? "warn" : d.riskTier === "LOW" ? "ok" : "info" },
+          { lbl: "Bileşik Risk Skoru", val: `${d.overallScore}/100 (${trLabel(d.riskTier)})`, cls: overallNum >= 75 ? "bad" : overallNum >= 55 ? "high" : overallNum >= 30 ? "warn" : "ok" },
+          { lbl: "Yaptırım & %50 Kuralı", val: `${d.pillars?.sanctions ?? 0}/100`, cls: d.ubo?.ofac50Triggered || (d.pillars?.sanctions ?? 0) >= 60 ? "bad" : (d.pillars?.sanctions ?? 0) > 0 ? "warn" : "ok" },
+          { lbl: "Gerçek Faydalanıcı / Opaklık", val: `${d.ubo?.ubos?.length || 0} Ortak · Opak ${d.pillars?.uboTransparency ?? 0}`, cls: (d.pillars?.uboTransparency ?? 0) >= 60 ? "warn" : "info" },
+          { lbl: "Ülke Riski", val: `${d.pillars?.jurisdiction ?? 0}/100`, cls: (d.pillars?.jurisdiction ?? 0) >= 60 ? "high" : (d.pillars?.jurisdiction ?? 0) >= 35 ? "warn" : "ok" },
+          { lbl: "Gözden Geçirme", val: d.reviewCycleMonths === 0 ? "DERHAL DURDUR" : `${d.reviewCycleMonths} Ay`, cls: d.reviewCycleMonths === 0 ? "bad" : "info" },
         ];
         for (const k of kpis) {
           const box = document.createElement("div");
-          box.className = "kpi";
+          box.className = "kpi" + (k.cls ? " " + k.cls : "");
           const l = document.createElement("div"); l.className = "kpi-lbl"; l.textContent = k.lbl;
           const v = document.createElement("div"); v.className = "kpi-val"; v.textContent = k.val;
-          if (k.cls === "bad") v.style.color = "var(--bad)";
-          else if (k.cls === "warn") v.style.color = "var(--warn)";
-          else if (k.cls === "ok") v.style.color = "var(--ok)";
           box.appendChild(l); box.appendChild(v);
           aiddKpiGrid.appendChild(box);
         }
@@ -770,16 +831,15 @@
           ["FATCA / CRS Ön Kontrol", d.pillars?.fatcaCrsCompliance || 0],
         ];
         for (const [label, val] of pillarLabels) {
+          const tierCls = val >= 80 ? "bad" : val >= 60 ? "high" : val >= 35 ? "warn" : "ok";
           const row = document.createElement("div"); row.className = "bar-row";
           const bh = document.createElement("div"); bh.className = "bar-head";
           const s1 = document.createElement("span"); s1.textContent = label;
-          const s2 = document.createElement("span"); s2.textContent = `${val}/100`;
+          const s2 = document.createElement("span"); s2.className = "bar-val " + tierCls; s2.textContent = `${val}/100`;
           bh.appendChild(s1); bh.appendChild(s2);
           const tr = document.createElement("div"); tr.className = "bar-track";
-          const fl = document.createElement("div"); fl.className = "bar-fill";
+          const fl = document.createElement("div"); fl.className = "bar-fill " + tierCls;
           fl.style.width = `${Math.max(3, Math.min(100, val))}%`;
-          if (val >= 80) fl.style.background = "var(--bad)";
-          else if (val >= 50) fl.style.background = "var(--warn)";
           tr.appendChild(fl);
           row.appendChild(bh); row.appendChild(tr);
           pillarCard.appendChild(row);
@@ -2253,6 +2313,7 @@
 
       function renderCryptoFlowDomSvg(trace) {
         if (!aiddCryptoSvg) return;
+        const pal = getPaletteColors();
         aiddCryptoSvg.textContent = "";
         const nodes = Array.isArray(trace?.graph?.nodes) ? trace.graph.nodes : [];
         const edges = Array.isArray(trace?.graph?.edges) ? trace.graph.edges : [];
@@ -2279,7 +2340,7 @@
           const ln = document.createElementNS(SVG_NS, "line");
           ln.setAttribute("x1", String(p1.x + 86)); ln.setAttribute("y1", String(p1.y));
           ln.setAttribute("x2", String(p2.x - 89)); ln.setAttribute("y2", String(p2.y));
-          ln.setAttribute("stroke", e.tainted ? "#f43f5e" : "#38bdf8");
+          ln.setAttribute("stroke", e.tainted ? pal.bad : pal.info);
           ln.setAttribute("stroke-width", e.tainted ? "2.2" : "1.4");
           ln.setAttribute("marker-end", `url(#${e.tainted ? "cryArrowBlocked" : "cryArrowNormal"})`);
           aiddCryptoSvg.appendChild(ln);
@@ -2288,11 +2349,11 @@
           const p = pos.get(n.id);
           if (!p) continue;
           const isHit = Boolean(n.sanctioned || n.riskTier === "CRITICAL");
-          const stroke = isHit ? "#f43f5e" : n.hop === 0 ? "#38bdf8" : "#64748b";
+          const stroke = isHit ? pal.bad : n.hop === 0 ? pal.info : pal.neutral;
           const rect = document.createElementNS(SVG_NS, "rect");
           rect.setAttribute("x", String(p.x - 86)); rect.setAttribute("y", String(p.y - 16));
           rect.setAttribute("width", "172"); rect.setAttribute("height", "32"); rect.setAttribute("rx", "7");
-          rect.setAttribute("fill", isHit ? "rgba(244,63,94,0.22)" : n.hop === 0 ? "rgba(56,189,248,0.20)" : "rgba(16,24,40,0.95)");
+          rect.setAttribute("fill", isHit ? pal.badFill : n.hop === 0 ? pal.infoFill : pal.nodeBg);
           rect.setAttribute("stroke", stroke);
           rect.setAttribute("stroke-width", isHit ? "2" : "1.4");
           aiddCryptoSvg.appendChild(rect);
@@ -2305,7 +2366,7 @@
 
           const tx = document.createElementNS(SVG_NS, "text");
           tx.setAttribute("x", String(p.x + 2)); tx.setAttribute("y", String(p.y + 4));
-          tx.setAttribute("text-anchor", "middle"); tx.setAttribute("fill", "#e2e8f0"); tx.setAttribute("font-size", "10");
+          tx.setAttribute("text-anchor", "middle"); tx.setAttribute("fill", pal.text); tx.setAttribute("font-size", "10");
           const lbl = String(n.label || n.address || n.id || "");
           tx.textContent = lbl.length > 21 ? lbl.slice(0, 11) + "…" + lbl.slice(-6) : lbl;
           aiddCryptoSvg.appendChild(tx);
@@ -2315,14 +2376,14 @@
         legFrame.setAttribute("x", "180"); legFrame.setAttribute("y", "250");
         legFrame.setAttribute("width", "500"); legFrame.setAttribute("height", "22");
         legFrame.setAttribute("rx", "6");
-        legFrame.setAttribute("fill", "rgba(11, 17, 29, 0.92)");
-        legFrame.setAttribute("stroke", "rgba(148, 163, 184, 0.22)");
+        legFrame.setAttribute("fill", pal.legendBg);
+        legFrame.setAttribute("stroke", pal.legendStroke);
         aiddCryptoSvg.appendChild(legFrame);
 
         for (const lg of [
-          { x: 205, c: "#38bdf8", t: "Hop 0 Hedef" },
-          { x: 355, c: "#64748b", t: "Hop 1-2 Karşı Taraf" },
-          { x: 525, c: "#f43f5e", t: "OFAC / Taint Hit" },
+          { x: 205, c: pal.info, t: "Hop 0 Hedef" },
+          { x: 355, c: pal.neutral, t: "Hop 1-2 Karşı Taraf" },
+          { x: 525, c: pal.bad, t: "OFAC / Taint Hit" },
         ]) {
           const b = document.createElementNS(SVG_NS, "rect");
           b.setAttribute("x", String(lg.x)); b.setAttribute("y", "256");
@@ -2331,7 +2392,7 @@
           aiddCryptoSvg.appendChild(b);
           const tx = document.createElementNS(SVG_NS, "text");
           tx.setAttribute("x", String(lg.x + 14)); tx.setAttribute("y", "264");
-          tx.setAttribute("fill", "#cbd5e1"); tx.setAttribute("font-size", "9.5");
+          tx.setAttribute("fill", pal.text); tx.setAttribute("font-size", "9.5");
           tx.textContent = lg.t;
           aiddCryptoSvg.appendChild(tx);
         }
@@ -2387,6 +2448,7 @@
 
       function renderRegistryHierarchyDomSvg(res) {
         if (!aiddRegSvg) return;
+        const pal = getPaletteColors();
         aiddRegSvg.textContent = "";
         const nodes = Array.isArray(res?.hierarchy?.nodes) ? res.hierarchy.nodes : [];
         const edges = Array.isArray(res?.hierarchy?.edges) ? res.hierarchy.edges : [];
@@ -2409,18 +2471,18 @@
           const ln = document.createElementNS(SVG_NS, "line");
           ln.setAttribute("x1", String(p1.x)); ln.setAttribute("y1", String(p1.y + 18));
           ln.setAttribute("x2", String(p2.x)); ln.setAttribute("y2", String(p2.y - 21));
-          ln.setAttribute("stroke", "#38bdf8"); ln.setAttribute("stroke-width", "1.6");
+          ln.setAttribute("stroke", pal.info); ln.setAttribute("stroke-width", "1.6");
           ln.setAttribute("marker-end", "url(#regArrowNormal)");
           aiddRegSvg.appendChild(ln);
         }
         for (const n of nodes.slice(0, 12)) {
           const p = pos.get(n.id);
           if (!p) continue;
-          const stroke = n.isTarget ? "#38bdf8" : "#14b8a6";
+          const stroke = n.isTarget ? pal.info : pal.teal;
           const rect = document.createElementNS(SVG_NS, "rect");
           rect.setAttribute("x", String(p.x - 84)); rect.setAttribute("y", String(p.y - 18));
           rect.setAttribute("width", "168"); rect.setAttribute("height", "36"); rect.setAttribute("rx", "8");
-          rect.setAttribute("fill", n.isTarget ? "rgba(56,189,248,0.22)" : "rgba(20,184,166,0.18)");
+          rect.setAttribute("fill", n.isTarget ? pal.infoFill : pal.tealFill);
           rect.setAttribute("stroke", stroke); rect.setAttribute("stroke-width", "1.6");
           aiddRegSvg.appendChild(rect);
 
@@ -2432,7 +2494,7 @@
 
           const tx = document.createElementNS(SVG_NS, "text");
           tx.setAttribute("x", String(p.x + 2)); tx.setAttribute("y", String(p.y + 4));
-          tx.setAttribute("text-anchor", "middle"); tx.setAttribute("fill", "#e2e8f0"); tx.setAttribute("font-size", "10");
+          tx.setAttribute("text-anchor", "middle"); tx.setAttribute("fill", pal.text); tx.setAttribute("font-size", "10");
           const lbl = String(n.label || n.id || "");
           tx.textContent = lbl.length > 21 ? lbl.slice(0, 19) + "…" : lbl;
           aiddRegSvg.appendChild(tx);
@@ -2442,13 +2504,13 @@
         legFrame.setAttribute("x", "220"); legFrame.setAttribute("y", "250");
         legFrame.setAttribute("width", "420"); legFrame.setAttribute("height", "22");
         legFrame.setAttribute("rx", "6");
-        legFrame.setAttribute("fill", "rgba(11, 17, 29, 0.92)");
-        legFrame.setAttribute("stroke", "rgba(148, 163, 184, 0.22)");
+        legFrame.setAttribute("fill", pal.legendBg);
+        legFrame.setAttribute("stroke", pal.legendStroke);
         aiddRegSvg.appendChild(legFrame);
 
         for (const lg of [
-          { x: 255, c: "#38bdf8", t: "Hedef Kurum" },
-          { x: 435, c: "#14b8a6", t: "GLEIF / SEC Bağlı Kurum" },
+          { x: 255, c: pal.info, t: "Hedef Kurum" },
+          { x: 435, c: pal.teal, t: "GLEIF / SEC Bağlı Kurum" },
         ]) {
           const b = document.createElementNS(SVG_NS, "rect");
           b.setAttribute("x", String(lg.x)); b.setAttribute("y", "256");
@@ -2457,7 +2519,7 @@
           aiddRegSvg.appendChild(b);
           const tx = document.createElementNS(SVG_NS, "text");
           tx.setAttribute("x", String(lg.x + 14)); tx.setAttribute("y", "264");
-          tx.setAttribute("fill", "#cbd5e1"); tx.setAttribute("font-size", "9.5");
+          tx.setAttribute("fill", pal.text); tx.setAttribute("font-size", "9.5");
           tx.textContent = lg.t;
           aiddRegSvg.appendChild(tx);
         }

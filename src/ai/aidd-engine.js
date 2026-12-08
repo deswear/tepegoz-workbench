@@ -17,9 +17,8 @@ const USER_AGENT = "Tepegoz-AIDD/6.2 (+local-compliance-workbench)";
 
 const FATF_BLACK_LIST = new Set(["KP", "IR", "MM"]);
 const FATF_GREY_LIST = new Set([
-  "DZ", "AO", "BG", "BF", "CM", "CI", "CD", "HT", "KE", "LB",
-  "ML", "MC", "MZ", "NA", "NG", "PH", "SN", "ZA", "SS", "SY",
-  "TZ", "VE", "VN", "YE",
+  "AO", "BO", "BA", "CM", "HT", "IQ", "KE", "KW", "LA", "LB",
+  "NP", "PG", "SS", "SY", "VE", "VN", "VG", "YE",
 ]);
 const HIGH_SANCTIONS_COUNTRIES = new Set(["RU", "BY", "CU", "KP", "IR", "SY", "VE", "MM"]);
 const PURE_OFFSHORE_SECRECY = new Set(["VG", "KY", "PA", "SC", "BZ", "MH", "WS", "AI", "TC", "BM", "JE", "GG", "IM", "LI"]);
@@ -134,7 +133,15 @@ function decodeXmlBasic(str) {
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
-    .replace(/&#39;/g, "'")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&#(\d+);/g, (_m, n) => {
+      const cp = Number(n);
+      return Number.isInteger(cp) && cp >= 0x20 && cp <= 0x10ffff ? String.fromCodePoint(cp) : " ";
+    })
+    .replace(/&#x([0-9a-fA-F]+);/g, (_m, h) => {
+      const cp = parseInt(h, 16);
+      return Number.isInteger(cp) && cp >= 0x20 && cp <= 0x10ffff ? String.fromCodePoint(cp) : " ";
+    })
     .replace(/<[^>]+>/g, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -497,6 +504,7 @@ async function runAdverseMediaAndPep(entities = [], opts = {}) {
               const fullTxt = `${it.title} ${it.description}`;
               if (!matchesHomonymContext(cleanName, fullTxt)) continue;
               const cls = classifyRdcEvent(fullTxt, it.pubDate);
+              if (cls.matchedKeywords.length === 0) continue;
               adverseHits.push({
                 entity: t.label,
                 source: it.source || bq.engine,
@@ -523,7 +531,7 @@ async function runAdverseMediaAndPep(entities = [], opts = {}) {
               for (const h of hits.slice(0, 2)) {
                 const snippet = decodeXmlBasic(h.snippet || "");
                 const combo = `${h.title || ""} ${snippet}`;
-                if (!matchesHomonymContext(cleanName, combo)) continue;
+                if (!matchesHomonymContext(cleanName, h.title || "")) continue;
                 const cls = classifyRdcEvent(combo);
                 if (cls.matchedKeywords.length > 0) {
                   adverseHits.push({
@@ -582,6 +590,7 @@ async function runAdverseMediaAndPep(entities = [], opts = {}) {
               const title = String(art.title || "").trim();
               if (!title || !matchesHomonymContext(cleanName, title)) continue;
               const cls = classifyRdcEvent(title, art.seendate);
+              if (cls.matchedKeywords.length === 0) continue;
               adverseHits.push({
                 entity: t.label,
                 source: art.domain || "GDELT 2.0",

@@ -437,16 +437,38 @@
         const wl = d.watchlist || {};
         const ams = d.ams || {};
         if (wl.cacheWarning) {
-          const w = document.createElement("div"); w.textContent = wl.cacheWarning;
+          const w = document.createElement("div");
+          w.className = "alert-box MEDIUM";
+          w.textContent = wl.cacheWarning;
           aiddScreenResult.appendChild(w);
         }
         const byCat = wl.hitsByCategory || {};
-        const hdr = document.createElement("div");
-        hdr.textContent =
-          `Liste Sonucu: ${trLabel(wl.riskLevel || "CLEAR")} (Skor ${wl.highestScore || 0}, Aktif ${wl.hitCount || 0}, Bastırılan ${wl.suppressedCount || 0}) | ` +
-          `Yaptırım:${(byCat.SANCTIONS || []).length} · Terör:${(byCat.TER || []).length} · Siyasi Nüfuz:${(byCat.PEP || []).length} · İhale Yasaklı:${(byCat.DEBARMENT || []).length} · ` +
-          `Olumsuz Basın:${(ams.adverseHits || []).length} · Canlı Siyasi Nüfuz:${(ams.pepMatches || []).length}`;
-        aiddScreenResult.appendChild(hdr);
+        const hdrRow = document.createElement("div");
+        hdrRow.className = "row";
+        const riskLevel = String(wl.riskLevel || "CLEAR");
+        const rlBadge = document.createElement("span");
+        rlBadge.className = (riskLevel === "CRITICAL" || riskLevel === "HIGH" || riskLevel === "EXACT") ? "badge bad" : (riskLevel === "MEDIUM" || riskLevel === "STRONG" || riskLevel === "POSSIBLE") ? "badge warn" : "badge ok";
+        rlBadge.textContent = `${trLabel(riskLevel)} · Skor ${wl.highestScore || 0}`;
+        hdrRow.appendChild(rlBadge);
+
+        const catBadges = [
+          ["Yaptırım", (byCat.SANCTIONS || []).length, "bad"],
+          ["TER", (byCat.TER || []).length, "bad"],
+          ["PEP", (byCat.PEP || []).length + (ams.pepMatches || []).length, "warn"],
+          ["Yasaklı", (byCat.DEBARMENT || []).length, "high"],
+          ["AMS", (ams.adverseHits || []).length, "info"],
+        ];
+        for (const [cLbl, cnt, tone] of catBadges) {
+          const cb = document.createElement("span");
+          cb.className = cnt > 0 ? `badge ${tone}` : "badge";
+          cb.textContent = `${cLbl}: ${cnt}`;
+          hdrRow.appendChild(cb);
+        }
+        const hdrMeta = document.createElement("span");
+        hdrMeta.className = "muted-xs";
+        hdrMeta.textContent = `Aktif ${wl.hitCount || 0} · Bastırılan ${wl.suppressedCount || 0}`;
+        hdrRow.appendChild(hdrMeta);
+        aiddScreenResult.appendChild(hdrRow);
 
         const sig = wl.scriptSignals || {};
         if (sig.hasNonLatin || sig.homoglyphEvasion) {
@@ -476,25 +498,44 @@
         }
 
         for (const m of (wl.matches || []).slice(0, 10)) {
+          const catsArr = Array.isArray(m.categories) ? m.categories : [];
+          const cats = catsArr.join("+");
+          const isSancOrTer = catsArr.includes("SANCTIONS") || catsArr.includes("TER") || (m.score || 0) >= 85;
           const row = document.createElement("div");
-          row.className = "row";
-          const line = document.createElement("span");
-          const cats = (m.categories || []).join("+");
+          row.className = "finding-row " + (isSancOrTer ? "bad" : "warn");
+          const left = document.createElement("div");
+          left.className = "finding-row-left";
+          const tagEl = document.createElement("span");
+          tagEl.className = "finding-tag";
+          tagEl.textContent = `${m.list || "LİSTE"}`;
+          left.appendChild(tagEl);
+          const main = document.createElement("div");
+          main.className = "finding-main";
+          const line = document.createElement("div");
+          line.className = "finding-title";
           const disc = Array.isArray(m.discountReasons) && m.discountReasons.length ? ` · Fircosoft İndirim: ${m.discountReasons.join(",")}` : "";
           const delta = m.deltaReopened ? " · DELTA YENİDEN AÇILDI" : "";
-          line.textContent = `• [${m.list} | ${cats}] ${m.name} (${m.entityType}, ${m.countries?.join(",") || "--"}) — Skor ${m.score}${disc}${delta} [${m.matchReason}]`;
-          row.appendChild(line);
+          line.textContent = `${m.name} (${m.entityType}, ${m.countries?.join(",") || "--"})`;
+          const meta = document.createElement("div");
+          meta.className = "finding-meta";
+          meta.textContent = `${cats || "LİSTE"} · Skor ${m.score}${disc}${delta} [${m.matchReason}]`;
+          main.appendChild(line);
+          main.appendChild(meta);
+          left.appendChild(main);
+          row.appendChild(left);
+          const right = document.createElement("div");
+          right.className = "finding-row-right";
           if (m.phoneticMatched) {
             const pb = document.createElement("span");
             pb.className = "badge violet";
             pb.textContent = "[Phonetic]";
-            row.appendChild(pb);
+            right.appendChild(pb);
           }
           if (m.homoglyphEvasion) {
             const hmb = document.createElement("span");
             hmb.className = "badge bad";
             hmb.textContent = "[Homoglyph Evasion]";
-            row.appendChild(hmb);
+            right.appendChild(hmb);
           }
 
           const fpBtn = document.createElement("button");
@@ -513,12 +554,13 @@
             });
             const dd = await dr.json().catch(() => null);
             if (dd?.ok) {
-              showToast(`Good Guy kaydedildi: ${m.name}`);
+              showToast(`Good Guy kaydedildi: ${m.name}`, "ok");
               loadAiddDispositions();
               aiddScreenBtn.click();
             }
           });
-          row.appendChild(fpBtn);
+          right.appendChild(fpBtn);
+          row.appendChild(right);
           aiddScreenResult.appendChild(row);
         }
         for (const p of (ams.pepMatches || [])) {
@@ -573,7 +615,15 @@
         }
         for (const b of (d.bicAnalysis || [])) {
           const bRow = document.createElement("div");
-          bRow.textContent = `BIC ${b.bic} (${b.countryCode || "--"}) · Risk: ${b.riskLevel}${b.bankLabel ? " · " + b.bankLabel : ""}${(b.reasons || []).length ? " — " + b.reasons.join("; ") : ""}`;
+          bRow.className = "row";
+          const bBadge = document.createElement("span");
+          const br = String(b.riskLevel || "LOW").toUpperCase();
+          bBadge.className = br === "CRITICAL" ? "badge bad" : br === "HIGH" ? "badge high" : br === "MEDIUM" ? "badge warn" : "badge ok";
+          bBadge.textContent = `BIC ${b.bic} (${b.countryCode || "--"}) · ${b.riskLevel}`;
+          bRow.appendChild(bBadge);
+          const bTxt = document.createElement("span");
+          bTxt.textContent = `${b.bankLabel ? b.bankLabel : ""}${(b.reasons || []).length ? " — " + b.reasons.join("; ") : ""}`;
+          bRow.appendChild(bTxt);
           aiddPaymentResultWrap.appendChild(bRow);
         }
         const ma = d.maritimeAviation || {};
@@ -595,7 +645,15 @@
         const du = d.dualUseTbml || {};
         for (const hs of (du.hsHits || [])) {
           const rEl = document.createElement("div");
-          rEl.textContent = `CHPL ${hs.tier || ""} HS/GTİP ${hs.code} (${hs.category || "-"}) · Risk: ${hs.riskLevel}`;
+          rEl.className = "row";
+          const hBadge = document.createElement("span");
+          const hr = String(hs.riskLevel || "HIGH").toUpperCase();
+          hBadge.className = hr === "CRITICAL" ? "badge bad" : hr === "HIGH" ? "badge high" : "badge warn";
+          hBadge.textContent = `CHPL ${hs.tier || ""} HS ${hs.code}`;
+          rEl.appendChild(hBadge);
+          const hTxt = document.createElement("span");
+          hTxt.textContent = `${hs.category || "-"} · Risk: ${hs.riskLevel}`;
+          rEl.appendChild(hTxt);
           aiddPaymentResultWrap.appendChild(rEl);
         }
         for (const al of (d.alerts || []).slice(0, 10)) {
@@ -653,14 +711,30 @@
         if (pillRow.childNodes.length) aiddCompResultWrap.appendChild(pillRow);
 
         if (d.fatca) {
-          const fHdr = document.createElement("div");
-          fHdr.textContent = `🇺🇸 ABD Vergi Uyumu (FATCA) [${trLabel(d.fatca.status)}]: ${(d.fatca.indiciaFound || []).length} ABD göstergesi · Gerekli Düzeltme Belgeleri: ${(d.fatca.requiredCureDocs || []).join(", ") || "Yok"}`;
-          aiddCompResultWrap.appendChild(fHdr);
+          const fRow = document.createElement("div");
+          fRow.className = "row";
+          const fb = document.createElement("span");
+          const fs = String(d.fatca.status || "");
+          fb.className = fs === "FAIL" ? "badge bad" : (fs === "CURE_REQUIRED" || fs === "MANUAL_REVIEW") ? "badge warn" : "badge info";
+          fb.textContent = `FATCA · ${trLabel(d.fatca.status)}`;
+          fRow.appendChild(fb);
+          const fHdr = document.createElement("span");
+          fHdr.textContent = `${(d.fatca.indiciaFound || []).length} ABD göstergesi · Gerekli Düzeltme Belgeleri: ${(d.fatca.requiredCureDocs || []).join(", ") || "Yok"}`;
+          fRow.appendChild(fHdr);
+          aiddCompResultWrap.appendChild(fRow);
         }
         if (d.crs) {
-          const cHdr = document.createElement("div");
-          cHdr.textContent = `Ortak Raporlama (CRS) [${trLabel(d.crs.status)}]: ${(d.crs.errors || []).length} hata · ${(d.crs.warnings || []).length} uyarı · Altın Pasaport İzi: ${(d.crs.cbiRbiFlags || []).length}`;
-          aiddCompResultWrap.appendChild(cHdr);
+          const cRow = document.createElement("div");
+          cRow.className = "row";
+          const cb = document.createElement("span");
+          const cs = String(d.crs.status || "");
+          cb.className = cs === "FAIL" ? "badge bad" : (cs === "CURE_REQUIRED" || cs === "MANUAL_REVIEW") ? "badge warn" : "badge info";
+          cb.textContent = `CRS · ${trLabel(d.crs.status)}`;
+          cRow.appendChild(cb);
+          const cHdr = document.createElement("span");
+          cHdr.textContent = `${(d.crs.errors || []).length} hata · ${(d.crs.warnings || []).length} uyarı · Altın Pasaport İzi: ${(d.crs.cbiRbiFlags || []).length}`;
+          cRow.appendChild(cHdr);
+          aiddCompResultWrap.appendChild(cRow);
         }
         for (const err of (d.errors || []).slice(0, 6)) {
           const box = document.createElement("div");
@@ -740,6 +814,7 @@
 
         const drillLines = [
           `Kırılım Yöntemi: ${trLabel(ubo.mode || "-", isEn)} · Gerçek Faydalanıcı Eşiği: %${ubo.uboThresholdPct ?? 25}`,
+          ubo.trStandardRef ? `${isEn ? "TR Legal Basis" : "TR Mevzuat Dayanağı"}: ${ubo.trStandardRef}` : "",
           (isEn ? (ubo.stopRuleEn || ubo.stopRule) : ubo.stopRule) ? `Kırılım Kuralı: ${isEn ? (ubo.stopRuleEn || ubo.stopRule) : ubo.stopRule}` : "",
           ...(Array.isArray(ubo.drillDownSteps) ? ubo.drillDownSteps.map((s, i) => `${i + 1}. ${s}`) : []),
         ].filter(Boolean);
@@ -751,35 +826,40 @@
         ));
 
         const pseudoLines = [
-          `Üst Düzey Yönetici (Pseudo-UBO) Gerekli mi?: ${ubo.pseudoUboRequired ? (isEn ? "YES" : "EVET") : (isEn ? "NO" : "HAYIR")}`,
-          `Ortaklık Tespiti Tükenme Gerekçesi Zorunlu mu?: ${ubo.exhaustionRationaleRequired ? (isEn ? "YES (Mandatory written justification)" : "EVET (Yazılı gerekçe zorunlu)") : (isEn ? "NO" : "HAYIR")}`,
+          `Üst Düzey Yönetici (Tedbirler Yön. Md. 17/A-4) Gerekli mi?: ${ubo.pseudoUboRequired ? (isEn ? "YES" : "EVET") : (isEn ? "NO" : "HAYIR")}`,
+          `Gerçek Faydalanıcı Tespiti Gerekçe Kaydı Zorunlu mu?: ${ubo.exhaustionRationaleRequired ? (isEn ? "YES (Mandatory written justification)" : "EVET (Yazılı gerekçe zorunlu)") : (isEn ? "NO" : "HAYIR")}`,
         ];
         aiddAdvResultWrap.appendChild(createCard(
-          isEn ? "Senior Managing Official / Exhaustion Requirement" : "Üst Düzey Yönetici (Pseudo-UBO) & Tükenme Şartı",
-          ubo.pseudoUboRequired ? (isEn ? "SMO / PSEUDO-UBO" : "ÜST YÖNETİCİ GEREKLİ") : (isEn ? "NATURAL UBO" : "GERÇEK KİŞİ ORTAK"),
+          isEn ? "Senior Managing Official / Exhaustion Requirement" : "Üst Düzey Yönetici (Md. 17/A-4) & Gerekçe Kaydı Şartı",
+          ubo.pseudoUboRequired ? (isEn ? "SMO / PSEUDO-UBO" : "ÜST YÖNETİCİ GEREKLİ") : (isEn ? "NATURAL UBO" : "GERÇEK FAYDALANICI"),
           pseudoLines,
           ubo.pseudoUboRequired ? "badge warn" : "badge ok"
         ));
 
-        const docLines = Array.isArray(ubo.requiredDocuments) && ubo.requiredDocuments.length
-          ? ubo.requiredDocuments
-          : [isEn ? "Standard corporate registry & ID docs." : "Standart ticaret sicili ve kimlik belgeleri."];
+        const detailedDocs = Array.isArray(ubo.requiredDocumentsDetailed) && ubo.requiredDocumentsDetailed.length
+          ? ubo.requiredDocumentsDetailed.map((item) => `[${item.trRef ? "TR: " + item.trRef + " | " : ""}${item.ref || "FATF"}] ${isEn ? (item.docEn || item.doc) : item.doc}`)
+          : null;
+        const docLines = detailedDocs || (
+          Array.isArray(ubo.requiredDocuments) && ubo.requiredDocuments.length
+            ? ubo.requiredDocuments
+            : [isEn ? "Standard corporate registry & ID docs." : "Standart ticaret sicili ve kimlik belgeleri."]
+        );
         aiddAdvResultWrap.appendChild(createCard(
-          isEn ? "Required Documents" : "Zorunlu Belgeler",
+          isEn ? "Required Documents" : "İstenecek Zorunlu Belgeler (MASAK / FATF)",
           `${docLines.length}`,
           docLines,
           "badge"
         ));
 
         const secEsrLines = [
-          `Sektör Riski: ${trLabel(sec.highestSectorTier || "STANDARD", isEn)} · Eşleşen: ${(sec.matchedSectors || []).map((s) => (isEn ? s.titleEn : s.titleTr) || s.id).join(", ") || (isEn ? "Yok" : "Yok")}`,
-          ...(Array.isArray(sec.mandatoryEddControls) ? sec.mandatoryEddControls.map((c) => `Sıkılaştırılmış İnceleme: ${c}`) : []),
-          `Çevresel ve Sosyal Risk (ESR): ${trLabel(esr.category || "CATEGORY_C", isEn)} (Skor ${esr.esrScore ?? 0}/100 · Çevre:${esr.pillars?.environmental ?? 0} Sosyal:${esr.pillars?.social ?? 0} Yönetişim:${esr.pillars?.governance ?? 0})`,
+          `Sektör Riski: ${trLabel(sec.highestSectorTier || "STANDARD", isEn)} · Eşleşen: ${(sec.matchedSectors || []).map((s) => (isEn ? s.titleEn : s.titleTr) || s.id).join(", ") || (isEn ? "None" : "Yok")}`,
+          ...(Array.isArray(sec.mandatoryEddControls) ? sec.mandatoryEddControls.map((c) => `Sıkılaştırılmış Tedbir (Md. 26/A): ${c}`) : []),
+          `Çevresel ve Sosyal Risk (2872 S.K. / ÇED): ${trLabel(esr.category || "CATEGORY_C", isEn)} (Skor ${esr.esrScore ?? 0}/100 · Çevre:${esr.pillars?.environmental ?? 0} Sosyal:${esr.pillars?.social ?? 0} Yönetişim:${esr.pillars?.governance ?? 0})`,
           ...(Array.isArray(esr.exclusionTriggers) && esr.exclusionTriggers.length ? esr.exclusionTriggers.map((x) => `Hariç Tutma Kriteri: ${x}`) : []),
           ...(Array.isArray(esr.mandatoryActions) ? esr.mandatoryActions.map((a) => `Çevresel-Sosyal Aksiyon: ${a}`) : []),
         ];
         aiddAdvResultWrap.appendChild(createCard(
-          isEn ? "Sector & ESR Category Card" : "Sektör & Çevresel-Sosyal Risk (ESR) Kartı",
+          isEn ? "Sector & ESR Category Card" : "Sektör & ÇED / ÇSR Risk Kartı (2872 S.K.)",
           trLabel(esr.category || "CATEGORY_C", isEn),
           secEsrLines,
           esr.category === "CATEGORY_A" ? "badge bad" : esr.category === "CATEGORY_B" ? "badge warn" : "badge ok"

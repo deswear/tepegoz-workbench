@@ -15,8 +15,19 @@
  */
 
 const ADVISORY_DISCLAIMER =
-  'ÖN DANIŞMA NOTU / ADVISORY DISCLAIMER: Bu çıktı FATF Tavsiye 24-25, AB AMLR 2024/1624, MASAK Tedbirler Yönetmeliği Md. 17/A, ' +
+  'ÖN DANIŞMA NOTU / ADVISORY DISCLAIMER: Bu çıktı FATF Tavsiye 10, 12, 13, 15, 19, 24-25, AB AMLR 2024/1624, MASAK Tedbirler Yönetmeliği Md. 17/A, ' +
   'Equator Principles IV ve IFC Performans Standartları çerçevesinde analitik ön rehberlik sunar; nihai hukuki veya uyum kararı MLRO onayına tabidir.';
+
+// FATF High-Risk & Increased Monitoring Lists (Oct 30, 2026 Plenary)
+const FATF_BLACK_LIST = new Set(['KP', 'IR', 'MM']);
+const FATF_GREY_LIST = new Set([
+  'AO', 'BO', 'BA', 'CM', 'HT', 'IQ', 'KE', 'KW', 'LA', 'LB',
+  'NP', 'PG', 'SS', 'SY', 'VE', 'VN', 'VG', 'YE',
+]);
+
+function _docItem(doc, docEn, ref, trRef, category = 'CDD', mandatory = true) {
+  return { doc, docEn, ref, trRef, category, mandatory };
+}
 
 function _foldTr(raw) {
   return String(raw ?? '')
@@ -38,6 +49,7 @@ const ENTITY_TYPE_RULES = {
     titleTr: 'Özel Şirket (A.Ş. / Ltd. Şti. / Corp.)',
     titleEn: 'Private Company (JSC / LLC / Corp.)',
     standardRef: 'FATF Rec. 24, EU AMLR 2024/1624 Art. 51-58, MASAK Tedbirler Yön. Md. 17/A',
+    trStandardRef: '5549 S.K. Md. 3 · MASAK Tedbirler Yön. Md. 7, 17/A · 6102 TTK · VUK 529',
     defaultMode: 'NATURAL_PERSON_UBO',
     defaultThresholdPct: 25,
     stopRuleTr: 'Yalnızca nihai gerçek kişiye (doğrudan/dolaylı pay >= %25 veya EDD için >= %10 ya da başka yollarla kontrol) ulaşıldığında durulur.',
@@ -50,11 +62,27 @@ const ENTITY_TYPE_RULES = {
     ],
     pseudoUboRuleTr: 'Pseudo-UBO (SMO) YALNIZCA tüm makul tanımlama adımları tüketildikten sonra zorunlu yazılı gerekçe (exhaustion rationale) ile atanabilir.',
     pseudoUboRuleEn: 'Pseudo-UBO (Senior Managing Official) is permitted ONLY after exhausting all reasonable UBO identification measures with mandatory written exhaustion rationale.',
+    requiredDocumentsDetailed: [
+      _docItem('Kuruluş Belgesi, Güncel Ticaret Sicil Gazetesi / Sicil Özeti ve Faaliyet Belgesi', 'Certificate of Incorporation, Current Registry Extract & Certificate of Good Standing', 'FATF R.10 / INR.10', '5549 S.K. Md. 3 · MASAK Tedbirler Yön. Md. 7 · 6102 TTK', 'CDD'),
+      _docItem('Esas Sözleşme / Şirket Ana Sözleşmesi (Temsil ve Yetki Hükümleri)', 'Articles / Memorandum of Association (Constitutional & Binding Powers)', 'FATF R.10 / INR.10', 'MASAK Tedbirler Yön. Md. 7 · 6102 TTK Md. 339', 'CDD'),
+      _docItem('Kayıtlı Merkez Adresi ve Fiili Faaliyet Adresi Kanıtı (Sicil / Kira Kontratı / Fatura)', 'Proof of Registered Office & Principal Place of Business Address', 'FATF INR.10 §5', 'MASAK Tedbirler Yön. Md. 7', 'CDD'),
+      _docItem('Vergi Kimlik Numarası / Vergi Levhası (VKN / TIN / LEI)', 'Tax Identification Number / Tax Registration Certificate (VKN / TIN)', 'FATF R.10', '213 S.K. VUK Md. 5 · MASAK Tedbirler Yön. Md. 7', 'CDD'),
+      _docItem('İş İlişkisinin Amacı, Niteliği ve Beklenen İşlem Hacmi Beyanı', 'Purpose & Intended Nature of Business Relationship (Expected Activity Profile)', 'FATF R.10(c)', 'MASAK Tedbirler Yön. Md. 18 & 19', 'CDD'),
+      _docItem('Yönetim Kurulu / Müdürler Listesi ve Yetkili İmza Sirküleri + Temsilci Kimlikleri', 'List of Directors/Senior Management, Authorized Signatories & IDs', 'FATF R.10 / INR.10', 'MASAK Tedbirler Yön. Md. 7 & 13', 'CDD'),
+      _docItem('Onaylı Pay Defteri, Güncel Ortaklık Çizelgesi ve Üst Katman Sicil Kayıtları', 'Certified Share Register, Cap Table & Intermediate Holding Registry Extracts', 'FATF R.24', '6102 TTK Md. 499 · MASAK Tedbirler Yön. Md. 17/A', 'UBO'),
+      _docItem('İmzalı Gerçek Faydalanıcı (UBO) Beyan Formu ve >=%25 (>=%10 EDD) Gerçek Kişi Kimlikleri', 'Signed UBO Declaration & Verified IDs of >=25% (>=10% EDD) Natural-Person UBOs', 'FATF R.24', 'MASAK Tedbirler Yön. Md. 17/A · VUK 529 Tebliğ', 'UBO'),
+      _docItem('FATCA / OECD CRS Vergi Mukimliği Öz Beyan Formu (W-8BEN-E / CRS Entity Form)', 'FATCA / OECD CRS Tax Residency Self-Certification Form', 'OECD CRS / FATCA', '6677 S.K. (FATCA) · 213 S.K. VUK (OECD CRS)', 'TAX'),
+    ],
     requiredDocuments: [
-      'Güncel Ticaret Sicil Gazetesi / Kuruluş Belgesi',
-      'Onaylı Pay Defteri / Güncel Ortaklık Çizelgesi',
-      'İmza Sirküleri ve Yetkili Kimlik Belgeleri',
-      'Gerekirse Üst Katman Şirket Sicil Kayıtları & UBO Beyan Formu',
+      'Kuruluş Belgesi, Güncel Ticaret Sicil Gazetesi / Sicil Özeti ve Faaliyet Belgesi',
+      'Esas Sözleşme / Şirket Ana Sözleşmesi (Temsil ve Yetki Hükümleri)',
+      'Kayıtlı Merkez Adresi ve Fiili Faaliyet Adresi Kanıtı (Sicil / Kira Kontratı / Fatura)',
+      'Vergi Kimlik Numarası / Vergi Levhası (VKN / TIN / LEI)',
+      'İş İlişkisinin Amacı, Niteliği ve Beklenen İşlem Hacmi Beyanı',
+      'Yönetim Kurulu / Müdürler Listesi ve Yetkili İmza Sirküleri + Temsilci Kimlikleri',
+      'Onaylı Pay Defteri, Güncel Ortaklık Çizelgesi ve Üst Katman Sicil Kayıtları',
+      'İmzalı Gerçek Faydalanıcı (UBO) Beyan Formu ve >=%25 (>=%10 EDD) Gerçek Kişi Kimlikleri',
+      'FATCA / OECD CRS Vergi Mukimliği Öz Beyan Formu (W-8BEN-E / CRS Entity Form)',
     ],
     pitfalls: [
       'Dikey çarpım %25 altında kalsa bile aynı kişinin birden fazla ara şirket üzerinden yatay toplamının %25+ olması.',
@@ -69,6 +97,7 @@ const ENTITY_TYPE_RULES = {
     titleTr: 'Borsaya Kote Şirket (Düzenlenmiş Piyasa — BIST/NYSE/LSE)',
     titleEn: 'Regulated Market Listed Company (BIST/NYSE/NASDAQ/LSE/Euronext/Xetra)',
     standardRef: 'FATF Rec. 24 (INR.24), EU AMLR 2024/1624 Art. 51(4), MASAK Md. 17/A',
+    trStandardRef: '6362 S.K. SPKn · MASAK Tedbirler Yön. Md. 7, 17/A & 25',
     defaultMode: 'EXEMPT_LISTED_STOP',
     defaultThresholdPct: null,
     stopRuleTr: 'Düzenlenmiş ve şeffaflık/kamuyu aydınlatma yükümlülüğüne tabi bir borsada işlem gören şirkette halka açık (dispersed free-float) paylar için ortaklık kırılımı BURADA DURUR.',
@@ -80,10 +109,21 @@ const ENTITY_TYPE_RULES = {
     ],
     pseudoUboRuleTr: 'Borsaya kote eşdeğer şirketlerde dağınık paylar için Pseudo-UBO aranmaz; ancak >%25 blok ortak varsa açıklanan ortaklık kaydı esas alınır.',
     pseudoUboRuleEn: 'No Pseudo-UBO fallback required for dispersed free-float of a regulated listed company; verify disclosed >25% strategic blockholders if any.',
+    requiredDocumentsDetailed: [
+      _docItem('Düzenlenmiş Borsa Kotasyon / Aktif İşlem Kanıtı, ISIN & Ticker Doğrulaması (KAP / SEC EDGAR / LSE)', 'Regulated Exchange Listing Proof, Disclosure Equivalence & ISIN/Ticker Verification', 'FATF R.24 / INR.10', '6362 S.K. SPKn · MASAK Tedbirler Yön. Md. 17/A & 25', 'UBO'),
+      _docItem('Tüzel Kişilik Kuruluş / Sicil Özeti, Vergi No ve Kayıtlı Merkez Adresi Kanıtı', 'Legal Existence Extract, Tax ID & Registered Office Address Proof', 'FATF R.10', '5549 S.K. Md. 3 · MASAK Tedbirler Yön. Md. 7', 'CDD'),
+      _docItem('Kamuya Açık >%25 Stratejik / Hakim Ortak Bildirim Özeti (SEC 13D / KAP / TR-1)', 'Public Major Shareholder (>25% Blockholder) Regulatory Filing Summary', 'FATF R.24', '6362 S.K. SPKn Md. 15 · MASAK Tedbirler Yön. Md. 17/A', 'UBO'),
+      _docItem('Yönetim Kurulu / Üst Düzey Yönetici (SMO) Listesi, İmza Sirküleri ve İşlem Yetkilisi Kimliği', 'Board/Executive List, Corporate Resolution, Authorized Signatories & IDs', 'FATF R.10', 'MASAK Tedbirler Yön. Md. 7 & 13', 'CDD'),
+      _docItem('İş İlişkisinin Amacı, Niteliği ve Beklenen İşlem Profili Beyanı', 'Purpose & Intended Nature of Business Relationship Statement', 'FATF R.10(c)', 'MASAK Tedbirler Yön. Md. 18 & 19', 'CDD'),
+      _docItem('FATCA / OECD CRS Kurumsal Statü Öz Beyanı (Active NFFE / Listed Exemption)', 'FATCA / OECD CRS Entity Status Self-Certification (Listed NFFE)', 'OECD CRS / FATCA', '6677 S.K. (FATCA) · 213 S.K. VUK (OECD CRS)', 'TAX'),
+    ],
     requiredDocuments: [
-      'Borsa Kotasyon / ISIN & Ticker Doğrulaması (KAP / SEC EDGAR / LSE)',
-      'Kamuya Açık Büyük Ortak Bildirim Özeti',
-      'İmza Sirküleri ve İşlem Yetkilisi Kimliği',
+      'Düzenlenmiş Borsa Kotasyon / Aktif İşlem Kanıtı, ISIN & Ticker Doğrulaması (KAP / SEC EDGAR / LSE)',
+      'Tüzel Kişilik Kuruluş / Sicil Özeti, Vergi No ve Kayıtlı Merkez Adresi Kanıtı',
+      'Kamuya Açık >%25 Stratejik / Hakim Ortak Bildirim Özeti (SEC 13D / KAP / TR-1)',
+      'Yönetim Kurulu / Üst Düzey Yönetici (SMO) Listesi, İmza Sirküleri ve İşlem Yetkilisi Kimliği',
+      'İş İlişkisinin Amacı, Niteliği ve Beklenen İşlem Profili Beyanı',
+      'FATCA / OECD CRS Kurumsal Statü Öz Beyanı (Active NFFE / Listed Exemption)',
     ],
     pitfalls: [
       'Düzenlenmemiş OTC/tezgahüstü veya şeffaflık standardı yetersiz piyasalara kote şirketlere yanlışlıkla borsa muafiyeti tanınması.',
@@ -97,6 +137,7 @@ const ENTITY_TYPE_RULES = {
     titleTr: 'Kamu Kurumu / KİT / Devlet İştiraki (SOE)',
     titleEn: 'State-Owned Enterprise (SOE) / Sovereign Body',
     standardRef: 'FATF Rec. 12 & 24, EU AMLR 2024/1624, MASAK Tedbirler Yön.',
+    trStandardRef: '5549 S.K. · MASAK Tedbirler Yön. Md. 12, 17/A & 25 · MASAK Tebliğ 21',
     defaultMode: 'SOVEREIGN_SMO_PEP',
     defaultThresholdPct: null,
     stopRuleTr: 'Sermaye kırılımı egemen devlet / bakanlık / kamu varlık fonu düzeyinde DURUR; ancak üst düzey yöneticiler (Genel Müdür / YK Başkanı) Pseudo-UBO olarak tanımlanır.',
@@ -109,10 +150,21 @@ const ENTITY_TYPE_RULES = {
     ],
     pseudoUboRuleTr: 'Zorunlu Pseudo-UBO (SMO: Genel Müdür / YK Başkanı) + zorunlu PEP taraması uygulanır.',
     pseudoUboRuleEn: 'Mandatory Pseudo-UBO (Senior Managing Officials) plus mandatory PEP screening is required.',
+    requiredDocumentsDetailed: [
+      _docItem('Kuruluş Kanunu / Kararname veya Kamu Ortaklık (>=%50 Devlet/Bakanlık) Belgesi', 'Enabling Statute / Decree or Sovereign Ownership (>=50%) Registry Record', 'FATF R.10 / R.24', '5549 S.K. Md. 3 · MASAK Tedbirler Yön. Md. 12', 'CDD'),
+      _docItem('Kayıtlı Merkez Adresi, Vergi No ve Kamu İştiraki Statü Teyidi', 'Registered Office Address, Tax ID & Sovereign Entity Verification', 'FATF R.10', 'MASAK Tedbirler Yön. Md. 12 & 25', 'CDD'),
+      _docItem('Üst Düzey Yönetici (GM / YK Başkanı — SMO) Atama Kararı, İmza Yetkisi & Kimlik Belgeleri', 'Senior Managing Official (CEO/Chair) Appointment, Binding Authority & IDs', 'FATF R.24 (SMO)', 'MASAK Tedbirler Yön. Md. 12 & 17/A', 'UBO'),
+      _docItem('Zorunlu Yabancı/Yerli PEP & Kamu Sektörü Yaptırım Tarama Çıktısı + Üst Yönetim Onayı', 'Mandatory PEP & Sanctions Screening Record + Senior Management Approval', 'FATF R.12', 'MASAK Genel Tebliği Sıra No: 21 (KNSK) · 6415 S.K.', 'EDD'),
+      _docItem('İş İlişkisinin Amacı, Fon Kaynağı ve Bütçe/Hazine Tahsis Belgesi', 'Purpose of Relationship & Budgetary / Treasury Source of Funds Evidence', 'FATF R.10(c) / R.12', 'MASAK Tedbirler Yön. Md. 19 & 26/A', 'EDD'),
+      _docItem('FATCA / OECD CRS Muaf Kamu Kurumu Öz Beyanı', 'FATCA / OECD CRS Governmental Entity Self-Certification', 'OECD CRS / FATCA', '6677 S.K. (FATCA) · 213 S.K. VUK (OECD CRS)', 'TAX'),
+    ],
     requiredDocuments: [
-      'Kuruluş Kanunu / Cumhurbaşkanlığı Kararnamesi veya Kamu Ortaklık Belgesi',
-      'Üst Düzey Yönetici (GM / YK Başkanı) Atama Kararı & Kimlik',
-      'PEP & Yaptırım Tarama Çıktısı',
+      'Kuruluş Kanunu / Kararname veya Kamu Ortaklık (>=%50 Devlet/Bakanlık) Belgesi',
+      'Kayıtlı Merkez Adresi, Vergi No ve Kamu İştiraki Statü Teyidi',
+      'Üst Düzey Yönetici (GM / YK Başkanı — SMO) Atama Kararı, İmza Yetkisi & Kimlik Belgeleri',
+      'Zorunlu Yabancı/Yerli PEP & Kamu Sektörü Yaptırım Tarama Çıktısı + Üst Yönetim Onayı',
+      'İş İlişkisinin Amacı, Fon Kaynağı ve Bütçe/Hazine Tahsis Belgesi',
+      'FATCA / OECD CRS Muaf Kamu Kurumu Öz Beyanı',
     ],
     pitfalls: [
       'KİT yöneticilerinin PEP (Siyasi Nüfuz Sahibi Kişi) taramasının atlanması.',
@@ -126,6 +178,7 @@ const ENTITY_TYPE_RULES = {
     titleTr: 'Denetimli Yatırım Fonu (UCITS / SPK / SEC / AIFMD)',
     titleEn: 'Regulated Investment Fund (UCITS / SPK / SEC / AIFMD)',
     standardRef: 'FATF Guidance on Securities & Rec. 24, EU AMLR 2024/1624',
+    trStandardRef: '6362 S.K. SPKn · MASAK Tedbirler Yön. Md. 7 & 17/A · VUK 529',
     defaultMode: 'NATURAL_PERSON_UBO',
     defaultThresholdPct: 25,
     stopRuleTr: 'Eşdeğer otorite (SPK/CSSF/FCA/SEC) denetimindeki dağınık yatırımcılı fonda yatırımcı kırılımı fon düzeyinde durabilir; Fon Yöneticisi (GP/PYŞ) ve >=%25 (EDD >=%10) LP yatırımcılar doğrulanır.',
@@ -137,10 +190,21 @@ const ENTITY_TYPE_RULES = {
     ],
     pseudoUboRuleTr: 'Hakim LP yoksa kontrol eden Fon Yöneticisi / PYŞ üzerinden UBO veya SMO tanımlanır.',
     pseudoUboRuleEn: 'If no controlling LP exists, identify natural persons controlling the Fund Manager / GP or SMO.',
+    requiredDocumentsDetailed: [
+      _docItem('SPK / CSSF / SEC / FCA Fon Kuruluş, İçtüzük ve İzahname / İhraç Belgesi', 'Regulated Fund Authorization, Prospectus & Constitutional Instrument', 'FATF R.10 / R.24', '6362 S.K. SPKn Md. 52 · MASAK Tedbirler Yön. Md. 7', 'CDD'),
+      _docItem('Portföy Yönetim Şirketi (PYŞ / ManCo / GP) Faaliyet Lisansı, Yetkili Listesi & Kimlikleri', 'Fund Manager (GP / ManCo) Regulatory License, Signatories & IDs', 'FATF R.10', '6362 S.K. SPKn Md. 55 · MASAK Tedbirler Yön. Md. 7 & 13', 'CDD'),
+      _docItem('Yatırımcı Sicili Teyidi: >=%25 (>=%10 EDD) Hakim LP Beyanı veya Dağınık Yapı Doğrulaması', 'Investor Register Check: >=25% (>=10% EDD) Controlling LP Declaration or Widely-Held Attestation', 'FATF R.24', 'MASAK Tedbirler Yön. Md. 17/A · VUK 529 Tebliğ', 'UBO'),
+      _docItem('PYŞ / Fon Yöneticisi Üst Düzey Gerçek Faydalanıcıları & AML/CTF Uyum Beyanı (Wolfsberg)', 'Fund Manager UBO / SMO Identification & AML Program Attestation', 'FATF R.10 / R.24', 'MASAK Tedbirler Yön. Md. 17/A · MASAK Uyum Yön.', 'UBO'),
+      _docItem('İş İlişkisinin Amacı, Yatırım Stratejisi ve Beklenen Fon Akışı Özeti', 'Purpose & Intended Nature of Relationship / Investment Mandate Summary', 'FATF R.10(c)', 'MASAK Tedbirler Yön. Md. 18 & 19', 'CDD'),
+      _docItem('FATCA GIIN Kaydı & OECD CRS Yatırım Kuruluşu (FI) Öz Beyanı', 'FATCA GIIN Registration & OECD CRS Financial Institution Self-Certification', 'OECD CRS / FATCA', '6677 S.K. (FATCA) · 213 S.K. VUK (OECD CRS)', 'TAX'),
+    ],
     requiredDocuments: [
-      'SPK / CSSF / SEC / FCA Fon Kuruluş ve İhraç Belgesi',
-      'Portföy Yönetim Şirketi (PYŞ / ManCo) Lisansı ve Yetkili Listesi',
-      'Hakim Yatırımcı (>=%25 / >=%10) Beyanı veya Dağınık Yapı Teyidi',
+      'SPK / CSSF / SEC / FCA Fon Kuruluş, İçtüzük ve İzahname / İhraç Belgesi',
+      'Portföy Yönetim Şirketi (PYŞ / ManCo / GP) Faaliyet Lisansı, Yetkili Listesi & Kimlikleri',
+      'Yatırımcı Sicili Teyidi: >=%25 (>=%10 EDD) Hakim LP Beyanı veya Dağınık Yapı Doğrulaması',
+      'PYŞ / Fon Yöneticisi Üst Düzey Gerçek Faydalanıcıları & AML/CTF Uyum Beyanı (Wolfsberg)',
+      'İş İlişkisinin Amacı, Yatırım Stratejisi ve Beklenen Fon Akışı Özeti',
+      'FATCA GIIN Kaydı & OECD CRS Yatırım Kuruluşu (FI) Öz Beyanı',
     ],
     pitfalls: [
       'Denetimsiz offshore besleyici fonların (feeder fund) "düzenlenmiş fon" sanılarak bakılmaması.',
@@ -154,6 +218,7 @@ const ENTITY_TYPE_RULES = {
     titleTr: 'Denetimsiz Fon / PE / Hedge / Offshore SPV',
     titleEn: 'Unregulated Fund / Private Equity / Hedge / Offshore SPV',
     standardRef: 'FATF Rec. 24, EU AMLR 2024/1624 Art. 51-57',
+    trStandardRef: '5549 S.K. · MASAK Tedbirler Yön. Md. 7, 14, 17/A & 26/A · VUK 529',
     defaultMode: 'NATURAL_PERSON_UBO',
     defaultThresholdPct: 10,
     stopRuleTr: 'Kısayol YOKTUR: Genel Ortak (GP), Yatırım Danışmanı ve >=%25 (EDD/opasite halinde >=%10) Sınırlı Ortakların (LP) tamamı gerçek kişiye kadar kırılır.',
@@ -166,10 +231,23 @@ const ENTITY_TYPE_RULES = {
     ],
     pseudoUboRuleTr: 'Opak/denetimsiz yapılarda kolayca Pseudo-UBO\'ya düşülmez; yalnızca gerçek kişi izi tamamen kapandığında üst düzey EDD + exhaustion rationale gerekir.',
     pseudoUboRuleEn: 'Do not default to Pseudo-UBO lightly on opaque SPVs; escalate to EDD and require full exhaustion rationale if natural persons remain unverifiable.',
+    requiredDocumentsDetailed: [
+      _docItem('Certificate of Incorporation / Good Standing, Incumbency & Register of Members/Directors', 'Certificate of Incorporation, Good Standing, Incumbency & Register of Members/Directors', 'FATF R.10 / R.24', '5549 S.K. Md. 3 · MASAK Tedbirler Yön. Md. 7 & 14', 'CDD'),
+      _docItem('Limited Partnership Agreement (LPA) / Memorandum & Articles + Yönetim Sözleşmesi', 'Limited Partnership Agreement (LPA) / Articles & Investment Management Agreement', 'FATF R.10', 'MASAK Tedbirler Yön. Md. 7 & 11', 'CDD'),
+      _docItem('Kayıtlı Ofis ve Fiili Faaliyet Adresi Kanıtı + Vergi Kimlik / GIIN Kaydı', 'Registered & Principal Business Address Proof + Tax ID / GIIN', 'FATF INR.10 §5', 'MASAK Tedbirler Yön. Md. 7 & 14', 'CDD'),
+      _docItem('GP & >=%10 LP Tam Katmanlı Sahiplik Şeması ve Tüm Nihai Gerçek Kişi Kimlik Belgeleri', 'Full Look-Through Chart for GP & >=10% LPs + Verified Natural-Person IDs', 'FATF R.24', 'MASAK Tedbirler Yön. Md. 17/A & 26/A · VUK 529 Tebliğ', 'UBO'),
+      _docItem('Offshore / Karmaşık Yapı İçin Ekonomik Gerekçe, Fon Kaynağı (SoF) ve Servet Kaynağı (SoW) Kanıtları', 'Economic Rationale for Offshore/SPV Structure + Verifiable SoF & SoW Evidence', 'FATF INR.10 §15', 'MASAK Tedbirler Yön. Md. 18 & 26/A', 'EDD'),
+      _docItem('Üst Yönetim / MLRO Yazılı Onayı ve Artırılmış Sürekli İzleme Planı', 'Senior Management / MLRO Approval & Enhanced Ongoing Monitoring Plan', 'FATF INR.10 §15', 'MASAK Tedbirler Yön. Md. 26/A · MASAK Uyum Yön.', 'EDD'),
+      _docItem('FATCA / OECD CRS Sınıflandırma ve Kontrol Eden Kişiler Öz Beyanı (Passive NFE / FI)', 'FATCA / OECD CRS Classification & Controlling Persons Self-Certification', 'OECD CRS / FATCA', '6677 S.K. (FATCA) · 213 S.K. VUK (OECD CRS)', 'TAX'),
+    ],
     requiredDocuments: [
-      'Certificate of Incorporation / Good Standing & Register of Members/Directors',
-      'Limited Partnership Agreement (LPA) / Management Agreement',
-      'GP & >=%10 LP Katmanlı Sahiplik Şeması ve Doğrulama Belgeleri',
+      'Certificate of Incorporation / Good Standing, Incumbency & Register of Members/Directors',
+      'Limited Partnership Agreement (LPA) / Memorandum & Articles + Yönetim Sözleşmesi',
+      'Kayıtlı Ofis ve Fiili Faaliyet Adresi Kanıtı + Vergi Kimlik / GIIN Kaydı',
+      'GP & >=%10 LP Tam Katmanlı Sahiplik Şeması ve Tüm Nihai Gerçek Kişi Kimlik Belgeleri',
+      'Offshore / Karmaşık Yapı İçin Ekonomik Gerekçe, Fon Kaynağı (SoF) ve Servet Kaynağı (SoW) Kanıtları',
+      'Üst Yönetim / MLRO Yazılı Onayı ve Artırılmış Sürekli İzleme Planı',
+      'FATCA / OECD CRS Sınıflandırma ve Kontrol Eden Kişiler Öz Beyanı (Passive NFE / FI)',
     ],
     pitfalls: [
       'Yönetim payı (%0 sermaye ama %100 oy hakkı) elinde tutan GP gerçek kişilerinin gözden kaçırılması.',
@@ -183,6 +261,7 @@ const ENTITY_TYPE_RULES = {
     titleTr: 'Trust / Vakıf (FATF Tavsiye 25)',
     titleEn: 'Trust / Foundation (FATF Recommendation 25)',
     standardRef: 'FATF Rec. 25, EU AMLR 2024/1624 Art. 58-60, MASAK Tedbirler Yön. Md. 17/A',
+    trStandardRef: '4721 S.K. TMK · 5737 S.K. Vakıflar K. · MASAK Tedbirler Yön. Md. 8 & 17/A · VUK 529',
     defaultMode: 'ROLE_BASED_FATF_R25',
     defaultThresholdPct: null,
     stopRuleTr: 'Yüzde eşiği KULLANILMAZ: FATF Tavsiye 25 uyarınca 5 rolün TAMAMI (Settlor/Kurucu, Trustee/Mütevelli, Protector/Koruyucu, Beneficiaries/Lehtarlar ve Fiili Kontrol Eden Kişi) gerçek kişiye kadar tanımlanır.',
@@ -196,10 +275,21 @@ const ENTITY_TYPE_RULES = {
     ],
     pseudoUboRuleTr: 'Trust ve vakıflarda Pseudo-UBO kısayolu uygulanmaz; FATF Tavsiye 25 rol tabanlı tam kimlik tespiti zorunludur.',
     pseudoUboRuleEn: 'No Pseudo-UBO shortcut applies to trusts/foundations; full role-based FATF Rec. 25 identification is mandatory.',
+    requiredDocumentsDetailed: [
+      _docItem('Trust Deed / Vakıf Senedi ve Ek Tadil Belgeleri (Amaç, organlar, atama ve lehtar hükümleri)', 'Trust Deed / Foundation Charter & Amendments (Purpose, Governance & Beneficiary Clauses)', 'FATF R.25', '4721 S.K. TMK Md. 101 · 5737 S.K. Vakıflar K. · MASAK Yön. Md. 8', 'CDD'),
+      _docItem('Resmi Vakıf / Trust Sicil Kaydı, Vergi No ve Yönetim/İdare Adresi Kanıtı', 'Official Trust/Foundation Registry Extract, Tax ID & Administration Address Proof', 'FATF R.10 / R.25', '5737 S.K. Vakıflar K. · MASAK Tedbirler Yön. Md. 8', 'CDD'),
+      _docItem('FATF R.25 5 Rol Beyanı ve Doğrulanmış Kimlikler: Settlor, Trustee, Protector, Beneficiaries/Sınıf, Fiili Kontrol', 'FATF R.25 5-Role Disclosure & Verified IDs (Settlor, Trustee, Protector, Beneficiaries/Class, Effective Control)', 'FATF R.25', 'MASAK Tedbirler Yön. Md. 17/A · VUK 529 Tebliğ', 'UBO'),
+      _docItem('Kurumsal Mütevelli (Corporate Trustee) Varsa Lisans, Sicil ve Gerçek Faydalanıcı Kırılımı', 'Corporate Trustee License, Registry Extract & Look-Through to Natural-Person Controllers', 'FATF R.25', 'MASAK Tedbirler Yön. Md. 17/A & 14', 'UBO'),
+      _docItem('Trust/Vakfa Devredilen Varlıkların Kaynağı (SoW/SoF) ve İş İlişkisinin Amacı Beyanı', 'Source of Settled Assets (SoW/SoF) & Purpose of Relationship Statement', 'FATF R.10(c) / R.25', 'MASAK Tedbirler Yön. Md. 18 & 26/A', 'EDD'),
+      _docItem('FATCA / OECD CRS Trust Öz Beyan Formu (Settlor/Trustee/Protector/Beneficiary TIN dahil)', 'FATCA / OECD CRS Trust Self-Certification (incl. Controlling Persons TINs)', 'OECD CRS / FATCA', '6677 S.K. (FATCA) · 213 S.K. VUK (OECD CRS)', 'TAX'),
+    ],
     requiredDocuments: [
-      'Trust Deed / Vakıf Senedi (Amaç, organlar ve lehtar hükümleri)',
-      '5 Rolün Tamamını İçeren Mütevelli/Kurul İmzalı Beyan ve Kimlik Belgeleri',
-      'Kurumsal Mütevelli (Corporate Trustee) Lisans ve Ortaklık Kaydı',
+      'Trust Deed / Vakıf Senedi ve Ek Tadil Belgeleri (Amaç, organlar, atama ve lehtar hükümleri)',
+      'Resmi Vakıf / Trust Sicil Kaydı, Vergi No ve Yönetim/İdare Adresi Kanıtı',
+      'FATF R.25 5 Rol Beyanı ve Doğrulanmış Kimlikler: Settlor, Trustee, Protector, Beneficiaries/Sınıf, Fiili Kontrol',
+      'Kurumsal Mütevelli (Corporate Trustee) Varsa Lisans, Sicil ve Gerçek Faydalanıcı Kırılımı',
+      'Trust/Vakfa Devredilen Varlıkların Kaynağı (SoW/SoF) ve İş İlişkisinin Amacı Beyanı',
+      'FATCA / OECD CRS Trust Öz Beyan Formu (Settlor/Trustee/Protector/Beneficiary TIN dahil)',
     ],
     pitfalls: [
       'Yalnızca mütevellinin (trustee) sorulup kurucu (settlor), koruyucu (protector) ve lehtarların atlanması.',
@@ -213,6 +303,7 @@ const ENTITY_TYPE_RULES = {
     titleTr: 'Dernek / Kooperatif / Kâr Amacı Gütmeyen Kuruluş (NPO)',
     titleEn: 'Association / Cooperative / Non-Profit Organization (NPO)',
     standardRef: 'FATF Rec. 8 & 24, MASAK Tedbirler Yön. Md. 17/A',
+    trStandardRef: '5253 S.K. Dernekler K. · 1163 S.K. Koop. K. · 6415/7262 S.K. · MASAK Yön. Md. 8 & 17/A',
     defaultMode: 'PSEUDO_UBO_SMO',
     defaultThresholdPct: null,
     stopRuleTr: 'Sermaye payı bulunmadığından Yönetim Kurulu Üyeleri / Başkan / Temsil Yetkilileri Pseudo-UBO (SMO) olarak tanımlanır ve TF/fon saptırma (FATF Rec. 8) kontrolü yapılır.',
@@ -224,10 +315,19 @@ const ENTITY_TYPE_RULES = {
     ],
     pseudoUboRuleTr: 'Özsermaye ortağı olmadığı için Yönetim Kurulu Başkanı / Üst Yönetici doğrudan Pseudo-UBO (SMO) olarak atanır.',
     pseudoUboRuleEn: 'Because associations lack equity owners, Board Chair / Senior Managing Officials serve as Pseudo-UBO (SMO).',
+    requiredDocumentsDetailed: [
+      _docItem('Dernek / Kooperatif Tüzüğü veya Ana Sözleşmesi ve Güncel DERBİS / Sicil Kaydı', 'Association / Cooperative Bylaws & Current Official Registry Extract', 'FATF R.10 / R.8', '5253 S.K. Dernekler K. · 1163 S.K. Koop. K. · MASAK Yön. Md. 8', 'CDD'),
+      _docItem('Kayıtlı Merkez Adresi, Vergi No ve İş İlişkisinin Amacı / Faaliyet Kapsamı Beyanı', 'Registered Address, Tax ID & Purpose/Scope of Activities Statement', 'FATF R.10(c)', '5253 S.K. · MASAK Tedbirler Yön. Md. 8 & 19', 'CDD'),
+      _docItem('Yönetim Kurulu Karar Defteri, SMO (Başkan/Genel Sekreter) Listesi, İmza Sirküleri & Kimlikleri', 'Board Resolution, SMO/Chair & Authorized Signatories List + Verified IDs', 'FATF R.24 (SMO)', 'MASAK Tedbirler Yön. Md. 8, 13 & 17/A', 'UBO'),
+      _docItem('Bağış/Gelir Kaynakları, Sınır Ötesi Proje Fon Akışı ve Saha Ortakları Yaptırım/TF Kontrolü', 'Funding Sources, Cross-Border Project Fund Flows & Field Partner Screening (TF Diversion Check)', 'FATF R.8', '6415 S.K. · 7262 S.K. · 5253 S.K. (TF Denetimi)', 'EDD'),
+      _docItem('FATCA / OECD CRS Kâr Amacı Gütmeyen Kuruluş (Active NFFE / Exempt) Öz Beyanı', 'FATCA / OECD CRS NPO Status Self-Certification', 'OECD CRS / FATCA', '6677 S.K. (FATCA) · 213 S.K. VUK (OECD CRS)', 'TAX'),
+    ],
     requiredDocuments: [
-      'Dernek/Kooperatif Tüzüğü ve Güncel Sicil/DERBİS Kaydı',
-      'Yönetim Kurulu Karar Defteri / Yetkili Listesi ve Kimlikleri',
-      'Bağış/Proje Fon Akışı Açıklaması (sınır ötesi işlem varsa)',
+      'Dernek / Kooperatif Tüzüğü veya Ana Sözleşmesi ve Güncel DERBİS / Sicil Kaydı',
+      'Kayıtlı Merkez Adresi, Vergi No ve İş İlişkisinin Amacı / Faaliyet Kapsamı Beyanı',
+      'Yönetim Kurulu Karar Defteri, SMO (Başkan/Genel Sekreter) Listesi, İmza Sirküleri & Kimlikleri',
+      'Bağış/Gelir Kaynakları, Sınır Ötesi Proje Fon Akışı ve Saha Ortakları Yaptırım/TF Kontrolü',
+      'FATCA / OECD CRS Kâr Amacı Gütmeyen Kuruluş (Active NFFE / Exempt) Öz Beyanı',
     ],
     pitfalls: [
       'Sınır ötesi yardım/bağış transferlerinde nihai faydalanıcı/saha ortağı yaptırım taramasının unutulması.',
@@ -240,6 +340,7 @@ const ENTITY_TYPE_RULES = {
     titleTr: 'Ortaklık (Adi / Kolektif / Komandit / LP / LLP)',
     titleEn: 'Partnership (General / Limited / LP / LLP)',
     standardRef: 'FATF Rec. 24, EU AMLR 2024/1624',
+    trStandardRef: '6098 S.K. TBK Md. 620 · 6102 TTK · MASAK Tedbirler Yön. Md. 7, 11 & 17/A',
     defaultMode: 'NATURAL_PERSON_UBO',
     defaultThresholdPct: 25,
     stopRuleTr: 'Tüm Yönetici Ortaklar (General Partners — pay %\'sinden bağımsız olarak), >=%25 (EDD >=%10) Sınırlı Ortaklar ve yönetim kontrolü sahipleri gerçek kişiye kadar belirlenir.',
@@ -251,9 +352,19 @@ const ENTITY_TYPE_RULES = {
     ],
     pseudoUboRuleTr: 'Gerçek kişi GP/LP tespit edilemezse tüm makul adımlar tüketildikten sonra Yönetici Ortak / İdareci Pseudo-UBO yazılır.',
     pseudoUboRuleEn: 'Escalate to Pseudo-UBO (Managing Partner) only after exhausting look-through of GP and LP layers.',
+    requiredDocumentsDetailed: [
+      _docItem('Ortaklık Sözleşmesi (Partnership Agreement) ve Güncel Ticaret Sicil / Kayıt Belgesi', 'Partnership Agreement & Official Registry Extract', 'FATF R.10', '6098 S.K. TBK Md. 620 · 6102 TTK · MASAK Yön. Md. 7 & 11', 'CDD'),
+      _docItem('Merkez / Fiili İşyeri Adresi Kanıtı, Vergi Kimlik No ve İş İlişkisi Amacı Beyanı', 'Principal Business Address Proof, Tax ID & Purpose of Relationship Statement', 'FATF R.10(c) / INR.10', 'MASAK Tedbirler Yön. Md. 11 & 19', 'CDD'),
+      _docItem('Tüm Yönetici Ortaklar (GP — pay %\'sinden bağımsız) ve >=%25 (>=%10 EDD) LP Gerçek Kişi Kimlikleri', 'Verified IDs of ALL General Partners (regardless of %) & >=25% (>=10% EDD) Limited Partners', 'FATF R.24', 'MASAK Tedbirler Yön. Md. 11 & 17/A · VUK 529 Tebliğ', 'UBO'),
+      _docItem('Yetkili İmza Sirküleri / Temsil Yetkisi Kararı ve İmzalı UBO Beyanı', 'Authorized Signatory List / Binding Power Mandate & Signed UBO Declaration', 'FATF R.10 / R.24', 'MASAK Tedbirler Yön. Md. 11, 13 & 17/A', 'UBO'),
+      _docItem('FATCA / OECD CRS Ortaklık Öz Beyan Formu', 'FATCA / OECD CRS Partnership Self-Certification Form', 'OECD CRS / FATCA', '6677 S.K. (FATCA) · 213 S.K. VUK (OECD CRS)', 'TAX'),
+    ],
     requiredDocuments: [
-      'Ortaklık Sözleşmesi (Partnership Agreement)',
-      'GP ve >=%25 (>=%10 EDD) LP Kimlik / Kurumsal Kırılım Belgeleri',
+      'Ortaklık Sözleşmesi (Partnership Agreement) ve Güncel Ticaret Sicil / Kayıt Belgesi',
+      'Merkez / Fiili İşyeri Adresi Kanıtı, Vergi Kimlik No ve İş İlişkisi Amacı Beyanı',
+      'Tüm Yönetici Ortaklar (GP — pay %\'sinden bağımsız) ve >=%25 (>=%10 EDD) LP Gerçek Kişi Kimlikleri',
+      'Yetkili İmza Sirküleri / Temsil Yetkisi Kararı ve İmzalı UBO Beyanı',
+      'FATCA / OECD CRS Ortaklık Öz Beyan Formu',
     ],
     pitfalls: [
       '%1 paya sahip ama sınırsız yönetim yetkili General Partner\'ın %25 altında diye atlanması.',
@@ -266,6 +377,7 @@ const ENTITY_TYPE_RULES = {
     titleTr: 'Finansal Kuruluş (Banka / Ödeme & E-Para / Sigorta / Aracı Kurum)',
     titleEn: 'Financial Institution (Bank / PSP / E-Money / Insurer / Broker-Dealer)',
     standardRef: 'FATF Rec. 13, 15 & 24, Wolfsberg CBDDQ, EU AMLR 2024/1624',
+    trStandardRef: '5411 S.K. Bankacılık K. · 6493 S.K. · 6362 S.K. SPKn · MASAK Yön. Md. 22',
     defaultMode: 'NATURAL_PERSON_UBO',
     defaultThresholdPct: 25,
     stopRuleTr: 'Lisanslı ve eşdeğer AML/CTF denetimine tabi finansal kuruluşlarda düzenleyici otorite lisansı teyit edilir; borsaya kote değilse >=%25 (>=%10 EDD) UBO kırılımı + muhabir/VASP kontrolleri yapılır.',
@@ -277,10 +389,21 @@ const ENTITY_TYPE_RULES = {
     ],
     pseudoUboRuleTr: 'Borsaya kote değilse ve %25+ gerçek kişi yoksa tüketim gerekçesiyle Üst Yönetici (GM / Yönetim Kurulu Başkanı) Pseudo-UBO tanımlanır.',
     pseudoUboRuleEn: 'If unlisted and no natural person meets threshold, apply SMO Pseudo-UBO only with documented exhaustion rationale.',
+    requiredDocumentsDetailed: [
+      _docItem('Düzenleyici Otorite Faaliyet İzni / Bankacılık & Ödeme Lisansı (BDDK / TCMB / SPK / FCA / BaFin)', 'Regulatory Banking / PSP / Financial License & Active Supervision Proof', 'FATF R.10 / R.13', '5411 S.K. Bankacılık K. · 6493 S.K. · 6362 S.K. SPKn', 'CDD'),
+      _docItem('Kuruluş / Ticaret Sicil Özeti, Esas Sözleşme, Vergi No ve Fiziksel Merkez Adresi Kanıtı', 'Registry Extract, Articles of Association, Tax ID & Physical Presence Verification (No Shell Bank)', 'FATF R.10 / R.13', '5411 S.K. · MASAK Tedbirler Yön. Md. 7 & 22', 'CDD'),
+      _docItem('Ortaklık Yapısı / >=%25 (>=%10 EDD) UBO Beyanı veya Düzenlenmiş Borsa Kotasyon Kanıtı', 'Ownership Chart & >=25% (>=10% EDD) UBO Declaration (or Regulated Listing Proof)', 'FATF R.24', 'MASAK Tedbirler Yön. Md. 17/A & 25', 'UBO'),
+      _docItem('Wolfsberg CBDDQ / FCCQ Muhabir Durum Tespit Anketi ve AML/CTF Politika Özeti', 'Wolfsberg CBDDQ / FCCQ Questionnaire & AML/CTF Program Summary', 'FATF R.13', 'MASAK Tedbirler Yön. Md. 22 (Muhabirlik) · Uyum Yön.', 'EDD'),
+      _docItem('Üst Yönetim (Yönetim Kurulu / Genel Müdür) Listesi, İmza Sirküleri ve İşlem Yetkilisi Kimlikleri', 'Senior Management List, Signatory Mandates & Authorized Representatives IDs', 'FATF R.10 / R.13', 'MASAK Tedbirler Yön. Md. 7, 13 & 22', 'CDD'),
+      _docItem('FATCA GIIN Kaydı & OECD CRS Finansal Kuruluş (FI) Öz Beyanı', 'FATCA GIIN & OECD CRS Financial Institution Self-Certification', 'OECD CRS / FATCA', '6677 S.K. (FATCA) · 213 S.K. VUK (OECD CRS)', 'TAX'),
+    ],
     requiredDocuments: [
-      'Düzenleyici Otorite Faaliyet İzni / Lisans Belgesi',
-      'Ortaklık Yapısı / Borsa Kotasyon Kanıtı',
-      'AML/CTF Politika Özeti veya Muhabir Durum Tespit Anketi (CBDDQ)',
+      'Düzenleyici Otorite Faaliyet İzni / Bankacılık & Ödeme Lisansı (BDDK / TCMB / SPK / FCA / BaFin)',
+      'Kuruluş / Ticaret Sicil Özeti, Esas Sözleşme, Vergi No ve Fiziksel Merkez Adresi Kanıtı',
+      'Ortaklık Yapısı / >=%25 (>=%10 EDD) UBO Beyanı veya Düzenlenmiş Borsa Kotasyon Kanıtı',
+      'Wolfsberg CBDDQ / FCCQ Muhabir Durum Tespit Anketi ve AML/CTF Politika Özeti',
+      'Üst Yönetim (Yönetim Kurulu / Genel Müdür) Listesi, İmza Sirküleri ve İşlem Yetkilisi Kimlikleri',
+      'FATCA GIIN Kaydı & OECD CRS Finansal Kuruluş (FI) Öz Beyanı',
     ],
     pitfalls: [
       'Yalnızca offshore tabela bankası ("shell bank") statüsündeki kuruluşların fiziksel varlık ve denetim kontrolünün yapılmaması.',
@@ -302,6 +425,9 @@ const HIGH_RISK_SECTORS = [
       'On-chain cüzdan taint / mikser / yaptırımlı adres taraması (Chain/Hop 0-2)',
       'UBO eşiğinin %10\'a düşürülmesi ve kaynak/servet (SoF/SoW) incelemesi',
     ],
+    requiredDocumentsDetailed: [
+      _docItem('VASP / Kripto Hizmet Sağlayıcı Lisansı veya Kayıt Belgesi + Travel Rule Uyum Beyanı', 'VASP Registration / License Proof & FATF R.15 Travel Rule Attestation', 'FATF R.15', '7518 S.K. (6362 SPKn) · MASAK Tedbirler Yön. Md. 24/A', 'EDD'),
+    ],
     keywords: ['kripto', 'crypto', 'vasp', 'bitcoin', 'btc', 'eth', 'blockchain', 'exchange', 'borsa token', 'stablecoin', 'defi'],
   },
   {
@@ -314,6 +440,9 @@ const HIGH_RISK_SECTORS = [
       'İhracat kontrol lisansı (MSB / BIS / EU Dual-Use / CHPL GTİP) doğrulaması',
       'Son kullanıcı sertifikası (End-User Certificate) ve aktarma merkezi (TBML) incelemesi',
       'UBO eşiğinin %10\'a düşürülmesi + tüm ortak/yöneticilerde sıkı yaptırım taraması',
+    ],
+    requiredDocumentsDetailed: [
+      _docItem('İhracat Kontrol Lisansı (MSB / BIS / EU Dual-Use) & Son Kullanıcı Sertifikası (End-User Certificate)', 'Export Control License & End-User Certificate (EUC) for Defense/Dual-Use Goods', 'FATF R.7 / R.10', '5201 S.K. (Savunma Sanayii) · 7262 S.K. (KİSYF)', 'EDD'),
     ],
     keywords: ['savunma', 'silah', 'defense', 'weapons', 'arms', 'dual-use', 'cift kullanim', 'chpl', 'iha', 'drone', 'radar', 'muhimmat'],
   },
@@ -328,6 +457,9 @@ const HIGH_RISK_SECTORS = [
       'Ödeme aracısı / yüksek hacimli nakit akışı ve chargeback analizi',
       'UBO eşiğinin %10\'a düşürülmesi ve MLRO onayı',
     ],
+    requiredDocumentsDetailed: [
+      _docItem('Yetkili Otorite Kumar/Bahis Faaliyet Lisansı ve Ödeme Akışı / Chargeback Raporu', 'Gaming/Gambling Regulatory License & Payment Processor Flow Attestation', 'FATF R.10 / R.22', '7258 S.K. (Bahis/Şans Oyunları) · 5549 S.K. Md. 3', 'EDD'),
+    ],
     keywords: ['kumar', 'bahis', 'casino', 'gambling', 'betting', 'sans oyunu', 'igaming'],
   },
   {
@@ -340,6 +472,9 @@ const HIGH_RISK_SECTORS = [
       'Menşe ve tedarik zinciri doğrulaması (LBMA / Kimberley Process / çatışma mineralleri)',
       'Fiziki sevkiyat, rafineri faturası ve nakit eşiği kontrolleri',
       'UBO eşiğinin %10\'a indirilmesi ve fiziksel depo/tesis teyidi',
+    ],
+    requiredDocumentsDetailed: [
+      _docItem('Kıymetli Maden Tedarik Zinciri / Menşe Sertifikası (LBMA / Kimberley Process) & Borsa Üyeliği', 'Precious Metals Origin / Chain-of-Custody Certificate (LBMA / Kimberley Process)', 'FATF R.22 / R.10', '1567 S.K. (TPKKHK) · 5549 S.K. Md. 2/d · MASAK Yön. Md. 26/A', 'EDD'),
     ],
     keywords: ['altin', 'kiymetli maden', 'mucevher', 'elmas', 'gold', 'precious metal', 'diamond', 'jewellery', 'dpms', 'rafineri'],
   },
@@ -354,6 +489,9 @@ const HIGH_RISK_SECTORS = [
       'Nakit yatırma hacmi ile vergi/ciro beyanı tutarlılık analizi',
       'UBO eşiğinin %10\'a çekilmesi ve yapılandırma (smurfing) alarmları',
     ],
+    requiredDocumentsDetailed: [
+      _docItem('Döviz / Para Transferi (MVTS) Yetki Belgesi ve Bağımsız AML/CTF Denetim Raporu', 'MVTS / MSB Regulatory License & Independent AML/CFT Program Audit', 'FATF R.14', '1567 S.K. (TPKKHK / Yetkili Müesseseler) · 6493 S.K.', 'EDD'),
+    ],
     keywords: ['doviz', 'hawala', 'msb', 'nakit yogun', 'cash intensive', 'money service', 'remittance', 'atm operator'],
   },
   {
@@ -366,6 +504,9 @@ const HIGH_RISK_SECTORS = [
       'Kaynak/Servet (SoW/SoF) ve üçüncü taraf finansman/kredi sözleşmesi teyidi',
       'Kamu ihalesi ve PEP / rüşvet-yolsuzluk (ABAC) bağlantısı taraması',
       'UBO eşiğinin %10\'a düşürülmesi ve proje değerleme makullük kontrolü',
+    ],
+    requiredDocumentsDetailed: [
+      _docItem('Tapu / Proje Ruhsatı, İnşaat/Finansman Sözleşmeleri ve Alıcı-Satıcı Fon Kaynağı', 'Title Deed / Project Permit, Financing Agreements & Counterparty SoF Evidence', 'FATF R.22 / R.10', '5549 S.K. Md. 2/d · 2644 S.K. Tapu K. · MASAK Yön. Md. 26/A', 'EDD'),
     ],
     keywords: ['gayrimenkul', 'insaat', 'emlak', 'real estate', 'construction', 'muteahhit', 'altyapi'],
   },
@@ -380,6 +521,9 @@ const HIGH_RISK_SECTORS = [
       'Petrol/ürün menşe teyidi, gölge filo ve fiyat tavanı (price cap) kontrolü',
       'UBO eşiğinin %10\'a düşürülmesi + zorunlu ESR Kategori A/B incelemesi',
     ],
+    requiredDocumentsDetailed: [
+      _docItem('Maden/Petrol Arama & İşletme İmtiyaz Ruhsatı, Menşe Belgesi ve ABAC/PEP Beyanı', 'Extractive Concession/Mining License, Certificate of Origin & ABAC/PEP Disclosure', 'FATF R.10 / R.12', '3213 S.K. Maden K. · 6491 S.K. Petrol K. · MASAK Tebliğ 21', 'EDD'),
+    ],
     keywords: ['maden', 'madencilik', 'komur', 'petrol', 'dogalgaz', 'mining', 'coal', 'oil', 'gas', 'extractive', 'siyanur'],
   },
   {
@@ -392,6 +536,9 @@ const HIGH_RISK_SECTORS = [
       'IMO kontrol basamağı, MMSI bayrak devleti (FOC/gölge filo) ve AIS kesinti taraması',
       'STS aktarma ve yaptırımlı liman/rota (Bandar Abbas, Tartus, Novorossiysk vb.) kontrolü',
       'UBO eşiğinin %10\'a indirilmesi ve gemi sigorta/P&I doğrulaması',
+    ],
+    requiredDocumentsDetailed: [
+      _docItem('Gemi Sicil & Bayrak Belgesi, P&I Sigorta Poliçesi, Konşimento & IMO/AIS Rota Beyanı', 'Vessel Registry/Flag Certificate, P&I Insurance, Bill of Lading & Sanctions-Clause Attestation', 'FATF R.10 / R.7', '6102 TTK (Deniz Ticareti) · 6415 S.K. & 7262 S.K.', 'EDD'),
     ],
     keywords: ['denizcilik', 'gemi', 'maritime', 'shipping', 'tanker', 'lojistik', 'freight', 'imo', 'mmsi'],
   },
@@ -406,6 +553,9 @@ const HIGH_RISK_SECTORS = [
       'Yüksek riskli bölge saha ortaklarının yaptırım taraması',
       'Yönetim organı / mütevelli tam kimlik doğrulaması',
     ],
+    requiredDocumentsDetailed: [
+      _docItem('Bağışçı/Proje Fon Dağıtım Listesi ve Yüksek Riskli Saha Ortağı İnceleme Kaydı', 'Donor/Disbursement Ledger & High-Risk Field Partner Screening Record (FATF R.8)', 'FATF R.8', '6415 S.K. · 7262 S.K. · 5253 S.K. Dernekler K.', 'EDD'),
+    ],
     keywords: ['hayir kurumu', 'yardim kurumu', 'bagis', 'charity', 'npo', 'ngo'],
   },
   {
@@ -419,6 +569,9 @@ const HIGH_RISK_SECTORS = [
       'Yüksek değerli alıcı/satıcı kimlik ve kaynak fon doğrulaması',
       'UBO eşiğinin %10\'a indirilmesi',
     ],
+    requiredDocumentsDetailed: [
+      _docItem('Provenans / Köken Geçmişi Belgesi, Ekspertiz Değerlemesi ve Serbest Bölge Kaydı', 'Provenance History, Independent Appraisal & Freeport Custody Record', 'FATF R.10 / R.22', '2863 S.K. (Kültür/Tabiat Varlıkları) · 5549 S.K. Md. 2/d', 'EDD'),
+    ],
     keywords: ['sanat', 'antika', 'muzayede', 'luxury', 'art', 'antiques', 'yacht', 'yat'],
   },
   {
@@ -431,6 +584,9 @@ const HIGH_RISK_SECTORS = [
       'Sahte fatura / KDV carousel dolandırıcılığı ve nakit ödeme kontrolü',
       'Çevre/atık taşıma lisansı ve sınır ötesi atık sevkiyat uyumu',
     ],
+    requiredDocumentsDetailed: [
+      _docItem('Çevre / Atık Taşıma Lisansı, Sevkiyat İrsaliyesi ve Vergi/KDV Beyanı Teyidi', 'Waste Transport License, Delivery Waybills & Tax/VAT Consistency Proof', 'FATF R.10', '2872 S.K. Çevre K. · 213 S.K. VUK · 3065 S.K. KDVK', 'CDD'),
+    ],
     keywords: ['hurda', 'scrap', 'atik', 'waste', 'geri donusum', 'recycling'],
   },
   {
@@ -442,6 +598,9 @@ const HIGH_RISK_SECTORS = [
     mandatoryEddControls: [
       'Özel üretim/dağıtım ruhsatı (TAPDK vb.) ve kaçakçılık/ÖTV risk kontrolü',
       'UBO eşiğinin %10\'a düşürülmesi ve tedarik zinciri doğrulaması',
+    ],
+    requiredDocumentsDetailed: [
+      _docItem('Özel Üretim / Dağıtım Ruhsatı (TAPDK vb.) ve ÖTV/Gümrük Tedarik Zinciri Belgesi', 'Excise/Distribution License & Customs Supply-Chain Verification', 'FATF R.10', '4733 S.K. (Tütün/Alkol) · 4760 S.K. ÖTVK · 5607 S.K.', 'EDD'),
     ],
     keywords: ['tutun', 'sigara', 'alkol', 'tobacco', 'alcohol', 'adult'],
   },
@@ -802,6 +961,24 @@ function evaluateKycAdvisory(input = {}) {
   else if (esrCategory === 'CATEGORY_B') esrScore = 50;
 
   // UBO Decision Engine
+  const jurisdiction = String(raw.jurisdiction || '').trim().toUpperCase().slice(0, 8);
+  const jCode2 = jurisdiction.slice(0, 2);
+  const fatfList = FATF_BLACK_LIST.has(jCode2)
+    ? 'BLACK'
+    : FATF_GREY_LIST.has(jCode2)
+    ? 'GREY'
+    : null;
+  const countermeasureRequired = jCode2 === 'KP' || jCode2 === 'IR';
+  const jurisdictionAssessment = {
+    code: jurisdiction || null,
+    fatfList,
+    countermeasureRequired,
+  };
+
+  const hasPep = Boolean(raw.hasPep);
+  const hasSanctionsHit = Boolean(raw.hasSanctionsHit);
+  const hasAdverseMedia = Boolean(raw.hasAdverseMedia);
+
   const rule = ENTITY_TYPE_RULES[entityType] || ENTITY_TYPE_RULES.private_company;
   const riskNorm = String(raw.riskLevel || '').trim().toUpperCase();
   const isHighRiskContext =
@@ -810,6 +987,10 @@ function evaluateKycAdvisory(input = {}) {
     riskNorm === 'VERY_HIGH' ||
     hasBearerShares ||
     hasNomineeShareholder ||
+    hasPep ||
+    hasSanctionsHit ||
+    hasAdverseMedia ||
+    fatfList !== null ||
     sectorLowersThresholdTo10 ||
     esrCategory === 'CATEGORY_A' ||
     entityType === 'unregulated_fund_spv';
@@ -856,23 +1037,117 @@ function evaluateKycAdvisory(input = {}) {
     }
   }
 
-  const requiredDocuments = [...rule.requiredDocuments];
+  const requiredDocumentsDetailed = [];
+  const seenDocs = new Set();
+  const pushDoc = (item) => {
+    if (!item || !item.doc) return;
+    if (seenDocs.has(item.doc)) return;
+    seenDocs.add(item.doc);
+    requiredDocumentsDetailed.push(item);
+  };
+  for (const item of (rule.requiredDocumentsDetailed || [])) {
+    pushDoc(item);
+  }
   const pitfalls = [...rule.pitfalls];
   if (hasBearerShares) {
-    requiredDocuments.push('Hamiline Pay Hareketsizleştirme / MKK Kayıt Belgesi veya Saklama Sözleşmesi');
+    pushDoc(_docItem(
+      'Hamiline Pay Hareketsizleştirme / MKK Kayıt Belgesi veya Saklama Sözleşmesi',
+      'Bearer Share Immobilization / Central Securities Depository or Custody Record',
+      'FATF R.24',
+      '7262 S.K. · 6102 TTK Md. 489 (MKK / HPKS)',
+      'UBO'
+    ));
     pitfalls.push('Hamiline yazılı hisseler fiziksel olarak devredilebildiğinden gerçek sahip doğrulanmadan işlem yapılmamalıdır.');
   }
   if (hasNomineeShareholder) {
-    requiredDocuments.push('Vekil Ortaklık (Nominee / Declaration of Trust) Sözleşmesi ve Asıl Lehdar Kimliği');
+    pushDoc(_docItem(
+      'Vekil Ortaklık (Nominee / Declaration of Trust) Sözleşmesi ve Asıl Lehdar (Nominator) Kimliği',
+      'Nominee Shareholder / Declaration of Trust Agreement & Nominator Verified ID',
+      'FATF R.24',
+      'MASAK Tedbirler Yön. Md. 15 (Başkası Hesabına) & Md. 17/A',
+      'UBO'
+    ));
     pitfalls.push('Nominee hissedarlar gerçek faydalanıcı değildir; asıl talimat veren (nominator) kimliği zorunludur.');
   }
   if (exhaustionRationaleRequired) {
-    requiredDocuments.push('Yazılı UBO Tüketim Gerekçesi (Exhaustion Rationale) ve SMO Atama Kaydı');
+    pushDoc(_docItem(
+      'Yazılı UBO Tüketim Gerekçesi (Exhaustion Rationale) ve SMO Atama Kaydı',
+      'Written UBO Exhaustion Rationale & Senior Managing Official (SMO) Designation Record',
+      'FATF R.24 (SMO)',
+      'MASAK Tedbirler Yön. Md. 17/A(4) (Üst Düzey Yönetici)',
+      'UBO'
+    ));
   }
+  if (fatfList === 'BLACK') {
+    pushDoc(_docItem(
+      `FATF Kara Liste (${jurisdiction}) Karşı Önlem / İlişki Gerekçesi (Business Rationale) ve MLRO Eskalasyon Onayı`,
+      `FATF Call-for-Action (${jurisdiction}) Countermeasures Review, Business Rationale & MLRO Escalation`,
+      'FATF R.19',
+      'MASAK Tedbirler Yön. Md. 25 & 26/A (Riskli Ülkeler) · 6415/7262 S.K.',
+      'EDD'
+    ));
+    pitfalls.push(`FATF Call for Action (Kara Liste: ${jurisdiction}) kapsamında karşı önlem ve üst düzey EDD/MLRO onayı zorunludur.`);
+  } else if (fatfList === 'GREY') {
+    pushDoc(_docItem(
+      `FATF Gri Liste (${jurisdiction}) Coğrafi Risk Gerekçesi (Business Rationale) ve Sıkı İzleme Kaydı`,
+      `FATF Increased Monitoring (${jurisdiction}) Geographic Risk Rationale & Enhanced Monitoring Record`,
+      'FATF R.19',
+      'MASAK Tedbirler Yön. Md. 26/A (Riskli Ülkeler / Sıkılaştırılmış Tedbir)',
+      'EDD'
+    ));
+  }
+  if (hasPep && entityType !== 'state_owned') {
+    pushDoc(_docItem(
+      'PEP Sıkılaştırılmış İnceleme Paketi: Üst Yönetim Yazılı Onayı + Bağımsız Servet/Fon Kaynağı (SoW/SoF)',
+      'PEP Enhanced Due Diligence: Senior Management Approval & Independent Source of Wealth/Funds',
+      'FATF R.12',
+      'MASAK Genel Tebliği Sıra No: 21 (KNSK) · Tedbirler Yön. Md. 26/A',
+      'EDD'
+    ));
+  }
+  if (isHighRiskContext && entityType !== 'unregulated_fund_spv' && entityType !== 'state_owned') {
+    pushDoc(_docItem(
+      'Doğrulanabilir Servet Kaynağı (SoW) ve İşlem/Sermaye Fon Kaynağı (SoF) Belgeleri (Denetimli Mali Tablo / Vergi Beyanı / Sözleşme)',
+      'Verifiable Source of Wealth (SoW) & Source of Funds (SoF) Evidence (Audited Financials / Tax Returns / Contracts)',
+      'FATF INR.10 §15',
+      'MASAK Tedbirler Yön. Md. 18 & 26/A (Fon/Servet Kaynağı)',
+      'EDD'
+    ));
+    pushDoc(_docItem(
+      'Üst Yönetim / MLRO Yazılı Kabul Onayı ve Artırılmış Sürekli İzleme Planı',
+      'Senior Management / MLRO Written Onboarding Approval & Enhanced Ongoing Monitoring Plan',
+      'FATF INR.10 §15',
+      'MASAK Tedbirler Yön. Md. 26/A · MASAK Uyum Yön.',
+      'EDD'
+    ));
+  }
+  for (const sec of matchedSectors) {
+    for (const sDoc of (sec.requiredDocumentsDetailed || [])) {
+      pushDoc(sDoc);
+    }
+  }
+  if (esrCategory === 'CATEGORY_A') {
+    pushDoc(_docItem(
+      'Tam Çevresel ve Sosyal Etki Değerlendirmesi (ÇED / ESIA) ve Bağımsız E&S İnceleme Raporu (IESR)',
+      'Full Environmental & Social Impact Assessment (ESIA) & Independent E&S Review (IESR)',
+      'EP4 / IFC PS',
+      '2872 S.K. Çevre Kanunu Md. 10 · ÇED Yönetmeliği',
+      'ESR'
+    ));
+  } else if (esrCategory === 'CATEGORY_B') {
+    pushDoc(_docItem(
+      'Çevre & İSG Yönetim Planı (EMP) ve Ulusal Çevre/Emisyon İzinleri',
+      'Environmental & OHS Management Plan (EMP) & National Operating Permits',
+      'EP4 / IFC PS',
+      '2872 S.K. Çevre Kanunu · 6331 S.K. İSG Kanunu',
+      'ESR'
+    ));
+  }
+  const requiredDocuments = requiredDocumentsDetailed.map((d) => d.doc);
 
   // Overall Verdict Tier
   let tier = 'STANDARD_CDD';
-  if (highestSectorTier === 'PROHIBITED' || exclusionTriggers.length > 0) {
+  if (highestSectorTier === 'PROHIBITED' || exclusionTriggers.length > 0 || countermeasureRequired) {
     tier = 'PROHIBITED_ESCALATE';
   } else if (isHighRiskContext || highestSectorTier === 'VERY_HIGH' || highestSectorTier === 'HIGH') {
     tier = 'HIGH_EDD';
@@ -886,7 +1161,6 @@ function evaluateKycAdvisory(input = {}) {
     tier = 'MEDIUM_REVIEW';
   }
 
-  const jurisdiction = String(raw.jurisdiction || '').trim().toUpperCase().slice(0, 8);
   const sectorLabel = matchedSectors.length ? matchedSectors.map((s) => s.id).join(', ') : 'standart';
 
   const summaryTr =
@@ -929,9 +1203,11 @@ function evaluateKycAdvisory(input = {}) {
     ok: true,
     entityType,
     jurisdiction: jurisdiction || null,
+    jurisdictionAssessment,
     detectedFromQuery,
     uboDecision: {
       mode,
+      trStandardRef: rule.trStandardRef,
       stopRule: rule.stopRuleTr,
       stopRuleEn: rule.stopRuleEn,
       uboThresholdPct,
@@ -939,6 +1215,7 @@ function evaluateKycAdvisory(input = {}) {
       pseudoUboRequired,
       exhaustionRationaleRequired,
       requiredDocuments,
+      requiredDocumentsDetailed,
       pitfalls,
     },
     sectorAssessment: {
@@ -977,6 +1254,7 @@ function getAdvisoryCatalog() {
       titleTr: r.titleTr,
       titleEn: r.titleEn,
       standardRef: r.standardRef,
+      trStandardRef: r.trStandardRef,
       defaultMode: r.defaultMode,
       defaultThresholdPct: r.defaultThresholdPct,
     })),
@@ -1001,6 +1279,8 @@ function getAdvisoryCatalog() {
 
 module.exports = {
   ADVISORY_DISCLAIMER,
+  FATF_BLACK_LIST,
+  FATF_GREY_LIST,
   ENTITY_TYPE_RULES,
   HIGH_RISK_SECTORS,
   ESR_FACTORS,

@@ -2,6 +2,7 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-title">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="1.2" class="brand-mark-core"/></svg>
         <span>TEPEGÖZ</span>
       </div>
     </div>
@@ -9,6 +10,7 @@
       <a class="btn-link btn-sm surface-link" id="navSurfaceKyc" href="/kyc">Kurumsal Uyum</a>
       <a class="btn-link btn-sm surface-link" id="navSurfaceOsint" href="/osint">Dijital İz</a>
       <button type="button" class="btn-sm" id="supWorkspaceToggleBtn">Gelişmiş</button>
+      <button type="button" class="btn-sm" id="aiddPaletteToggleBtn" aria-label="Renk Paleti">Palet: Koyu</button>
       <button type="button" class="btn-sm" id="aiddLangToggleBtn">TR / EN</button>
     </div>
   </header>
@@ -52,40 +54,42 @@
               <span class="badge hidden" id="universalIntentBadge">Hazır</span>
             </div>
             <div class="row">
-              <button type="button" class="btn-sm btn-ghost kyc-only" id="glossaryToggleBtn">Terim Rehberi</button>
-              <button type="button" class="btn-sm btn-ghost" id="universalToggleBtn">Daralt</button>
+              <button type="button" class="btn-sm btn-ghost kyc-only" id="glossaryToggleBtn" aria-expanded="false">Terim Rehberi</button>
+              <button type="button" class="btn-sm btn-ghost" id="universalToggleBtn" aria-expanded="true">Daralt</button>
             </div>
           </div>
           <div class="universal-body">
-            <div class="glossary-drawer hidden kyc-only" id="glossaryDrawer" aria-label="Sade Bankacılık Terim Rehberi">
+            <p class="universal-tagline kyc-only" id="universalTaglineKyc">5549 S.K. Müşterinin Tanınması · 16 Resmi Malvarlığı Dondurma &amp; KNSK Listesi · MASAK &amp; TTK Belge Matrisi</p>
+            <p class="universal-tagline osint-only" id="universalTaglineOsint">DNS · RDAP · CTI · Sızıntı &amp; açık kaynak korelasyonu</p>
+            <div class="glossary-drawer hidden kyc-only" id="glossaryDrawer" aria-label="Türk Mevzuatı Terim Rehberi">
               <div class="row row-between">
-                <span class="fw-700" id="glossaryTitle">Sade Terim Rehberi</span>
+                <span class="fw-700" id="glossaryTitle">Türk Mevzuatı Terim Rehberi (5549 S.K. / MASAK)</span>
               </div>
               <div class="glossary-grid">
-                <div class="glossary-item"><span class="glossary-term">GLEIF / LEI (Küresel Şirket Sicili)</span>Dünya çapındaki şirketlerin 20 haneli uluslararası sicil kodu (LEI) ile ana/bağlı şirket kayıtlarını yayımlayan küresel sicil vakfı.</div>
-                <div class="glossary-item"><span class="glossary-term">UBO (Gerçek Faydalanıcı)</span>Şirketin %25 ve üzeri (yüksek riskte %10+) payına veya nihai kontrolüne sahip gerçek kişi.</div>
-                <div class="glossary-item"><span class="glossary-term">Pseudo-UBO (Üst Düzey Yönetici)</span>Gerçek kişi ortak tespit edilemediğinde veya eşiği aşan ortak yoksa dosyaya alınan Genel Müdür / Yönetim Kurulu Başkanı.</div>
-                <div class="glossary-item"><span class="glossary-term">PEP (Siyasi Nüfuz Sahibi)</span>Kamuda üst düzey görev yapan veya yapmış kişi ile birinci derece yakınları (sıkı inceleme gerektirir).</div>
-                <div class="glossary-item"><span class="glossary-term">ESR (Çevresel ve Sosyal Risk)</span>Şirketin faaliyetinin doğa, iklim, iş sağlığı veya yerel topluluk üzerinde yol açabileceği risk seviyesi (Kategori A/B/C).</div>
-                <div class="glossary-item"><span class="glossary-term">EDD (Sıkılaştırılmış İnceleme)</span>Yüksek riskli sektör, ülke veya ortaklık yapısında ek belge (gelir/servet kaynağı, üst yönetici onayı) istenmesi.</div>
+                <div class="glossary-item"><span class="glossary-term">Gerçek Faydalanıcı (Tedbirler Yön. Md. 17/A · VUK 529)</span>Tüzel kişi veya teşekkülün %25 ve üzeri (sıkılaştırılmış tedbirde %10+) payına sahip olan ya da fiili kontrolü elinde tutan nihai gerçek kişi.</div>
+                <div class="glossary-item"><span class="glossary-term">Üst Düzey Yönetici Tespiti (Md. 17/A-4)</span>Tüm makul adımlara rağmen gerçek faydalanıcı tespit edilemezse veya pay eşiği aşılmazsa dosyaya alınan Genel Müdür / yönetim kurulu başkanı.</div>
+                <div class="glossary-item"><span class="glossary-term">Kamusal Nüfuz Sahibi Kişi — KNSK (Tebliğ Sıra No: 21)</span>Yurt içi veya yabancı üst düzey kamu görevlileri ile eş, birinci derece yakın ve yakından ilişkili kişiler; sıkılaştırılmış tedbir gerektirir.</div>
+                <div class="glossary-item"><span class="glossary-term">Sıkılaştırılmış Tedbirler (Tedbirler Yön. Md. 26/A)</span>Riskli ülkeler, KNSK veya karmaşık yapılarda fon/servet kaynağının araştırılması, üst yönetim onayı ve sıkı sürekli izleme yükümlülüğü.</div>
+                <div class="glossary-item"><span class="glossary-term">Çevresel ve Sosyal Etki — ÇED / ÇSR (2872 S.K. · 6331 İSG)</span>Faaliyetin çevre, iklim, iş sağlığı-güvenliği veya yerel topluluk üzerindeki etkisi (Kategori A/B/C; ÇED Yönetmeliği &amp; Equator IV).</div>
+                <div class="glossary-item"><span class="glossary-term">Ticaret Sicili &amp; Küresel LEI (6102 TTK · GLEIF)</span>Şirket kuruluşu, temsil yetkisi ve grup ortaklık bağlarını doğrulayan yerel Ticaret Sicili ile 20 haneli küresel LEI kaydı.</div>
               </div>
             </div>
-            <div class="guided-grid kyc-only" id="guidedTasksGrid" aria-label="Hızlı Görev Seçimi">
-              <button type="button" class="guided-card active" data-guided-task="entity">
+            <div class="guided-grid kyc-only" id="guidedTasksGrid" role="tablist" aria-label="Hızlı Görev Seçimi">
+              <button type="button" class="guided-card active" data-guided-task="entity" role="tab" aria-selected="true">
                 <span class="guided-card-title" id="guidedTitleEntity">Şirket / Kişi</span>
               </button>
-              <button type="button" class="guided-card" data-guided-task="ubo-builder">
+              <button type="button" class="guided-card" data-guided-task="ubo-builder" role="tab" aria-selected="false">
                 <span class="guided-card-title" id="guidedTitleUbo">Ortaklık Şeması</span>
               </button>
-              <button type="button" class="guided-card" data-guided-task="advisory">
-                <span class="guided-card-title" id="guidedTitleAdv">Sektör &amp; Risk</span>
+              <button type="button" class="guided-card" data-guided-task="advisory" role="tab" aria-selected="false">
+                <span class="guided-card-title" id="guidedTitleAdv">Mevzuat &amp; Risk Danışmanı</span>
               </button>
-              <button type="button" class="guided-card" data-guided-task="payment-crypto">
+              <button type="button" class="guided-card" data-guided-task="payment-crypto" role="tab" aria-selected="false">
                 <span class="guided-card-title" id="guidedTitlePay">IBAN / Havale / Kripto</span>
               </button>
             </div>
-            <div class="search-bar">
-              <input type="text" id="universalInput" class="flex-2" placeholder="Örn: Apple Inc., Sberbank, TR33..., VKN veya SWIFT metni..." autocomplete="off" />
+            <div class="search-bar" id="universalSearchBar">
+              <input type="text" id="universalInput" class="flex-2" aria-label="Sorgu girişi" placeholder="Örn: Apple Inc., Sberbank, TR33..., VKN veya SWIFT metni..." autocomplete="off" />
               <button type="button" class="primary" id="universalRunBtn">Kontrol Et</button>
               <button type="button" class="hidden" id="universalStopBtn">Durdur</button>
             </div>
@@ -102,9 +106,12 @@
               <span id="osintExifQuickLbl">Fotoğraf bırakın veya Ctrl+V ile yapıştırın (EXIF / GPS / SHA-256)</span>
               <button type="button" class="btn-sm" id="osintExifQuickBtn">Fotoğraf Seç</button>
             </div>
-            <div class="ubo-builder hidden kyc-only" id="uboBuilderCard" aria-label="Kodsuz Ortaklık Şeması Kurucu">
+            <div class="ubo-builder hidden kyc-only" id="uboBuilderCard" aria-label="Kodsuz Ortaklık ve Gerçek Faydalanıcı Şeması Kurucu">
               <div class="row row-between">
-                <span class="fw-700" id="uboBuilderTitle">Kodsuz Ortaklık (UBO) Şeması Kurucu</span>
+                <div class="row">
+                  <span class="fw-700" id="uboBuilderTitle">Kodsuz Ortaklık (UBO) Şeması Kurucu (Md. 17/A)</span>
+                  <span class="badge hidden" id="uboBuilderSumBadge"></span>
+                </div>
                 <div class="row">
                   <button type="button" class="btn-sm" id="uboBuilderSampleBtn">Örnek Doldur</button>
                   <button type="button" class="btn-sm" id="uboBuilderAddRowBtn">+ Ortak Ekle</button>
@@ -114,8 +121,8 @@
                 <input type="text" id="uboBuilderCompany" class="flex-2" placeholder="Hedef Şirket Adı (örn. Yıldız Lojistik A.Ş.)" />
                 <input type="text" id="uboBuilderCountry" class="w-sm" maxlength="3" placeholder="Ülke (TR)" value="TR" />
                 <select id="uboBuilderThreshold" class="w-md" aria-label="Ortaklık Eşiği">
-                  <option value="25">Eşik: %25 (Standart)</option>
-                  <option value="10">Eşik: %10 (Sıkı İnceleme)</option>
+                  <option value="25">Eşik: %25 (Tedbirler Yön. Md. 17/A — Standart)</option>
+                  <option value="10">Eşik: %10 (Md. 26/A — Sıkılaştırılmış Tedbir)</option>
                 </select>
               </div>
               <div class="stack" id="uboBuilderRows"></div>
@@ -123,98 +130,150 @@
                 <button type="button" class="primary" id="uboBuilderRunBtn">Şemayı Çiz &amp; Tara</button>
               </div>
             </div>
-            <div class="guided-advisory-bar hidden kyc-only" id="guidedAdvisoryBar" aria-label="Hızlı Kırılım ve ESR Danışmanı">
+            <div class="guided-advisory-bar hidden kyc-only" id="guidedAdvisoryBar" aria-label="Müşterinin Tanınması ve ÇED/ÇSR Danışmanı">
               <div class="row row-between">
-                <span class="fw-700" id="guidedAdvTitle">Hızlı Kırılım, Pseudo-UBO &amp; Çevresel-Sosyal Risk (ESR) Danışmanı</span>
+                <span class="fw-700" id="guidedAdvTitle">Müşterinin Tanınması, Gerçek Faydalanıcı ve ÇED / ÇSR Danışmanı (5549 S.K.)</span>
               </div>
               <div class="row">
-                <select id="guidedAdvEntity" class="flex-1" aria-label="Şirket Türü">
-                  <option value="private_company">Özel Şirket (A.Ş. / Ltd. Şti.)</option>
-                  <option value="listed_company">Borsaya Kote Şirket (Halka Açık)</option>
-                  <option value="state_owned">Kamu Kurumu / KİT</option>
-                  <option value="regulated_fund">Denetimli Yatırım Fonu</option>
-                  <option value="unregulated_fund_spv">Denetimsiz Fon / Offshore Yapı</option>
-                  <option value="trust_foundation">Vakıf / Trust</option>
-                  <option value="association_npo">Dernek / Kooperatif</option>
-                  <option value="partnership">Adi / Komandit Ortaklık</option>
-                  <option value="financial_institution">Finansal Kuruluş (Banka / Ödeme)</option>
+                <select id="guidedAdvEntity" class="flex-1" aria-label="Tüzel Kişilik Türü">
+                  <option value="private_company">Özel Şirket — A.Ş. / Ltd. Şti. (6102 TTK · Md. 7 &amp; 17/A)</option>
+                  <option value="listed_company">Borsaya Kote Şirket (6362 SPKn · Tedbirler Yön. Md. 25)</option>
+                  <option value="state_owned">Kamu Kurumu / KİT (Tedbirler Yön. Md. 12)</option>
+                  <option value="regulated_fund">Denetimli Yatırım Fonu (6362 SPKn Md. 52)</option>
+                  <option value="unregulated_fund_spv">Denetimsiz Fon / Yurt Dışı Özel Amaçlı Yapı (Md. 26/A)</option>
+                  <option value="trust_foundation">Vakıf / Güven Fonu (4721 TMK · 5737 S.K. · Md. 8)</option>
+                  <option value="association_npo">Dernek / Kooperatif (5253 S.K. · 1163 S.K. · Md. 8)</option>
+                  <option value="partnership">Adi / Komandit Ortaklık (6098 TBK · Tedbirler Yön. Md. 11)</option>
+                  <option value="financial_institution">Finansal Kuruluş — Banka / Ödeme (5411 &amp; 6493 S.K.)</option>
                 </select>
                 <select id="guidedAdvSector" class="flex-1" aria-label="Sektör Seçimi">
                   <option value="">Standart Sektör</option>
-                  <option value="crypto_vasp">Kripto Varlık / Borsa (%10 Eşik)</option>
-                  <option value="defense_dual_use">Savunma &amp; Çift Kullanım (%10 Eşik)</option>
-                  <option value="precious_metals_dpms">Kıymetli Maden / Mücevherat (%10 Eşik)</option>
-                  <option value="extractive_oil_mining">Madencilik &amp; Petrol</option>
-                  <option value="real_estate_construction">İnşaat &amp; Gayrimenkul</option>
-                  <option value="maritime_shipping">Denizcilik &amp; Armatörlük</option>
-                  <option value="cash_intensive_msb">Nakit Yoğun / Ödeme</option>
-                  <option value="npo_charity">Kâr Amacı Gütmeyen Kuruluş</option>
+                  <option value="crypto_vasp">Kripto Varlık Hizmet Sağlayıcı — KVHS (7518 S.K. · Md. 24/A)</option>
+                  <option value="defense_dual_use">Savunma &amp; Çift Kullanım (5201 &amp; 7262 S.K. · %10 Eşik)</option>
+                  <option value="precious_metals_dpms">Kıymetli Maden / Mücevherat (1567 S.K. · Md. 26/A)</option>
+                  <option value="extractive_oil_mining">Madencilik &amp; Petrol (3213 &amp; 6491 S.K.)</option>
+                  <option value="real_estate_construction">İnşaat &amp; Gayrimenkul (5549 S.K. Md. 2/d · 2644 Tapu K.)</option>
+                  <option value="maritime_shipping">Denizcilik &amp; Armatörlük (6102 TTK · 6415 S.K.)</option>
+                  <option value="cash_intensive_msb">Döviz &amp; Ödeme Kuruluşu (1567 &amp; 6493 S.K.)</option>
+                  <option value="npo_charity">Kâr Amacı Gütmeyen Kuruluş / Yardım (5253 &amp; 6415 S.K.)</option>
                 </select>
                 <select id="guidedAdvEsr" class="flex-1" aria-label="Çevresel ve Sosyal Risk Etkeni">
-                  <option value="">Çevresel-Sosyal Risk Yok / Düşük</option>
-                  <option value="coal_thermal">Kömür / Termik Santral (Kat. A)</option>
+                  <option value="">ÇED / ÇSR Riski Yok — Düşük (2872 S.K.)</option>
+                  <option value="coal_thermal">Kömür / Termik Santral (2872 S.K. ÇED Zorunlu · Kat. A)</option>
                   <option value="deforestation_palm">Ormansızlaşma / Kereste (Kat. A)</option>
-                  <option value="cyanide_mining">Siyanür / Atık Barajı Madenciliği (Kat. A)</option>
+                  <option value="cyanide_mining">Siyanür / Atık Barajı Madenciliği (3213 &amp; 2872 S.K. · Kat. A)</option>
                   <option value="forced_child_labor">Zorla / Çocuk İşçiliği Riski (Kat. A)</option>
-                  <option value="manufacturing_emissions">Sanayi Emisyonu / Üretim (Kat. B)</option>
-                  <option value="construction_site">Büyük Altyapı / Şantiye (Kat. B)</option>
+                  <option value="manufacturing_emissions">Sanayi Emisyonu / Üretim (2872 S.K. · Kat. B)</option>
+                  <option value="construction_site">Büyük Altyapı / Şantiye (6331 İSG · Kat. B)</option>
                 </select>
                 <button type="button" class="primary" id="guidedAdvRunBtn">Kararı Göster</button>
               </div>
             </div>
-            <div class="row">
+            <div class="row" id="universalPresetsRow">
               <span class="muted-xs" id="universalPresetsLbl">Örnekler:</span>
-              <button type="button" class="chip kyc-only" data-universal-preset="Apple Inc.">Apple Inc.</button>
-              <button type="button" class="chip kyc-only" data-universal-preset="Sberbank">Sberbank</button>
-              <button type="button" class="chip kyc-only" data-universal-preset="TR330006100519786457841326">IBAN Örneği</button>
-              <button type="button" class="chip kyc-only" data-universal-preset="0x8589427373D6D84E98730D7795D8f6f8731FDA16">Kripto Cüzdan</button>
-              <button type="button" class="chip kyc-only" data-universal-preset="{1:F01ISBKTRISXXXX0000000001}{2:I103SABRRUMMXXXXN}{4:&#10;:20:SYNTH-MT103-001&#10;:32A:261205USD485000,00&#10;:50K:SYNTHETIC TRANSIT LOGISTICS LTD&#10;:57A:SABRRUMMXXX&#10;:59:NORTHERN MARITIME SUPPLY LLC&#10;:70:HS 8542.31 IMO 9123453&#10;-}">SWIFT MT103</button>
-              <button type="button" class="chip kyc-only" data-universal-preset="vakıf pseudo ubo esr">Vakıf Örneği</button>
+              <button type="button" class="chip kyc-only" data-preset-group="entity" data-universal-preset="Apple Inc.">Apple Inc.</button>
+              <button type="button" class="chip kyc-only" data-preset-group="entity" data-universal-preset="Sberbank">Sberbank</button>
+              <button type="button" class="chip kyc-only" data-preset-group="payment-crypto" data-universal-preset="TR330006100519786457841326">IBAN Örneği</button>
+              <button type="button" class="chip kyc-only" data-preset-group="payment-crypto" data-universal-preset="0x8589427373D6D84E98730D7795D8f6f8731FDA16">Kripto Cüzdan</button>
+              <button type="button" class="chip kyc-only" data-preset-group="payment-crypto" data-universal-preset="{1:F01ISBKTRISXXXX0000000001}{2:I103SABRRUMMXXXXN}{4:&#10;:20:SYNTH-MT103-001&#10;:32A:261205USD485000,00&#10;:50K:SYNTHETIC TRANSIT LOGISTICS LTD&#10;:57A:SABRRUMMXXX&#10;:59:NORTHERN MARITIME SUPPLY LLC&#10;:70:HS 8542.31 IMO 9123453&#10;-}">SWIFT MT103</button>
+              <button type="button" class="chip kyc-only" data-preset-group="entity" data-universal-preset="vakıf pseudo ubo esr">Vakıf Örneği</button>
               <button type="button" class="chip osint-only" data-universal-preset="example.com">example.com</button>
               <button type="button" class="chip osint-only" data-universal-preset="1.1.1.1">1.1.1.1 (IP)</button>
               <button type="button" class="chip osint-only" data-universal-preset="CVE-2024-3094">CVE-2024-3094</button>
               <button type="button" class="chip osint-only" data-universal-preset="@torproject">@torproject</button>
             </div>
             <div class="live-strip hidden" id="universalLiveProgress" aria-live="polite"></div>
+            <div class="empty-guide" id="universalEmptyGuide" aria-label="Hızlı Başlangıç Rehberi">
+              <button type="button" class="empty-guide-card kyc-only" data-quick-demo="Apple Inc.">
+                <span class="empty-guide-title" id="emptyGuideKycTitle1">Müşterinin Tanınması &amp; Yaptırım</span>
+                <span class="empty-guide-desc" id="emptyGuideKycDesc1">16 resmi liste · GLEIF/SEC sicili · 5549 S.K. belge matrisi</span>
+              </button>
+              <button type="button" class="empty-guide-card kyc-only" data-quick-demo="payment">
+                <span class="empty-guide-title" id="emptyGuideKycTitle2">Ödeme, Ticaret Aklama &amp; Vergi</span>
+                <span class="empty-guide-desc" id="emptyGuideKycDesc2">SWIFT MT103 / pacs.008 · IBAN/LEI/VKN · 6677 S.K. FATCA–CRS</span>
+              </button>
+              <button type="button" class="empty-guide-card kyc-only" data-quick-demo="advisory">
+                <span class="empty-guide-title" id="emptyGuideKycTitle3">Gerçek Faydalanıcı &amp; ÇED/ÇSR</span>
+                <span class="empty-guide-desc" id="emptyGuideKycDesc3">Tedbirler Yön. Md. 17/A (%25/%10) · 2872 S.K. ÇED riski</span>
+              </button>
+              <button type="button" class="empty-guide-card osint-only" data-quick-demo="example.com">
+                <span class="empty-guide-title" id="emptyGuideOsintTitle1">Alan Adı &amp; Altyapı</span>
+                <span class="empty-guide-desc" id="emptyGuideOsintDesc1">DNS · RDAP · TLS · web güvenlik başlıkları</span>
+              </button>
+              <button type="button" class="empty-guide-card osint-only" data-quick-demo="1.1.1.1">
+                <span class="empty-guide-title" id="emptyGuideOsintTitle2">IP &amp; Tehdit İstihbaratı</span>
+                <span class="empty-guide-desc" id="emptyGuideOsintDesc2">ASN · coğrafi konum · açık servis analizi</span>
+              </button>
+              <button type="button" class="empty-guide-card osint-only" data-quick-demo="CVE-2024-3094">
+                <span class="empty-guide-title" id="emptyGuideOsintTitle3">Zafiyet &amp; Görsel Adli</span>
+                <span class="empty-guide-desc" id="emptyGuideOsintDesc3">CVE araştırması · EXIF/GPS/pHash doğrulaması</span>
+              </button>
+            </div>
             <div class="universal-verdict hidden" id="universalVerdictCard">
-              <div class="row row-between">
-                <div class="row">
-                  <span class="badge ok" id="universalTrafficPill">DÜŞÜK RİSK — TEMİZ</span>
-                  <span class="fw-700" id="universalVerdictHeadline"></span>
+              <div class="verdict-hero">
+                <div class="verdict-hero-main">
+                  <div class="row">
+                    <span class="badge ok" id="universalTrafficPill">ONAYLANABİLİR — STANDART TEDBİR YETERLİ</span>
+                    <span class="verdict-timestamp mono hidden" id="universalVerdictTimestamp"></span>
+                  </div>
+                  <div id="universalVerdictHeadline"></div>
                 </div>
                 <div class="action-bar">
                   <a class="btn-link btn-sm hidden" id="universalCrossSurfaceLink" href="/osint">Dijital İz'de Aç →</a>
-                  <button type="button" class="btn-sm kyc-only" id="universalSaveLedgerBtn">Deftere Kaydet</button>
-                  <button type="button" class="btn-sm" id="universalCopyMemoBtn">Notu Kopyala</button>
+                  <button type="button" class="btn-sm kyc-only" id="universalSaveLedgerBtn">Muhafaza Defterine Kaydet</button>
+                  <button type="button" class="btn-sm" id="universalCopyMemoBtn">Uyum Notunu Kopyala</button>
                   <button type="button" class="btn-sm kyc-only" id="universalPdfBtn">PDF İndir</button>
                   <button type="button" class="primary btn-sm" id="universalOpenDetailBtn">Detay →</button>
                   <button type="button" class="btn-sm btn-ghost" id="universalClearBtn">Temizle</button>
                 </div>
               </div>
+              <div class="signal-bar-wrap hidden" id="universalSignalBar" aria-label="Bulgu Dağılımı"></div>
+              <div class="verdict-metrics hidden" id="universalMetricsStrip"></div>
+              <div class="verdict-context hidden" id="universalContextBanner"></div>
               <div class="risk-flags-strip" id="universalRiskFlags"></div>
               <div class="universal-rows">
                 <div class="universal-cell">
-                  <span class="universal-cell-lbl" id="universalWhatFoundLbl">Risk Özeti</span>
+                  <span class="universal-cell-lbl" id="universalWhatFoundLbl">Mevzuat &amp; Risk Özeti</span>
                   <span class="universal-cell-val" id="universalWhatFoundVal">-</span>
                 </div>
                 <div class="universal-cell">
-                  <span class="universal-cell-lbl" id="universalMeaningLbl">Kırılım &amp; Gerçek Faydalanıcı (UBO)</span>
+                  <span class="universal-cell-lbl" id="universalMeaningLbl">Ortaklık Kırılımı &amp; Gerçek Faydalanıcı (Md. 17/A)</span>
                   <span class="universal-cell-val" id="universalMeaningVal">-</span>
                 </div>
                 <div class="universal-cell">
-                  <span class="universal-cell-lbl" id="universalSectorEsrLbl">Sektör &amp; Çevresel-Sosyal Risk (ESR)</span>
+                  <span class="universal-cell-lbl" id="universalSectorEsrLbl">Sektör Riski &amp; ÇED / ÇSR (2872 S.K.)</span>
                   <span class="universal-cell-val" id="universalSectorEsrVal">-</span>
                 </div>
                 <div class="universal-cell">
-                  <span class="universal-cell-lbl" id="universalNextStepLbl">İstenecek Belgeler &amp; Aksiyon</span>
+                  <span class="universal-cell-lbl" id="universalNextStepLbl">Mevzuat Dayanağı &amp; Gerekli Tedbirler</span>
                   <span class="universal-cell-val" id="universalNextStepVal">-</span>
                 </div>
               </div>
+              <div class="dossier-tabs hidden" id="universalDossierTabs" role="tablist" aria-label="Dosya Bölümleri">
+                <button type="button" class="dossier-tab active" data-dossier-tab="findings" role="tab" aria-selected="true">
+                  <span id="dossierTabFindingsLbl">Bulgular &amp; Risk</span>
+                  <span class="dossier-tab-cnt" id="dossierTabFindingsCnt">0</span>
+                </button>
+                <button type="button" class="dossier-tab" data-dossier-tab="docs" role="tab" aria-selected="false">
+                  <span id="dossierTabDocsLbl">İstenecek Belgeler</span>
+                  <span class="dossier-tab-cnt" id="dossierTabDocsCnt">0</span>
+                </button>
+                <button type="button" class="dossier-tab" data-dossier-tab="ubo" role="tab" aria-selected="false">
+                  <span id="dossierTabUboLbl">Ortaklık Şeması</span>
+                </button>
+                <button type="button" class="dossier-tab" data-dossier-tab="all" role="tab" aria-selected="false">
+                  <span id="dossierTabAllLbl">Tek Sayfa</span>
+                </button>
+              </div>
               <div class="findings-feed hidden" id="universalFindingsList"></div>
+              <div class="docs-panel hidden" id="universalDocsPanel" aria-label="İstenecek Belgeler Kontrol Listesi"></div>
               <div class="svg-box universal-ubo-box hidden" id="universalUboWrap">
                 <div class="card-head universal-ubo-head">
-                  <span id="universalUboTitle">Ortaklık &amp; Gerçek Faydalanıcı (UBO) Şeması</span>
-                  <span class="badge cyan" id="universalUboBadge">Otomatik Şema</span>
+                  <span id="universalUboTitle">Ortaklık Yapısı ve Gerçek Faydalanıcı Şeması</span>
+                  <div class="row">
+                    <span class="badge cyan" id="universalUboBadge">Otomatik Şema</span>
+                    <button type="button" class="btn-sm btn-ghost hidden" id="universalUboDownloadBtn">SVG İndir</button>
+                  </div>
                 </div>
                 <svg id="universalUboSvg" viewBox="0 0 860 260" role="img" aria-label="Ortaklık ve Gerçek Faydalanıcı Şeması"></svg>
               </div>
@@ -244,12 +303,12 @@
             <div class="row">
               <span class="badge mono" id="supShaBadge">SHA-256: -</span>
               <button type="button" class="btn-sm btn-ghost" id="supBtnOpenToolsTab">Araçlar &amp; Kasa</button>
-              <button type="button" class="btn-sm" id="supSearchToggleBtn">Daralt</button>
+              <button type="button" class="btn-sm" id="supSearchToggleBtn" aria-expanded="true">Daralt</button>
             </div>
           </div>
           <div class="search-body">
             <div class="search-bar">
-              <input type="text" id="supInput" placeholder="E-posta, @kullanıcı adı, +90 telefon, domain, IP, CVE, isim veya deepweb:sorgu yaz..." autocomplete="off" />
+              <input type="text" id="supInput" aria-label="Dijital iz hedefi" placeholder="E-posta, @kullanıcı adı, +90 telefon, domain, IP, CVE, isim veya deepweb:sorgu yaz..." autocomplete="off" />
               <select id="supTypeSelect" aria-label="Hedef Tipi">
                 <option value="">Otomatik Algıla (Tam Tarama)</option>
                 <option value="email">E-posta</option>
@@ -319,13 +378,13 @@
           </div>
 
           <div class="subnav" id="aiddSubNav" role="tablist" aria-label="Kurumsal Uyum Alt Modülleri">
-            <button type="button" class="subnav-btn active" data-aidd-sub="core" role="tab" aria-selected="true">Temel Uyum &amp; Ortaklık</button>
-            <button type="button" class="subnav-btn" data-aidd-sub="advisory" role="tab" aria-selected="false">Kırılım &amp; ÇSR Danışmanı</button>
+            <button type="button" class="subnav-btn active" data-aidd-sub="core" role="tab" aria-selected="true">Müşterinin Tanınması &amp; Ortaklık</button>
+            <button type="button" class="subnav-btn" data-aidd-sub="advisory" role="tab" aria-selected="false">Mevzuat &amp; ÇED Danışmanı</button>
             <button type="button" class="subnav-btn" data-aidd-sub="cases" role="tab" aria-selected="false">Vakalar &amp; Dört Göz</button>
             <button type="button" class="subnav-btn" data-aidd-sub="batch" role="tab" aria-selected="false">Toplu Tarama &amp; Bağ Ağı</button>
-            <button type="button" class="subnav-btn" data-aidd-sub="payments" role="tab" aria-selected="false">Ödeme, TBML &amp; Vergi</button>
-            <button type="button" class="subnav-btn pruned-tab" data-aidd-sub="crypto" role="tab" aria-selected="false">Kripto İz &amp; Ticaret Sicili</button>
-            <button type="button" class="subnav-btn pruned-tab" data-aidd-sub="ledger" role="tab" aria-selected="false">Denetim Defteri &amp; Karne</button>
+            <button type="button" class="subnav-btn" data-aidd-sub="payments" role="tab" aria-selected="false">Ödeme, Ticari Aklama &amp; Vergi</button>
+            <button type="button" class="subnav-btn pruned-tab" data-aidd-sub="crypto" role="tab" aria-selected="false">Kripto Varlık (KVHS) &amp; Sicil</button>
+            <button type="button" class="subnav-btn pruned-tab" data-aidd-sub="ledger" role="tab" aria-selected="false">Muhafaza Defteri (Md. 8) &amp; Karne</button>
             <button type="button" class="subnav-btn pruned-tab" data-aidd-sub="all" role="tab" aria-selected="false">Tümü</button>
           </div>
 
@@ -333,7 +392,7 @@
             <div class="split-2">
               <div class="card">
                 <div class="card-head">
-                  <span>Kurumsal Uyum &amp; Çok Katmanlı Gerçek Faydalanıcı (UBO) Analizi</span>
+                  <span>5549 S.K. Müşterinin Tanınması &amp; Çok Katmanlı Gerçek Faydalanıcı (Md. 17/A) Analizi</span>
                 </div>
                 <div class="row">
                   <input type="text" id="aiddCompanyInput" class="flex-2" placeholder="Şirket / Kurum Adı (örn. Kuzey Yıldızı Lojistik A.Ş.)" />
@@ -343,33 +402,33 @@
                 <div class="row">
                   <input type="text" id="aiddDomainInput" class="flex-1" placeholder="Kurumsal Alan Adı (isteğe bağlı, örn. microsoft.com)" />
                   <select id="aiddThresholdSelect" aria-label="Gerçek Faydalanıcı Eşiği">
-                    <option value="25">Ortaklık Eşiği: %25 (Standart İnceleme)</option>
-                    <option value="10">Ortaklık Eşiği: %10 (Sıkılaştırılmış İnceleme / Yüksek Risk)</option>
+                    <option value="25">Ortaklık Eşiği: %25 (Tedbirler Yön. Md. 17/A — Standart)</option>
+                    <option value="10">Ortaklık Eşiği: %10 (Md. 26/A — Sıkılaştırılmış Tedbir)</option>
                   </select>
                 </div>
                 <textarea id="aiddStructureInput" placeholder="Ortaklık Zinciri (isteğe bağlı, her satır bir bağ):&#10;Apex Holding Ltd [CY, entity] -> Hedef Kurum A.Ş. : 60%&#10;John Doe [GB, person] -> Apex Holding Ltd : 50%&#10;Jane Smith [TR, person, director] -> Hedef Kurum A.Ş. : 10% [voting, board_control]"></textarea>
                 <div class="row">
                   <span class="muted-xs">Hazır Senaryolar:</span>
-                  <button type="button" class="chip" id="aiddPresetOfac50Btn">Sentetik Yaptırım %50 + Offshore Zinciri</button>
+                  <button type="button" class="chip" id="aiddPresetOfac50Btn">Sentetik Yaptırım %50 + Yurt Dışı Zincir</button>
                   <button type="button" class="chip" id="aiddPresetMicrosoftBtn">Microsoft Corp (Canlı Sicil)</button>
-                  <button type="button" class="chip" id="aiddPresetQuickScreenBtn">Hızlı Yaptırım İsim Taraması</button>
+                  <button type="button" class="chip" id="aiddPresetQuickScreenBtn">Hızlı Yaptırım &amp; KNSK Taraması</button>
                 </div>
                 <div class="action-bar">
-                  <button type="button" class="primary" id="aiddAssessBtn">Kurumsal Uyum + Ortaklık Tara</button>
+                  <button type="button" class="primary" id="aiddAssessBtn">Müşterinin Tanınması + Ortaklık Tara</button>
                   <button type="button" id="aiddCorpReconBtn">Kurumsal Alan Adı Keşfi</button>
-                  <button type="button" id="aiddSendAiddToLedgerBtn">Denetim Defterine İşle</button>
+                  <button type="button" id="aiddSendAiddToLedgerBtn">Muhafaza Defterine İşle</button>
                 </div>
                 <div class="export-bar">
-                  <span class="export-bar-lbl">Rapor &amp; Dışa Aktarım</span>
+                  <span class="export-bar-lbl">Rapor &amp; İbraz (5549 Md. 8)</span>
                   <label class="export-toggle" for="aiddExportIncludeLedger">
                     <input type="checkbox" id="aiddExportIncludeLedger" />
-                    <span id="aiddExportIncludeLedgerLbl">Denetim Defteri Mührünü Ekle</span>
+                    <span id="aiddExportIncludeLedgerLbl">Muhafaza Defteri Mührünü Ekle</span>
                   </label>
                   <button type="button" class="btn-sm" id="aiddExportPdfBtn" disabled>PDF İndir</button>
                   <button type="button" class="btn-sm" id="aiddExportSvgBtn" disabled>Ortaklık Şeması (SVG)</button>
                   <button type="button" class="btn-sm" id="aiddExportHtmlBtn" disabled>Yönetici Raporu (Yazdır)</button>
                   <button type="button" class="btn-sm" id="aiddExportBodsBtn" disabled>Sahiplik Verisi (JSON)</button>
-                  <button type="button" class="btn-sm" id="aiddExportSarBtn" disabled>Şüpheli İşlem Taslağı</button>
+                  <button type="button" class="btn-sm" id="aiddExportSarBtn" disabled>Şüpheli İşlem Taslağı (ŞİB)</button>
                   <button type="button" class="btn-sm" id="aiddExportMdBtn" disabled>Özet Rapor (MD)</button>
                   <button type="button" class="btn-sm" id="aiddExportJsonBtn" disabled>Ham Veri (JSON)</button>
                 </div>
@@ -380,17 +439,17 @@
 
               <div class="card">
                 <div class="card-head">
-                  <span>Hızlı İsim &amp; Kurum Taraması (Yaptırım · Siyasi Nüfuz · Olumsuz Basın)</span>
+                  <span>Hızlı İsim &amp; Kurum Taraması (Malvarlığı Dondurma · KNSK · Olumsuz Basın)</span>
                 </div>
                 <div class="row">
                   <input type="text" id="aiddScreenInput" class="flex-2" placeholder="Kişi, kurum, gemi veya pasaport/LEI ID..." />
                   <select id="aiddScreenCategory" aria-label="Tarama Kapsamı">
-                    <option value="ALL">Tümü (Yaptırım + TER + PEP + Yasaklı + AMS)</option>
+                    <option value="ALL">Tümü (Yaptırım + TER + KNSK + İhale Yasağı + Basın)</option>
                     <option value="SANCTIONS">Yalnız Yaptırım (OFAC/EU/UK/CH/UN/MASAK)</option>
-                    <option value="TER">Yalnız TER (MASAK/İçişleri/Interpol/FBI/SDGT)</option>
-                    <option value="PEP">Yalnız PEP (TBMM/CIA/BM/AB/ABD + Wikidata)</option>
-                    <option value="DEBARMENT">Yalnız İhale Yasaklı (World Bank)</option>
-                    <option value="AMS_ONLY">Yalnız Canlı AMS &amp; Sorgu Paketi</option>
+                    <option value="TER">Yalnız TER (MASAK/İçişleri/Interpol/FBI)</option>
+                    <option value="PEP">Yalnız KNSK — Kamusal Nüfuz Sahibi (TBMM/BM/AB)</option>
+                    <option value="DEBARMENT">Yalnız İhale Yasaklı (Dünya Bankası)</option>
+                    <option value="AMS_ONLY">Yalnız Olumsuz Basın &amp; Sorgu Paketi</option>
                   </select>
                   <select id="aiddScreenType" aria-label="Varlık Tipi">
                     <option value="">Tüm Tipler</option>
@@ -637,7 +696,7 @@
             <div class="split-2">
               <div class="card">
                 <div class="card-head">
-                  <span id="aiddLedgerTitle">Soruşturma Denetim Defteri (Tam Kapsam Zinciri)</span>
+                  <span id="aiddLedgerTitle">Muhafaza ve İbraz Defteri (5549 S.K. Md. 8)</span>
                   <div class="row">
                     <span class="badge mono" id="aiddLedgerChainBadge">SHA-256: -</span>
                     <span class="badge" id="aiddLedgerProofBadge">Durum: -</span>
@@ -694,7 +753,7 @@
           <div class="aidd-subpane" data-aidd-subpane="advisory" id="aiddSubAdvisory">
             <div class="card">
               <div class="card-head">
-                <span id="aiddAdvTitle">KYC &amp; Gerçek Faydalanıcı Danışmanı · Sektör · Çevresel-Sosyal Risk (ESR)</span>
+                <span id="aiddAdvTitle">Müşterinin Tanınması, Gerçek Faydalanıcı (Md. 17/A) &amp; ÇED/ÇSR Danışmanı</span>
                 <span class="badge" id="aiddAdvBadge">Danışman Hazır</span>
               </div>
               <div class="row">
@@ -744,9 +803,9 @@
                 </select>
               </div>
               <div class="row">
-                <label class="chk-pill" for="aiddAdvBearer"><input type="checkbox" id="aiddAdvBearer" /> <span id="aiddAdvBearerLbl">Hamiline Pay</span></label>
-                <label class="chk-pill" for="aiddAdvNominee"><input type="checkbox" id="aiddAdvNominee" /> <span id="aiddAdvNomineeLbl">Vekil Ortak (Nominee)</span></label>
-                <label class="chk-pill" for="aiddAdvControl"><input type="checkbox" id="aiddAdvControl" /> <span id="aiddAdvControlLbl">Başka Yollarla Kontrol</span></label>
+                <label class="chk-pill" for="aiddAdvBearer"><input type="checkbox" id="aiddAdvBearer" /> <span id="aiddAdvBearerLbl">Hamiline Yazılı Pay (TTK Md. 489)</span></label>
+                <label class="chk-pill" for="aiddAdvNominee"><input type="checkbox" id="aiddAdvNominee" /> <span id="aiddAdvNomineeLbl">Başkası Hesabına / Vekil Ortak (Md. 15)</span></label>
+                <label class="chk-pill" for="aiddAdvControl"><input type="checkbox" id="aiddAdvControl" /> <span id="aiddAdvControlLbl">Diğer Yollarla Fiili Kontrol (Md. 17/A)</span></label>
               </div>
               <div class="row">
                 <input type="text" id="aiddAdvQuery" class="flex-2" placeholder="Doğal dil sorusu yazın (örn. vakıf pseudo ubo, kömür madeni esr, borsaya kote kırılım)..." />
@@ -821,5 +880,10 @@
     </div>
   </main>
 
-  <div class="toast" id="supToast"></div>
+  <footer class="app-footer" id="appFooter">
+    <span id="appFooterNote">TEPEGÖZ v7.0 · Yerel öncelikli analitik destek platformu · Hukuki görüş veya resmi MASAK bildirimi yerine geçmez.</span>
+    <span class="mono" id="appFooterMeta">Sıfır dış bağımlılık · SHA-256 CSP · 127.0.0.1</span>
+  </footer>
+
+  <div class="toast" id="supToast" role="status" aria-live="polite" aria-atomic="true"></div>
 

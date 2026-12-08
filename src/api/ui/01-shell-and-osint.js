@@ -33,6 +33,176 @@
       const enginesListEl = document.getElementById("supEnginesList");
       const engineCountBadge = document.getElementById("supEngineCountBadge");
       const toastEl = document.getElementById("supToast");
+      const paletteToggleBtn = document.getElementById("aiddPaletteToggleBtn");
+      const PALETTE_STORAGE_KEY = "tepegoz_palette";
+      const VALID_PALETTES = ["dark", "colorblind", "light"];
+      const PALETTE_COLORS = {
+        dark: {
+          bg: "#0f121a",
+          surface: "#131722",
+          nodeBg: "#111827",
+          centerBg: "#0f1f3a",
+          text: "#e2e8f0",
+          textStrong: "#f8fafc",
+          muted: "#94a3b8",
+          pillBg: "rgba(15, 18, 26, 0.94)",
+          pillStroke: "rgba(148, 163, 184, 0.28)",
+          legendBg: "rgba(19, 23, 34, 0.94)",
+          legendStroke: "rgba(148, 163, 184, 0.20)",
+          bad: "#ef4444",
+          badFill: "rgba(239, 68, 68, 0.20)",
+          badText: "#fecaca",
+          high: "#f97316",
+          highFill: "rgba(249, 115, 22, 0.18)",
+          warn: "#eab308",
+          warnFill: "rgba(234, 179, 8, 0.16)",
+          ok: "#10b981",
+          okFill: "rgba(16, 185, 129, 0.18)",
+          okText: "#a7f3d0",
+          info: "#38bdf8",
+          infoFill: "rgba(56, 189, 248, 0.18)",
+          teal: "#14b8a6",
+          tealFill: "rgba(20, 184, 166, 0.18)",
+          tealText: "#99f6e4",
+          violet: "#a78bfa",
+          violetFill: "rgba(167, 139, 250, 0.18)",
+          gold: "#f59e0b",
+          goldFill: "rgba(245, 158, 11, 0.18)",
+          neutral: "#64748b",
+          neutralFill: "rgba(148, 163, 184, 0.22)",
+          sheenTopOpacity: "0.06",
+          sheenBotOpacity: "0.14",
+        },
+        colorblind: {
+          bg: "#12161e",
+          surface: "#161b24",
+          nodeBg: "#101828",
+          centerBg: "#0b1c30",
+          text: "#f1f5f9",
+          textStrong: "#ffffff",
+          muted: "#94a3b8",
+          pillBg: "rgba(6, 10, 17, 0.94)",
+          pillStroke: "rgba(148, 163, 184, 0.36)",
+          legendBg: "rgba(11, 17, 29, 0.92)",
+          legendStroke: "rgba(148, 163, 184, 0.26)",
+          bad: "#e11d74",
+          badFill: "rgba(225, 29, 116, 0.22)",
+          badText: "#fbcfe8",
+          high: "#e69f00",
+          highFill: "rgba(230, 159, 0, 0.20)",
+          warn: "#f0e442",
+          warnFill: "rgba(240, 228, 66, 0.16)",
+          ok: "#009e73",
+          okFill: "rgba(0, 158, 115, 0.22)",
+          okText: "#99f6e4",
+          info: "#56b4e9",
+          infoFill: "rgba(86, 180, 233, 0.20)",
+          teal: "#00b4d8",
+          tealFill: "rgba(0, 180, 216, 0.20)",
+          tealText: "#a5f3fc",
+          violet: "#cc79a7",
+          violetFill: "rgba(204, 121, 167, 0.20)",
+          gold: "#e69f00",
+          goldFill: "rgba(230, 159, 0, 0.18)",
+          neutral: "#64748b",
+          neutralFill: "rgba(148, 163, 184, 0.24)",
+          sheenTopOpacity: "0.06",
+          sheenBotOpacity: "0.14",
+        },
+        light: {
+          bg: "#f8fafc",
+          surface: "#ffffff",
+          nodeBg: "#ffffff",
+          centerBg: "#eff6ff",
+          text: "#0f172a",
+          textStrong: "#0f172a",
+          muted: "#475569",
+          pillBg: "rgba(255, 255, 255, 0.97)",
+          pillStroke: "rgba(148, 163, 184, 0.45)",
+          legendBg: "rgba(255, 255, 255, 0.96)",
+          legendStroke: "rgba(148, 163, 184, 0.38)",
+          bad: "#dc2626",
+          badFill: "#fef2f2",
+          badText: "#991b1b",
+          high: "#ea580c",
+          highFill: "#fff7ed",
+          warn: "#ca8a04",
+          warnFill: "#fefce8",
+          ok: "#059669",
+          okFill: "#ecfdf5",
+          okText: "#065f46",
+          info: "#0284c7",
+          infoFill: "#f0f9ff",
+          teal: "#0d9488",
+          tealFill: "#f0fdfa",
+          tealText: "#115e59",
+          violet: "#7c3aed",
+          violetFill: "#f5f3ff",
+          gold: "#d97706",
+          goldFill: "#fffbeb",
+          neutral: "#64748b",
+          neutralFill: "#e2e8f0",
+          sheenTopOpacity: "0.02",
+          sheenBotOpacity: "0.03",
+        },
+      };
+
+      function getActivePalette() {
+        const cur = (document.documentElement.getAttribute("data-tepegoz-palette") || "dark").toLowerCase();
+        return VALID_PALETTES.includes(cur) ? cur : "dark";
+      }
+
+      function getPaletteColors() {
+        return PALETTE_COLORS[getActivePalette()] || PALETTE_COLORS.dark;
+      }
+
+      function updatePaletteButtonLabel() {
+        if (!paletteToggleBtn) return;
+        const p = getActivePalette();
+        const isEn = typeof currentAiddLang !== "undefined" && currentAiddLang === "en";
+        const labelsTr = { dark: "Palet: Koyu", colorblind: "Palet: Renk Körü", light: "Palet: Aydınlık" };
+        const labelsEn = { dark: "Palette: Dark", colorblind: "Palette: Colorblind", light: "Palette: Light" };
+        paletteToggleBtn.textContent = (isEn ? labelsEn : labelsTr)[p] || labelsTr.dark;
+        paletteToggleBtn.setAttribute("aria-label", isEn ? "Switch color palette" : "Renk paletini değiştir");
+      }
+
+      function applyPalette(name, opts = {}) {
+        const next = VALID_PALETTES.includes(name) ? name : "dark";
+        document.documentElement.setAttribute("data-tepegoz-palette", next);
+        try { localStorage.setItem(PALETTE_STORAGE_KEY, next); } catch {}
+        updatePaletteButtonLabel();
+        if (opts.reRender) {
+          if (currentResult) {
+            renderGraph(currentResult);
+            renderNeural(currentResult);
+            renderTimeline(currentResult);
+          }
+          if (typeof currentAiddDossier !== "undefined" && currentAiddDossier && typeof renderAiddUboTree === "function") {
+            renderAiddUboTree(currentAiddDossier.ubo, currentAiddDossier);
+          }
+          if (typeof currentCryptoResult !== "undefined" && currentCryptoResult && typeof renderCryptoFlowDomSvg === "function") {
+            renderCryptoFlowDomSvg(currentCryptoResult);
+          }
+          if (typeof currentRegistryUboResult !== "undefined" && currentRegistryUboResult && typeof renderRegistryHierarchyDomSvg === "function") {
+            renderRegistryHierarchyDomSvg(currentRegistryUboResult);
+          }
+          if (typeof lastUniversalUboOpts !== "undefined" && lastUniversalUboOpts && typeof renderUniversalUboDiagram === "function") {
+            renderUniversalUboDiagram(lastUniversalUboOpts);
+          }
+        }
+      }
+
+      paletteToggleBtn?.addEventListener("click", () => {
+        const cur = getActivePalette();
+        const idx = VALID_PALETTES.indexOf(cur);
+        const next = VALID_PALETTES[(idx + 1) % VALID_PALETTES.length];
+        applyPalette(next, { reRender: true });
+        const isEn = typeof currentAiddLang !== "undefined" && currentAiddLang === "en";
+        const msgMap = isEn
+          ? { dark: "Midnight Slate (Dark) palette active.", colorblind: "Okabe-Ito Colorblind-safe palette active.", light: "High-Contrast Light palette active." }
+          : { dark: "Gece Koyu (Varsayılan) paleti etkinleştirildi.", colorblind: "Renk Körü Dostu (Okabe-Ito) paleti etkinleştirildi.", light: "Aydınlık Yüksek Kontrast paleti etkinleştirildi." };
+        showToast(msgMap[next], "info");
+      });
 
       const SURFACE = (document.documentElement.getAttribute("data-tepegoz-surface") || "all").toLowerCase();
       const ISOLATED = document.documentElement.getAttribute("data-tepegoz-isolated") === "1";
@@ -52,6 +222,7 @@
       let currentSha = "";
       let activeToken = 0;
       let activeMainTab = DEFAULT_SURFACE_TAB;
+      let advancedAiddLoaded = false;
       let searchUserOverride = null;
 
       function apiHeaders(extra = {}) {
@@ -63,11 +234,16 @@
         return h;
       }
 
-      function showToast(msg) {
+      let toastTimer = null;
+      function showToast(msg, tone = "info") {
         if (!toastEl) return;
+        const cleanTone = tone === "ok" || tone === "warn" || tone === "bad" ? tone : "info";
         toastEl.textContent = String(msg || "");
-        toastEl.style.display = "block";
-        setTimeout(() => { toastEl.style.display = "none"; }, 3200);
+        toastEl.className = "toast visible " + cleanTone;
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.className = "toast";
+        }, 3400);
       }
 
       function isSafeHttpUrl(raw) {
@@ -88,7 +264,10 @@
           const isEn = currentAiddLang === "en";
           workspaceToggleBtn.textContent = calm
             ? (isEn ? "Advanced" : "Gelişmiş")
-            : (isEn ? "Simple View" : "Sade Görünüm");
+            : (isEn ? "Simple" : "Sade");
+        }
+        if (!calm && typeof ensureAdvancedAiddLoaded === "function") {
+          ensureAdvancedAiddLoaded();
         }
         if (!calm && !SURFACE_ALLOWED_TABS.has(activeMainTab)) {
           switchTab(DEFAULT_SURFACE_TAB);
@@ -106,6 +285,7 @@
         searchShell.classList.toggle("collapsed", collapsed);
         if (searchToggleBtn) {
           searchToggleBtn.textContent = collapsed ? (currentAiddLang === "en" ? "Expand" : "Aç") : (currentAiddLang === "en" ? "Collapse" : "Daralt");
+          searchToggleBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
         }
         if (searchTargetPreview) {
           const curTarget = String(inputEl?.value || "").trim();
@@ -175,13 +355,14 @@
       });
 
       function createSvgDefs(svg, prefix) {
+        const pal = getPaletteColors();
         const defs = document.createElementNS(SVG_NS, "defs");
         const markers = [
-          { id: prefix + "ArrowNormal", color: "#38bdf8" },
-          { id: prefix + "ArrowBlocked", color: "#f43f5e" },
-          { id: prefix + "ArrowInferred", color: "#a78bfa" },
-          { id: prefix + "ArrowWarn", color: "#f59e0b" },
-          { id: prefix + "ArrowMuted", color: "#64748b" },
+          { id: prefix + "ArrowNormal", color: pal.info },
+          { id: prefix + "ArrowBlocked", color: pal.bad },
+          { id: prefix + "ArrowInferred", color: pal.violet },
+          { id: prefix + "ArrowWarn", color: pal.gold },
+          { id: prefix + "ArrowMuted", color: pal.neutral },
         ];
         for (const m of markers) {
           const mk = document.createElementNS(SVG_NS, "marker");
@@ -207,11 +388,11 @@
         const s1 = document.createElementNS(SVG_NS, "stop");
         s1.setAttribute("offset", "0%");
         s1.setAttribute("stop-color", "#ffffff");
-        s1.setAttribute("stop-opacity", "0.06");
+        s1.setAttribute("stop-opacity", pal.sheenTopOpacity);
         const s2 = document.createElementNS(SVG_NS, "stop");
         s2.setAttribute("offset", "100%");
         s2.setAttribute("stop-color", "#000000");
-        s2.setAttribute("stop-opacity", "0.14");
+        s2.setAttribute("stop-opacity", pal.sheenBotOpacity);
         grad.appendChild(s1);
         grad.appendChild(s2);
         defs.appendChild(grad);
@@ -328,6 +509,7 @@
       }
 
       function buildCircadianSvg(temporal) {
+        const pal = getPaletteColors();
         const hours = Array.isArray(temporal?.hourlyUtc) ? temporal.hourlyUtc : [];
         const maxVal = Math.max(1, ...hours.map((v) => Number(v) || 0));
         const svg = document.createElementNS(SVG_NS, "svg");
@@ -344,7 +526,7 @@
           rect.setAttribute("width", String(Math.max(4, slot - 3).toFixed(1)));
           rect.setAttribute("height", String(bh));
           rect.setAttribute("rx", "2");
-          rect.setAttribute("fill", Number(temporal?.peakHourUtc) === h && val > 0 ? "#38bdf8" : val > 0 ? "#818cf8" : "rgba(148,163,184,0.22)");
+          rect.setAttribute("fill", Number(temporal?.peakHourUtc) === h && val > 0 ? pal.info : val > 0 ? pal.violet : pal.neutralFill);
           const title = document.createElementNS(SVG_NS, "title");
           title.textContent = `${String(h).padStart(2, "0")}:00 UTC: ${val}`;
           rect.appendChild(title);
@@ -354,7 +536,7 @@
             lbl.setAttribute("x", (x + slot / 2 - 1.5).toFixed(1));
             lbl.setAttribute("y", "87");
             lbl.setAttribute("text-anchor", "middle");
-            lbl.setAttribute("fill", "#94a3b8");
+            lbl.setAttribute("fill", pal.muted);
             lbl.setAttribute("font-size", "9");
             lbl.setAttribute("font-family", "monospace");
             lbl.textContent = String(h).padStart(2, "0");
@@ -370,22 +552,22 @@
         const dos = res.dossier || {};
         const tb = res.truthBuckets || { verified: [], probable: [], collision: [] };
         const prof = res.profile || {};
+        const dwCount = Number(dos.darkwebCount ?? 0);
         const kpis = [
-          ["Doğrulanmış Bulgu", String(tb.verified?.length ?? 0), "#22c55e"],
-          ["Olası Bağlı Profil", String(tb.probable?.length ?? 0), "#f59e0b"],
-          ["İsim Çakışması (Ayrılan)", String(tb.collision?.length ?? 0), "#94a3b8"],
-          ["Darknet / İhlal İzi", String(dos.darkwebCount ?? 0), "#f43f5e"],
-          ["Sinir Ağı Arketipi", prof.archetype ? `${prof.archetype} (%${prof.confidencePct ?? 0})` : "-", "#38bdf8"],
+          ["Doğrulanmış Bulgu", String(tb.verified?.length ?? 0), "ok"],
+          ["Olası Bağlı Profil", String(tb.probable?.length ?? 0), (tb.probable?.length || 0) > 0 ? "warn" : ""],
+          ["İsim Çakışması (Ayrılan)", String(tb.collision?.length ?? 0), ""],
+          ["Darknet / İhlal İzi", String(dwCount), dwCount > 0 ? "bad" : "ok"],
+          ["Sinir Ağı Arketipi", prof.archetype ? `${prof.archetype} (%${prof.confidencePct ?? 0})` : "-", "info"],
         ];
-        for (const [lbl, val, col] of kpis) {
+        for (const [lbl, val, tone] of kpis) {
           const box = document.createElement("div");
-          box.className = "kpi";
+          box.className = "kpi" + (tone ? " " + tone : "");
           const lEl = document.createElement("div");
           lEl.className = "kpi-lbl";
           lEl.textContent = lbl;
           const vEl = document.createElement("div");
           vEl.className = "kpi-val";
-          vEl.style.color = col;
           vEl.style.fontSize = val.length > 12 ? "14px" : "20px";
           vEl.textContent = val;
           box.appendChild(lEl);
@@ -418,7 +600,7 @@
           strong.className = "fw-700";
           strong.textContent = `[${al.severity || "BİLGİ"}] ${al.title}`;
           const desc = document.createElement("div");
-          desc.style.color = "#cbd5e1";
+          desc.className = "alert-desc";
           desc.textContent = al.detail || "";
           box.appendChild(strong);
           box.appendChild(desc);
@@ -624,6 +806,7 @@
       }
 
       function renderGraph(res) {
+        const pal = getPaletteColors();
         graphSvg.textContent = "";
         factsSummary.textContent = "";
         const assets = Array.isArray(res.assets) ? res.assets : [];
@@ -632,25 +815,25 @@
         const centerG = document.createElementNS(SVG_NS, "g");
         const cCirc = document.createElementNS(SVG_NS, "circle");
         cCirc.setAttribute("cx", String(cx)); cCirc.setAttribute("cy", String(cy)); cCirc.setAttribute("r", "34");
-        cCirc.setAttribute("fill", "#0c1b33"); cCirc.setAttribute("stroke", "#38bdf8"); cCirc.setAttribute("stroke-width", "2.4");
+        cCirc.setAttribute("fill", pal.centerBg); cCirc.setAttribute("stroke", pal.info); cCirc.setAttribute("stroke-width", "2.4");
         const cTxt = document.createElementNS(SVG_NS, "text");
         cTxt.setAttribute("x", String(cx)); cTxt.setAttribute("y", String(cy + 4)); cTxt.setAttribute("text-anchor", "middle");
-        cTxt.setAttribute("fill", "#f8fafc"); cTxt.setAttribute("font-size", "11"); cTxt.setAttribute("font-weight", "700");
+        cTxt.setAttribute("fill", pal.textStrong); cTxt.setAttribute("font-size", "11"); cTxt.setAttribute("font-weight", "700");
         cTxt.textContent = String(res.target || "HEDEF").slice(0, 20);
         centerG.appendChild(cCirc); centerG.appendChild(cTxt); graphSvg.appendChild(centerG);
 
         const shown = assets.slice(0, 24);
-        const colorMap = { verified: "#22c55e", ip: "#38bdf8", domain: "#38bdf8", subdomain: "#818cf8", email: "#f59e0b", cve: "#f43f5e", darknet: "#f43f5e", profile: "#a78bfa" };
+        const colorMap = { verified: pal.ok, ip: pal.info, domain: pal.info, subdomain: pal.violet, email: pal.gold, cve: pal.bad, darknet: pal.bad, profile: pal.violet };
         shown.forEach((a, i) => {
           const ang = (i / Math.max(1, shown.length)) * Math.PI * 2 - Math.PI / 2;
           const r = i % 2 === 0 ? 150 : 192;
           const nx = Math.round(cx + Math.cos(ang) * r * 1.45);
           const ny = Math.round(cy + Math.sin(ang) * r * 0.92);
-          const col = colorMap[a.type] || "#94a3b8";
+          const col = colorMap[a.type] || pal.muted;
           const line = document.createElementNS(SVG_NS, "line");
           line.setAttribute("x1", String(cx)); line.setAttribute("y1", String(cy));
           line.setAttribute("x2", String(nx)); line.setAttribute("y2", String(ny));
-          line.setAttribute("stroke", col); line.setAttribute("stroke-opacity", "0.35"); line.setAttribute("stroke-width", "1.4");
+          line.setAttribute("stroke", col); line.setAttribute("stroke-opacity", "0.4"); line.setAttribute("stroke-width", "1.4");
           graphSvg.appendChild(line);
 
           const ng = document.createElementNS(SVG_NS, "g");
@@ -660,10 +843,10 @@
           }
           const circ = document.createElementNS(SVG_NS, "circle");
           circ.setAttribute("cx", String(nx)); circ.setAttribute("cy", String(ny)); circ.setAttribute("r", "15");
-          circ.setAttribute("fill", "#101828"); circ.setAttribute("stroke", col); circ.setAttribute("stroke-width", a.pivotable ? "2.2" : "1.4");
+          circ.setAttribute("fill", pal.nodeBg); circ.setAttribute("stroke", col); circ.setAttribute("stroke-width", a.pivotable ? "2.2" : "1.4");
           const lbl = document.createElementNS(SVG_NS, "text");
           lbl.setAttribute("x", String(nx)); lbl.setAttribute("y", String(ny + 26)); lbl.setAttribute("text-anchor", "middle");
-          lbl.setAttribute("fill", "#cbd5e1"); lbl.setAttribute("font-size", "9.5");
+          lbl.setAttribute("fill", pal.text); lbl.setAttribute("font-size", "9.5");
           lbl.textContent = String(a.value || "").slice(0, 26);
           ng.appendChild(circ); ng.appendChild(lbl); graphSvg.appendChild(ng);
         });
@@ -676,6 +859,7 @@
       }
 
       function renderNeural(res) {
+        const pal = getPaletteColors();
         neuralSvg.textContent = "";
         neuralCards.textContent = "";
         const nn = res.neuralNetwork || res.profile?.neuralNetwork;
@@ -697,7 +881,8 @@
           const line = document.createElementNS(SVG_NS, "line");
           line.setAttribute("x1", String(p1.x)); line.setAttribute("y1", String(p1.y));
           line.setAttribute("x2", String(p2.x)); line.setAttribute("y2", String(p2.y));
-          line.setAttribute("stroke", Number(syn.weight) < 0 ? "rgba(244,63,94,0.45)" : "rgba(56,189,248,0.5)");
+          line.setAttribute("stroke", Number(syn.weight) < 0 ? pal.bad : pal.info);
+          line.setAttribute("stroke-opacity", "0.45");
           line.setAttribute("stroke-width", "1.3");
           neuralSvg.appendChild(line);
         }
@@ -707,10 +892,10 @@
           const rect = document.createElementNS(SVG_NS, "rect");
           rect.setAttribute("x", String(p.x - 98)); rect.setAttribute("y", String(p.y - 14));
           rect.setAttribute("width", "196"); rect.setAttribute("height", "28"); rect.setAttribute("rx", "7");
-          rect.setAttribute("fill", "#101828"); rect.setAttribute("stroke", "#38bdf8");
+          rect.setAttribute("fill", pal.nodeBg); rect.setAttribute("stroke", pal.info);
           const t = document.createElementNS(SVG_NS, "text");
           t.setAttribute("x", String(p.x)); t.setAttribute("y", String(p.y + 4)); t.setAttribute("text-anchor", "middle");
-          t.setAttribute("fill", "#e2e8f0"); t.setAttribute("font-size", "10"); t.textContent = `${n.label}: %${pct}`;
+          t.setAttribute("fill", pal.text); t.setAttribute("font-size", "10"); t.textContent = `${n.label}: %${pct}`;
           neuralSvg.appendChild(rect); neuralSvg.appendChild(t);
         }
         for (const n of hidden) {
@@ -718,10 +903,10 @@
           const rect = document.createElementNS(SVG_NS, "rect");
           rect.setAttribute("x", String(p.x - 74)); rect.setAttribute("y", String(p.y - 11));
           rect.setAttribute("width", "148"); rect.setAttribute("height", "22"); rect.setAttribute("rx", "11");
-          rect.setAttribute("fill", "#101828"); rect.setAttribute("stroke", "#a78bfa");
+          rect.setAttribute("fill", pal.nodeBg); rect.setAttribute("stroke", pal.violet);
           const t = document.createElementNS(SVG_NS, "text");
           t.setAttribute("x", String(p.x)); t.setAttribute("y", String(p.y + 3.5)); t.setAttribute("text-anchor", "middle");
-          t.setAttribute("fill", "#cbd5e1"); t.setAttribute("font-size", "9"); t.textContent = `${n.label} (${Number(n.activation || 0).toFixed(1)})`;
+          t.setAttribute("fill", pal.text); t.setAttribute("font-size", "9"); t.textContent = `${n.label} (${Number(n.activation || 0).toFixed(1)})`;
           neuralSvg.appendChild(rect); neuralSvg.appendChild(t);
         }
         for (const n of outputs) {
@@ -730,12 +915,12 @@
           const rect = document.createElementNS(SVG_NS, "rect");
           rect.setAttribute("x", String(p.x - 104)); rect.setAttribute("y", String(p.y - 18));
           rect.setAttribute("width", "208"); rect.setAttribute("height", "36"); rect.setAttribute("rx", "8");
-          rect.setAttribute("fill", top ? "#0c1b33" : "#101828");
-          rect.setAttribute("stroke", top ? "#22c55e" : "rgba(148,163,184,0.28)");
+          rect.setAttribute("fill", top ? pal.okFill : pal.nodeBg);
+          rect.setAttribute("stroke", top ? pal.ok : pal.pillStroke);
           rect.setAttribute("stroke-width", top ? "2" : "1");
           const t = document.createElementNS(SVG_NS, "text");
           t.setAttribute("x", String(p.x)); t.setAttribute("y", String(p.y + 4)); t.setAttribute("text-anchor", "middle");
-          t.setAttribute("fill", top ? "#ffffff" : "#cbd5e1"); t.setAttribute("font-size", "10");
+          t.setAttribute("fill", top ? pal.textStrong : pal.text); t.setAttribute("font-size", "10");
           t.textContent = `${n.label} (%${n.scorePct ?? 0})`;
           neuralSvg.appendChild(rect); neuralSvg.appendChild(t);
         }

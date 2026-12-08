@@ -68,7 +68,7 @@ function runPowerShellDpapi(action, b64Input) {
     {
       encoding: "utf8",
       input: String(b64Input || ""),
-      timeout: 5000,
+      timeout: 15000,
       windowsHide: true,
       env: buildMinimalDpapiEnv(process.env),
     }

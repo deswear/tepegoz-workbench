@@ -175,7 +175,7 @@ function normalizeEntityName(raw, { stripSuffixes = true } = {}) {
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
-    .replace(/[.,/\\\-_'"`()[\]{}:;!?&+*@#]+/g, " ")
+    .replace(/[.,/\\\-_'"`()[\]{}:;!?&+*@#\u2010-\u2027\u2030-\u203A\u00AB\u00BB]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 
@@ -308,7 +308,7 @@ function similarityScore(rawA, rawB) {
   // Fircosoft noise-word suppression: if names share ZERO distinctive tokens (and no close distinctive typo or strong phonetic match), cap <= 42
   const aTokens = a.split(" ").filter(Boolean);
   const bTokens = b.split(" ").filter(Boolean);
-  const phNameScore = aiddPhonetics.phoneticNameScore(a, b, GENERIC_NOISE_WORDS);
+  const phNameScore = shorterLen >= 4 ? aiddPhonetics.phoneticNameScore(a, b, GENERIC_NOISE_WORDS) : 0;
   if (distinctiveInter === 0) {
     if (phNameScore >= 85) {
       return Math.min(96, phNameScore);
@@ -1382,7 +1382,9 @@ async function screenEntity(queryOrObj, options = {}) {
         if (s > bestScore) {
           bestScore = s;
           matchedAlias = candidateName.raw;
-          const phS = aiddPhonetics.phoneticNameScore(name, candidateName.raw, GENERIC_NOISE_WORDS);
+          const phS = Math.min(normQueryStripped.length, candidateName.norm.length) >= 4
+            ? aiddPhonetics.phoneticNameScore(name, candidateName.raw, GENERIC_NOISE_WORDS)
+            : 0;
           phoneticMatched = s < 100 && phS >= 85 && normQueryStripped !== candidateName.norm;
           matchReason = s === 100
             ? "EXACT_NAME"
