@@ -2138,25 +2138,6 @@ async function runLiveOsintLookup(rawInput, opts = {}) {
   return result;
 }
 
-function formatLiveOsintReply(result) {
-  if (!result) return "OSINT sorgusu başarısız.";
-  if (!result.ok) {
-    return `Canlı OSINT Engeli/Hatası: ${result.error?.message || "Geçersiz hedef."}`;
-  }
-  const header = `Canlı OSINT [${result.type.toUpperCase()}] — ${result.target} (${result.elapsedMs ?? 0}ms):`;
-  const lines = [header, ...(result.summaryLines || [])];
-  if (Array.isArray(result.catalogTools) && result.catalogTools.length > 0) {
-    lines.push(
-      "İlgili Katalog Araçları: " +
-        result.catalogTools
-          .slice(0, 4)
-          .map((t) => `${t.name} (${t.url})`)
-          .join(" | ")
-    );
-  }
-  return lines.join("\n");
-}
-
 function validateCorpReconDomain(rawInput) {
   const clean = typeof rawInput === "string" || typeof rawInput === "number"
     ? String(rawInput).trim()
@@ -2454,7 +2435,6 @@ module.exports = {
   buildPivotLinks,
   extractEnrichmentGraph,
   runLiveOsintLookup,
-  formatLiveOsintReply,
   validateCorpReconDomain,
   normalizeCorpReconPayload,
   runCorpRecon,
