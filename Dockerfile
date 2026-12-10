@@ -5,10 +5,7 @@ ENV NODE_ENV=production \
     TEPEGOZ_APP_MODE=all \
     ARGUS_HOST=0.0.0.0 \
     ARGUS_DATA_DIR=/app/data \
-    TEPEGOZ_DATA_DIR=/app/data \
-    ARGUS_AUTOPILOT=0 \
-    ARGUS_NO_AUTOSTART=1 \
-    ARGUS_DISABLE_SHORTCUT=1
+    TEPEGOZ_DATA_DIR=/app/data
 
 WORKDIR /app
 
