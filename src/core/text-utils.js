@@ -2,7 +2,6 @@
 
 /**
  * TEPEGÖZ Core Text Utilities
- * Extracted from legacy memory.js for zero-dependency Turkish folding and sentence-aware truncation.
  */
 
 function truncateCleanly(text, maxLen) {
