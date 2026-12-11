@@ -267,10 +267,6 @@ function classifyRdcEvent(text, pubDate = "", nowMs = Date.now()) {
   };
 }
 
-function classifyAdverseText(text, pubDate = "") {
-  return classifyRdcEvent(text, pubDate);
-}
-
 function wordMatchesToken(word, tok) {
   if (!word || !tok) return false;
   if (word === tok) return true;
@@ -1872,7 +1868,6 @@ module.exports = {
   classifyAmsSourceTier,
   parseRssNewsItems,
   classifyRdcEvent,
-  classifyAdverseText,
   matchesHomonymContext,
   evaluateAdverseHitContext,
   buildComplianceQueryPack,

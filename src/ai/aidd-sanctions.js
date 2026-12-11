@@ -26,8 +26,6 @@ const GENERIC_NOISE_WORDS = new Set([
 
 const CRYPTO_ADDR_QUERY_RE = /^(?:0x[a-fA-F0-9]{40}|bc1[a-z0-9]{25,62}|[13][a-km-zA-HJ-NP-Z1-9]{25,34}|T[A-Za-z1-9]{33})$/;
 
-const WATCHLIST_CATEGORIES = Object.freeze(["SANCTIONS", "TER", "PEP", "DEBARMENT"]);
-
 const OFFICIAL_FEEDS = Object.freeze({
   // US Treasury OFAC
   OFAC_SDN_PRIM: "https://www.treasury.gov/ofac/downloads/sdn.csv",
@@ -1523,7 +1521,6 @@ async function screenEntity(queryOrObj, options = {}) {
 }
 
 module.exports = {
-  WATCHLIST_CATEGORIES,
   OFFICIAL_FEEDS,
   SIMPLE_TARGETS_FEED_SPECS,
   LEGAL_SUFFIXES,
