@@ -2400,24 +2400,6 @@
           const hasWarn = wl.riskLevel === "MEDIUM" || pepCnt > 0 || newsCnt > 0 || advData?.uboDecision?.pseudoUboRequired || (!hasLiveUboTree && uboMode !== "EXEMPT_LISTED_STOP") || advData?.overallAdvisoryVerdict?.tier === "HIGH_EDD";
           const level = hasBad ? "bad" : hasWarn ? "warn" : "ok";
 
-          const whatFoundTxt = isEn
-            ? `Sanctions: ${hitCnt} · PEP: ${pepCnt} · Adverse News: ${newsCnt} · Risk: ${trLabel(wl.riskLevel || "CLEAR", true)}`
-            : `Yaptırım: ${hitCnt} · Siyasi Nüfuz (PEP): ${pepCnt} · Olumsuz Basın: ${newsCnt} · Durum: ${trLabel(wl.riskLevel || "CLEAR", false)}`;
-          const meaningTxt = isEn
-            ? `${trLabel(uboMode, true)} · Threshold: ${advData?.uboDecision?.uboThresholdPct ?? 25}% · Registry nodes: ${regNodes.length}`
-            : `${trLabel(uboMode, false)} · Eşik: %${advData?.uboDecision?.uboThresholdPct ?? 25}${hasLiveUboTree ? ` · Canlı Sicil: ${regNodes.length} Düğüm` : " · Kamusal sicilde bağ yok (Ticaret Sicili / Hazirun iste)"}`;
-          const sectorEsrTxt = isEn
-            ? `${trLabel(sectorTier, true)} · ${trLabel(esrCat, true)}`
-            : `${trLabel(sectorTier, false)} · ${trLabel(esrCat, false)}`;
-          const topDocs = docs.slice(0, 2).join("; ");
-          const nextStepTxt = det.crossSurface === "osint"
-            ? (isEn ? "Deep domain/email/IP scan available on Digital Footprint surface." : "Alan adı/e-posta/IP için derin tarama Dijital İz yüzeyinde çalıştırılabilir.")
-            : topDocs
-            ? (isEn ? `Request: ${topDocs}` : `İstenecek Belgeler: ${topDocs}`)
-            : (level === "ok"
-              ? (isEn ? "Clear to proceed; optionally save evidence to Audit Ledger." : "İşleme devam edilebilir; isteğe bağlı Denetim Defterine kaydedebilirsiniz.")
-              : (isEn ? "Complete Enhanced Due Diligence and record in Audit Ledger." : "Sıkılaştırılmış incelemeyi tamamlayıp Denetim Defterine kaydedin."));
-
           const regPrimary = regData?.primaryEntity;
           const dedupedMatches = [];
           const seenMatchKey = new Set();

@@ -1996,13 +1996,6 @@ function extractEnrichmentGraph(type, target, data) {
         addAsset("url", item.url, false, { url: item.url });
       }
     }
-  } else if (type === "query_unused") {
-    for (const item of Array.isArray(data.web?.items) ? data.web.items : []) {
-      if (item?.url) {
-        addFact(target, item.title || item.url, data.web.backend || "web");
-        addAsset("url", item.url, false, { url: item.url });
-      }
-    }
   }
 
   return { facts, assets };

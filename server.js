@@ -347,7 +347,6 @@ if (require.main === module) {
 
 module.exports = {
   createApp,
-  createServerInstance: createApp,
   startServer,
   resolveBindHost,
   resolveAppMode,

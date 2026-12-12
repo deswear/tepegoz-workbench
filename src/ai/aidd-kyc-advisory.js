@@ -1285,10 +1285,6 @@ module.exports = {
   HIGH_RISK_SECTORS,
   ESR_FACTORS,
   ESR_CATEGORIES,
-  ESR_RISK_RULES: {
-    categories: ESR_CATEGORIES,
-    factors: ESR_FACTORS,
-  },
   evaluateKycAdvisory,
   getAdvisoryCatalog,
 };

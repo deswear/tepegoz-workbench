@@ -21,16 +21,14 @@ function _loadCrsPartners() {
       : [];
     return {
       countries: new Set(countries),
-      meta: parsed && parsed.meta && typeof parsed.meta === "object" ? parsed.meta : {},
     };
   } catch {
-    return { countries: new Set(), meta: {} };
+    return { countries: new Set() };
   }
 }
 
 const _crsPartnersData = _loadCrsPartners();
 const CRS_PARTNER_COUNTRIES = _crsPartnersData.countries;
-const CRS_PARTNERS_META = _crsPartnersData.meta;
 
 function isCrsPartnerCountry(code) {
   const cc = String(code || "").trim().toUpperCase().slice(0, 2);
@@ -1037,7 +1035,6 @@ module.exports = {
   TIN_ISSUING_COUNTRIES,
   OECD_CBI_RBI_COUNTRIES,
   CRS_PARTNER_COUNTRIES,
-  CRS_PARTNERS_META,
   TIN_COUNTRY_FORMATS,
   isCrsPartnerCountry,
   maskSensitiveId,

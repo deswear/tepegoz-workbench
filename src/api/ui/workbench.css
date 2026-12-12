@@ -1269,17 +1269,6 @@
       color: var(--ok-fg);
     }
     .ams-disp-badge.hidden { display: none; }
-    .finding-item {
-      font-size: 12.5px;
-      color: var(--text-2);
-      line-height: 1.45;
-      border-left: 2px solid var(--border);
-      padding-left: 8px;
-      overflow-wrap: anywhere;
-    }
-    .finding-item.bad { border-left-color: var(--bad); color: var(--text); }
-    .finding-item.warn { border-left-color: var(--warn); }
-    .finding-item.ok { border-left-color: var(--ok); }
     .doc-dropzone {
       background: transparent;
       border: 1px solid var(--border-subtle);

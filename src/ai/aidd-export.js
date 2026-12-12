@@ -63,8 +63,6 @@ const EXECUTIVE_DISCLAIMER_EN =
   "This Executive AI Due Diligence (AIDD) report is generated from automated open-source intelligence and sanctions cache data; " +
   "it does not constitute legal advice or a final regulatory determination. Final onboarding, exit, and regulatory filing decisions remain subject to qualified Compliance Officer (MLRO) approval.";
 
-const VALID_EXPORT_LANGS = new Set(["tr", "en"]);
-
 function normalizeLang(lang) {
   return String(lang || "tr").trim().toLowerCase() === "en" ? "en" : "tr";
 }
@@ -1846,7 +1844,6 @@ module.exports = {
   SAR_STR_DISCLAIMER_EN,
   EXECUTIVE_DISCLAIMER,
   EXECUTIVE_DISCLAIMER_EN,
-  VALID_EXPORT_LANGS,
   normalizeLang,
   escapeHtml,
   sanitizeSafeUrl,
