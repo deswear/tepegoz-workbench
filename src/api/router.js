@@ -1,6 +1,8 @@
 "use strict";
 
 const crypto = require("crypto");
+const fs = require("fs");
+const path = require("path");
 const { createOsintRoutes } = require("./routes/osint-routes");
 const { createAiddRoutes } = require("./routes/aidd-routes");
 const tepegozWorkbench = require("./tepegoz-workbench");
@@ -184,6 +186,71 @@ function buildHtmlCsp(html) {
   ].join("; ");
 }
 
+const SANDBOX_HTML_PATH = path.resolve(__dirname, "..", "..", "index.html");
+let cachedSandboxAsset = null;
+
+function buildSandboxCsp(html) {
+  const source = (Buffer.isBuffer(html) ? html.toString("utf8") : String(html || "")).replace(/\r\n?/g, "\n");
+  const scriptHashes = [];
+  const scriptHashSet = new Set();
+  const styleHashes = [];
+  const styleHashSet = new Set();
+
+  const scriptRe = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
+  let match;
+  while ((match = scriptRe.exec(source)) !== null) {
+    const attrs = match[1] || "";
+    if (/\bsrc\s*=/i.test(attrs)) continue;
+    const token = sha256CspToken(match[2] || "");
+    if (!scriptHashSet.has(token)) {
+      scriptHashSet.add(token);
+      scriptHashes.push(token);
+    }
+  }
+
+  const styleRe = /<style\b([^>]*)>([\s\S]*?)<\/style\s*>/gi;
+  while ((match = styleRe.exec(source)) !== null) {
+    const token = sha256CspToken(match[2] || "");
+    if (!styleHashSet.has(token)) {
+      styleHashSet.add(token);
+      styleHashes.push(token);
+    }
+  }
+
+  return [
+    "default-src 'none'",
+    `script-src ${scriptHashes.length > 0 ? scriptHashes.join(" ") : "'none'"}`,
+    `style-src ${styleHashes.length > 0 ? styleHashes.join(" ") : "'none'"}`,
+    "img-src 'self' data:",
+    "connect-src 'none'",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+    "frame-ancestors 'none'",
+  ].join("; ");
+}
+
+function loadSandboxAsset(customPath = SANDBOX_HTML_PATH) {
+  if (!fs.existsSync(customPath)) return null;
+  const stat = fs.statSync(customPath);
+  if (
+    cachedSandboxAsset &&
+    cachedSandboxAsset.filePath === customPath &&
+    cachedSandboxAsset.mtimeMs === stat.mtimeMs
+  ) {
+    return cachedSandboxAsset;
+  }
+  const normalizedHtml = fs.readFileSync(customPath, "utf8").replace(/\r\n?/g, "\n");
+  const csp = buildSandboxCsp(normalizedHtml);
+  cachedSandboxAsset = {
+    filePath: customPath,
+    mtimeMs: stat.mtimeMs,
+    html: normalizedHtml,
+    csp,
+  };
+  return cachedSandboxAsset;
+}
+
 function sendHtml(res, html, cspHeader) {
   if (res.writableEnded || res.destroyed) return;
   const buf = Buffer.isBuffer(html) ? html : Buffer.from(String(html || ""), "utf8");
@@ -197,9 +264,10 @@ function sendHtml(res, html, cspHeader) {
   res.end(buf);
 }
 
-// Public demo: only the security showcase page and its endpoints; everything else is refused.
+// Public demo: only the security showcase page, zero-egress sandbox, and showcase endpoints; everything else is refused.
 const DEMO_ALLOWED = new Set([
   "GET /",
+  "GET /sandbox",
   "GET /api/status",
   "GET /api/security",
   "GET /api/demo/security",
@@ -445,6 +513,15 @@ function createRouter(deps = {}) {
 
   const routes = {
     ...surfaceRoutes,
+    "/sandbox": {
+      GET: async (_req, res) => {
+        const asset = loadSandboxAsset();
+        if (!asset) {
+          throw new HttpError(404, "Sandbox bulunamadı.");
+        }
+        sendHtml(res, asset.html, asset.csp);
+      },
+    },
     "/api/status": {
       GET: async (_req, res) => {
         sendJson(res, 200, {
@@ -720,6 +797,8 @@ function createRouter(deps = {}) {
 module.exports = {
   createRouter,
   buildHtmlCsp,
+  buildSandboxCsp,
+  loadSandboxAsset,
   DEMO_ALLOWED,
   isDemoMode,
   isDemoAllowed,

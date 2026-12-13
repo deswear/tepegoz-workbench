@@ -264,6 +264,7 @@ function createApp(options = {}) {
 
   return {
     server,
+    init: initState,
     start,
     stop,
     close: stop,
