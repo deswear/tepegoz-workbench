@@ -26,6 +26,16 @@ TEPEGÖZ v7 runs **without installing a single external `npm` package** and is b
 - **Interactive compliance desk:** one search bar for company, person, IBAN, LEI, tax ID, national ID, crypto wallet, SWIFT MT103 / ISO 20022 `pacs.008`, multiple documents (PDF, DOCX, image OCR) or domain/IP/CVE analysis; results appear in **Findings & Risk · Requested Documents · Ownership Chart · One Page** tabs.
 - **Strict security architecture:** zero `innerHTML`, zero `'unsafe-inline'`, runtime `sha256` CSP, SSRF firewall, DNS-rebinding / Origin shield, symlink-protected atomic JSON storage and a Windows DPAPI secret vault.
 
+## 🌐 Live Zero-Egress Self-Serve Sandbox (`connect-src 'none'`)
+
+Try the deterministic corporate compliance engines directly in your browser with **zero data egress** (`default-src 'none'; connect-src 'none'` + LF-normalized `sha256` CSP):
+
+- **GitHub Pages / Offline Single-File:** [`https://deswear.github.io/tepegoz-workbench/`](https://deswear.github.io/tepegoz-workbench/) ([`index.html`](./index.html))
+- **Server & Demo Route:** `GET /sandbox` (enabled in standard and `ARGUS_DEMO_MODE=1` deployments)
+- **Included Engines (`TR | EN` bilingual):**
+  1. **4 Corporate Cases + Custom Cap-Table Builder:** BIST regulated-exchange CDD/SDD, multi-layer indirect UBO (`60% × 50% = 30% >= 25%`, Law 5549 Art. 15 / MASAK Reg. Art. 17/A) + PEP (*FATF R.12*), Oct 2026 FATF R.19 Black-List + Cyrillic homoglyph sanctions & SWIFT `MT103` / ISO 20022 `pacs.008` dual-use TBML, and FATCA Passive NFFE / OECD CRS TIN Reason Code B plausibility (*F1–F9 / C1–C6*).
+  2. **Interactive SVG Ownership Tree, Homoglyph / Wolfsberg NNS Simulator (`FP-THR` / `FP-CIV` false-positive isolation), `trRef` Mandatory Document Checklist, Tamper-Evident SHA-256 Audit Chain & One-Click Committee Memo (Markdown / JSON).**
+
 ## 🗺️ Architecture
 
 ```mermaid
@@ -33,7 +43,9 @@ flowchart LR
   User["Browser / MCP client"] --> Router["HTTP router (SHA-256 CSP & SSRF shield)"]
   Router --> Kyc["/kyc · Corporate compliance (4546)"]
   Router --> Osint["/osint · Digital footprint (4547)"]
+  Router --> Sandbox["/sandbox · Zero-egress KYC/MASAK sandbox"]
   Router --> Showcase["ARGUS_DEMO_MODE=1 · Security showcase"]
+  Vercel["Vercel Serverless (api/index.js)"] --> Router
   Mcp["MCP 2024-11-05 (stdio JSON-RPC 2.0)"] --> Kyc
 ```
 
@@ -45,13 +57,18 @@ Details: [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
 Optional: Windows 10/11 built-in WinRT OCR for image documents and DPAPI for key encryption; Python 3.12 (`reportlab`, `Pillow`, `imagehash`) for binary PDF export and EXIF/pHash image forensics.
 
 ```bash
-# Combined UI (/, /kyc, /osint, /tepegoz)
+# Combined UI (/, /kyc, /osint, /tepegoz, /sandbox)
 npm start
 
 # Separate specialist servers
 npm run start:kyc     # http://127.0.0.1:4546
 npm run start:osint   # http://127.0.0.1:4547
 ```
+
+### Vercel & Render (Read-Only Public Demo + `/sandbox`)
+
+- **Vercel Serverless:** Out-of-the-box zero-dependency Node entrypoint at [`api/index.js`](./api/index.js) with [`vercel.json`](./vercel.json) (`version: 2` rewrites). Defaults safely to read-only showcase + `GET /sandbox` (`ARGUS_DEMO_MODE=1`, `TEPEGOZ_SANDBOX_DEMO=1`, `/tmp/tepegoz-data`, no instance lock).
+- **Render:** Preconfigured via [`render.yaml`](./render.yaml).
 
 ### Docker
 
@@ -60,7 +77,7 @@ docker build -t tepegoz:7.0.0 .
 docker run --rm -p 4546:4546 -v tepegoz_data:/app/data tepegoz:7.0.0
 ```
 
-For a public read-only security showcase add `-e ARGUS_DEMO_MODE=1 -e ARGUS_LAN=1` (see [render.yaml](./render.yaml) and [.env.example](./.env.example)).
+For a public read-only security showcase and `/sandbox` add `-e ARGUS_DEMO_MODE=1 -e ARGUS_LAN=1` (see [render.yaml](./render.yaml) and [.env.example](./.env.example)).
 
 ### MCP 2024-11-05 client (12 tools)
 
@@ -80,7 +97,7 @@ For a public read-only security showcase add `-e ARGUS_DEMO_MODE=1 -e ARGUS_LAN=
 
 ```bash
 npm run check   # syntax check of all .js files
-npm test        # unit tests (54 test suites)
+npm test        # unit tests (56 test suites)
 npm run eval    # offline compliance accuracy gate (F1 >= 0.90, FPR <= 0.15)
 npm run e2e     # 4-tier E2E suite (features, security, auth/SSE, lifecycle)
 npm run verify  # runs all 4 gates in order

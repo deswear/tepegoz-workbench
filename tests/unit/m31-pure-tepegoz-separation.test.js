@@ -84,9 +84,8 @@ async function withTempApp(opts, fn) {
 }
 
 describe("M31 (v7.0): Pure TEPEGÖZ Platform Separation & Argus Removal", () => {
-  it("1. confirms all 11 Argus PC Assistant files/dirs are removed and package.json/text-utils/bat are v7.0", () => {
+  it("1. confirms all legacy Argus PC Assistant files/dirs are removed and package.json/text-utils/bat are v7.0", () => {
     const removedPaths = [
-      "index.html",
       "src/api/mobile-pwa.js",
       "src/api/static-cache.js",
       "src/ai/brain.js",
@@ -101,6 +100,10 @@ describe("M31 (v7.0): Pure TEPEGÖZ Platform Separation & Argus Removal", () => 
     ];
     for (const rel of removedPaths) {
       assert.equal(fs.existsSync(path.join(REPO_ROOT, rel)), false, `Expected deleted: ${rel}`);
+    }
+    if (fs.existsSync(path.join(REPO_ROOT, "index.html"))) {
+      const rootHtml = fs.readFileSync(path.join(REPO_ROOT, "index.html"), "utf8");
+      assert.equal(/binance|ram-boost|speech-queue|neon-orchestrator/i.test(rootHtml), false, "Root index.html must not contain legacy Argus PC Assistant code");
     }
 
     assert.equal(foldTurkish("ŞÜKRÜ ÖZTÜRK"), "sukru ozturk");
