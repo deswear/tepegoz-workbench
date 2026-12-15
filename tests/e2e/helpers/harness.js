@@ -736,10 +736,6 @@ async function startIsolatedServer(options = {}) {
       ARGUS_PORT: String(requestedPort),
       ARGUS_HOST: "127.0.0.1",
       ARGUS_DATA_DIR: dataDir,
-      ARGUS_DISABLE_SIDE_EFFECTS: options.allowOsSideEffects ? "0" : "1",
-      ARGUS_NO_OS_SIDE_EFFECTS: options.allowOsSideEffects ? "0" : "1",
-      ARGUS_NO_AUTOSTART: options.allowOsSideEffects ? "0" : "1",
-      ARGUS_DISABLE_SHORTCUT: options.allowOsSideEffects ? "0" : "1",
       ARGUS_TEST_MODE: "1",
       GEMINI_API_KEY: "",
     };

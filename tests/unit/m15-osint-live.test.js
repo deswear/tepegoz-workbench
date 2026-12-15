@@ -68,9 +68,7 @@ async function withTempApp(demoMode, fn) {
     port: 0,
     host: "127.0.0.1",
     eventBus: new ArgusEventBus({ keepAliveMs: 60000 }),
-    enableAutoStart: false,
     enableBackgroundTimers: false,
-    enableDesktopShortcut: false,
     enableInstanceLock: false,
   });
   await app.start();

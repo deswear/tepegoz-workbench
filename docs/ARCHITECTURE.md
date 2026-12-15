@@ -11,15 +11,13 @@ tepegoz/
 │   ├── ai/                       # Uyum (AIDD), FATF/TR belge matrisi, ödeme/TBML, kripto, sicil, PDF, OCR
 │   ├── api/                      # HTTP yönlendirici, güvenlik vitrini ve UI bileşen birleştiricisi
 │   │   └── ui/                   # CSP uyumlu modüler arayüz (HTML, CSS, JS 01..04)
-│   ├── audit/                    # SHA-256 hash zincirli denetim ve güvenlik olay günlüğü
-│   ├── mcp/                      # MCP 2024-11-05 stdio JSON-RPC 2.0 sunucusu (12 araç)
-│   ├── osint/                    # 2.000+ araç kataloğu ve SSRF korumalı canlı tarama motoru
-│   ├── security/                 # Windows DPAPI sır kasası, PIN/HMAC doğrulama, redaksiyon, hız sınırı
-│   └── storage/                  # ELOOP sembolik link korumalı atomik JSON depolama
+│   ├── core/                     # Olay yolu, atomik JSON depolama, denetim zinciri, DPAPI kasası
+│   ├── knowledge/                # OSINT ve uyum JSON katalogları
+│   └── mcp/                      # MCP 2024-11-05 stdio JSON-RPC 2.0 sunucusu (12 araç)
 ├── eval/                         # Deterministik offline uyum doğruluk kapısı (F1/FPR)
 ├── scripts/                      # Birim test çalıştırıcısı
 ├── tests/
-│   ├── unit/                     # M1–M62 birim test paketleri
+│   ├── unit/                     # M1–M64 birim test paketleri
 │   └── e2e/                      # 4 katmanlı uçtan uca test paketi
 ├── Dockerfile & render.yaml      # Konteyner ve demo vitrin dağıtımı
 └── docs/ARCHITECTURE.md
