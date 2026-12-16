@@ -391,6 +391,18 @@ function listCases(opts = {}) {
   };
 }
 
+function summarizeCaseBacklog(cases) {
+  const items = Array.isArray(cases) ? cases : [];
+  const byStatus = {};
+  let closedCount = 0;
+  for (const item of items) {
+    const status = String(item?.status ?? "").trim().toLowerCase();
+    byStatus[status] = (byStatus[status] || 0) + 1;
+    if (["closed", "resolved", "archived"].includes(status)) closedCount += 1;
+  }
+  return { total: items.length, openCount: items.length - closedCount, closedCount, byStatus };
+}
+
 function getCase(caseId, opts = {}) {
   const id = _validateId(caseId, "CASE_INVALID_INPUT", "caseId");
   const nowMs = typeof opts.nowMs === "number" ? opts.nowMs : Date.now();
@@ -956,6 +968,7 @@ module.exports = {
   resolveWatchlistPath,
   createCase,
   listCases,
+  summarizeCaseBacklog,
   getCase,
   addCaseEvidence,
   submitCaseForApproval,
