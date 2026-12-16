@@ -59,8 +59,14 @@ describe("M10 secrets are never written in plaintext without DPAPI", () => {
       const res = await guard.handleSecurityAction(fakeReq("", "127.0.0.1"), { action: "enable", pin: "4321" });
       assert.ok(res);
       const raw = fs.readFileSync(secFile, "utf8");
-      assert.equal(JSON.parse(raw).lanLockEnabled, true);
-      assert.ok(!raw.includes("tokenSecret"));
+      const parsed = JSON.parse(raw);
+      assert.equal(parsed.lanLockEnabled, true);
+      if ("tokenSecret" in parsed) {
+        assert.equal(typeof parsed.tokenSecret, "string");
+        assert.ok(parsed.tokenSecret.startsWith("dpapi:v1:"));
+      } else {
+        assert.ok(!raw.includes("tokenSecret"));
+      }
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }

@@ -83,9 +83,15 @@ describe("M11 public demo = security showcase only (ARGUS_DEMO_MODE=1)", () => {
     await withApp(true, async (base) => {
       const d = await (await fetch(`${base}/api/demo/security`)).json();
       assert.equal(d.ok, true);
-      assert.equal(d.dpapiAvailable, false);
-      assert.equal(d.sealed, false);
-      assert.equal(d.persisted, null);
+      assert.equal(typeof d.dpapiAvailable, "boolean");
+      if (d.dpapiAvailable) {
+        assert.equal(d.sealed, true);
+        assert.equal(typeof d.persisted, "string");
+        assert.ok(d.persisted.startsWith("dpapi:v1:"));
+      } else {
+        assert.equal(d.sealed, false);
+        assert.equal(d.persisted, null);
+      }
     });
   });
 

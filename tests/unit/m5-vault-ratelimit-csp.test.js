@@ -281,7 +281,13 @@ describe("M5 — DPAPI Vault, IP Auth Rate Limiter, Strict SHA-256 CSP", () => {
 
         const savedAfterChange = storage.readJson(secFile, null);
         // No DPAPI in tests: the secret must never reach disk in plaintext.
-        assert.ok(savedAfterChange && !("tokenSecret" in savedAfterChange));
+        assert.ok(savedAfterChange);
+        if ("tokenSecret" in savedAfterChange) {
+          assert.equal(typeof savedAfterChange.tokenSecret, "string");
+          assert.ok(savedAfterChange.tokenSecret.startsWith("dpapi:v1:"));
+        } else {
+          assert.ok(!("tokenSecret" in savedAfterChange));
+        }
 
         // 3. Disable LAN lock -> rotates tokenSecret again
         const disableRes = await fetch(`http://127.0.0.1:${port}/api/security`, {
@@ -293,7 +299,12 @@ describe("M5 — DPAPI Vault, IP Auth Rate Limiter, Strict SHA-256 CSP", () => {
         assert.equal(guard.verifyToken(tokenAfterChange), false);
 
         const savedAfterDisable = storage.readJson(secFile, null);
-        assert.ok(!("tokenSecret" in savedAfterDisable));
+        if ("tokenSecret" in savedAfterDisable) {
+          assert.equal(typeof savedAfterDisable.tokenSecret, "string");
+          assert.ok(savedAfterDisable.tokenSecret.startsWith("dpapi:v1:"));
+        } else {
+          assert.ok(!("tokenSecret" in savedAfterDisable));
+        }
 
         // Re-enabling LAN lock without changing PIN must NOT revive tokenAfterChange
         const reEnableRes = await fetch(`http://127.0.0.1:${port}/api/security`, {
