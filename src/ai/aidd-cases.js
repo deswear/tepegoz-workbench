@@ -403,6 +403,40 @@ function summarizeCaseBacklog(cases) {
   return { total: items.length, openCount: items.length - closedCount, closedCount, byStatus };
 }
 
+function analyzeBacklogSla(cases, { asOfMs, slaHours = 48 } = {}) {
+  const items = Array.isArray(cases) ? cases : [];
+  const thresholdHours = Number(slaHours);
+  if (!Number.isFinite(thresholdHours) || thresholdHours <= 0) {
+    throw _makeError("CASE_INVALID_INPUT", "slaHours pozitif bir sayı olmalıdır.");
+  }
+  const nowMs = typeof asOfMs === "number" && Number.isFinite(asOfMs) ? asOfMs : Date.now();
+  const openCases = [];
+  for (const item of items) {
+    if (!item || typeof item !== "object") continue;
+    const status = String(item.status || "").trim().toUpperCase();
+    if (TERMINAL_STATUSES.has(status) || ["CLOSED", "RESOLVED", "ARCHIVED"].includes(status)) continue;
+    const startedMs = Date.parse(item.slaStartedAt || item.createdAt || "");
+    if (!Number.isFinite(startedMs) || startedMs > nowMs) continue;
+    openCases.push({
+      id: String(item.id || ""),
+      ageHours: (nowMs - startedMs) / 3600000,
+    });
+  }
+  const breached = openCases.filter((item) => item.ageHours >= thresholdHours);
+  const atRisk = openCases.filter((item) => item.ageHours >= thresholdHours * 0.75);
+  const averageOpenAgeHours = openCases.length
+    ? openCases.reduce((sum, item) => sum + item.ageHours, 0) / openCases.length
+    : 0;
+  breached.sort((a, b) => b.ageHours - a.ageHours || a.id.localeCompare(b.id));
+  return {
+    openCount: openCases.length,
+    breachedCount: breached.length,
+    atRiskCount: atRisk.length,
+    averageOpenAgeHours,
+    breachedCaseIds: breached.map((item) => item.id),
+  };
+}
+
 function getCase(caseId, opts = {}) {
   const id = _validateId(caseId, "CASE_INVALID_INPUT", "caseId");
   const nowMs = typeof opts.nowMs === "number" ? opts.nowMs : Date.now();
@@ -969,6 +1003,7 @@ module.exports = {
   createCase,
   listCases,
   summarizeCaseBacklog,
+  analyzeBacklogSla,
   getCase,
   addCaseEvidence,
   submitCaseForApproval,
