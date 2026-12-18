@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AueFeWP0vIi9pWJycFe+8aG70qddTxGrO1DZPIKUDJk='; style-src 'sha256-fEGeRZ/xxDagg5DOT1xviu96G1jBW7GGiG5x98yGikw='; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AueFeWP0vIi9pWJycFe+8aG70qddTxGrO1DZPIKUDJk='; style-src 'sha256-vSqygspLryC44oY6OoqNVfuUyR994RVhy0823q/K+lA='; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
   <meta name="description" content="TEPEGÖZ Self-Serve KYC, MASAK 5549 S.K., FATF Oct 2026, Indirect UBO, Homoglyph Sanctions, Wolfsberg NNS &amp; FATCA/CRS Zero-Egress Live Sandbox" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338bdf8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3.2'/%3E%3Ccircle cx='12' cy='12' r='1.2' fill='%2338bdf8' stroke='none'/%3E%3C/svg%3E" />
   <title>TEPEGÖZ — Self-Serve Kurumsal Uyum &amp; MASAK / FATF Canlı Sandbox</title>
@@ -738,12 +738,15 @@
       font-size: 12px;
       color: var(--muted);
     }
-  
 
 /* === Swiss Modernist Warm-Cream Flat Editorial Layer === */
 body {
   background: #F5F2EA !important;
   color: #151514 !important;
+}
+h1, .brand-title, .topbar-title {
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif !important;
+  letter-spacing: -0.02em;
 }
 .topbar {
   background: #F5F2EA !important;
@@ -754,12 +757,13 @@ body {
   backdrop-filter: none !important;
 }
 .disclaimer-bar {
-  background: #EFECE2 !important;
-  color: #2E2C28 !important;
+  background: transparent !important;
+  color: #3D3B36 !important;
   border: none !important;
   border-bottom: 1px solid #D6CFC2 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
+  padding: 8px 0 !important;
 }
 .card, .result-panel, .panel, .section-card, .sub-panel {
   background: transparent !important;
@@ -767,142 +771,154 @@ body {
   border-top: 1px solid #D6CFC2 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-}
-.verdict-banner, .svg-stage, .memo-pre, .case-btn {
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  background: #EFECE2 !important;
-  border: 1px solid #D6CFC2 !important;
-  color: #151514 !important;
-}
-.case-btn.active, .case-btn[aria-pressed="true"] {
-  border-color: #B45309 !important;
-  background: rgba(180, 83, 9, 0.09) !important;
-}
-.node-row, .doc-item, .audit-entry, .finding-row, .finding-card, .kpi-card {
-  background: transparent !important;
-  border: none !important;
-  border-bottom: 1px solid #D6CFC2 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-}
-.pill, button, input, select, textarea {
-  border-radius: 0 !important;
-  box-shadow: none !important;
-}
-input, select, textarea {
-  background: #FAF8F2 !important;
-  color: #151514 !important;
-  border: 1px solid #C8C1B2 !important;
-}
-input:focus, select:focus, textarea:focus {
-  border-color: #B45309 !important;
-  outline: none !important;
-}
-button {
-  background: #EFECE2 !important;
-  color: #151514 !important;
-  border: 1px solid #C8C1B2 !important;
-}
-button.primary, button[type="submit"], button.btn-primary {
-  background: #151514 !important;
-  color: #F5F2EA !important;
-  border-color: #151514 !important;
-}
-button.primary:hover, button[type="submit"]:hover, button.btn-primary:hover {
-  background: #B45309 !important;
-  border-color: #B45309 !important;
-}
-.svg-stage svg text {
-  fill: #151514;
-}
-.svg-stage svg {
-  background: #F5F2EA !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
 }
 
-
-
-/* === Swiss Modernist SVG & Editorial Typography Polish (v2) === */
-h1, .brand-title, .topbar-title {
-  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif !important;
-  letter-spacing: -0.02em;
-}
+/* Top-hairline editorial case tabs (zero boxes) */
 .case-btn {
   background: transparent !important;
   border: none !important;
-  border-top: 2px solid #D6CFC2 !important;
+  border-top: 1px solid #D6CFC2 !important;
   border-radius: 0 !important;
-  padding: 12px 10px !important;
+  box-shadow: none !important;
+  padding: 12px 10px 12px 0 !important;
   text-align: left !important;
   color: #151514 !important;
 }
 .case-btn:hover {
-  background: #EFECE2 !important;
-  border-top-color: #151514 !important;
+  background: transparent !important;
+  border-top: 2px solid #151514 !important;
 }
+.case-btn.case-btn-active,
 .case-btn.active,
 .case-btn[aria-pressed="true"] {
-  background: #EFECE2 !important;
+  background: transparent !important;
   border-top: 2px solid #B45309 !important;
 }
+
+/* Open editorial verdict strip */
 .verdict-banner {
-  background: #EFECE2 !important;
+  background: transparent !important;
   border: none !important;
   border-top: 1px solid #D6CFC2 !important;
   border-bottom: 1px solid #D6CFC2 !important;
   border-left: 3px solid #1B5E4B !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
   color: #151514 !important;
-}
-.svg-node-target {
-  fill: #FAF8F2 !important;
-  stroke: #151514 !important;
-  stroke-width: 2 !important;
-}
-.svg-node-holding {
-  fill: #EFECE2 !important;
-  stroke: #8C8579 !important;
-  stroke-width: 1.4 !important;
-}
-.svg-node-person {
-  fill: #FAF8F2 !important;
-  stroke: #1E3A5F !important;
-  stroke-width: 1.4 !important;
-}
-.svg-node-ubo {
-  fill: #F5ECE0 !important;
-  stroke: #B45309 !important;
-  stroke-width: 2.2 !important;
-}
-.svg-node-exempt {
-  fill: #E6EFEA !important;
-  stroke: #1B5E4B !important;
-  stroke-width: 1.8 !important;
-}
-.svg-text-title {
-  fill: #151514 !important;
-}
-.svg-text-sub {
-  fill: #5A574F !important;
-}
-.svg-text-badge {
-  fill: #92400E !important;
-}
-.svg-edge-pill {
-  fill: #F5F2EA !important;
-  stroke: #151514 !important;
-  stroke-width: 1 !important;
-}
-.svg-edge-text {
-  fill: #151514 !important;
-}
-.svg-stage svg path {
-  stroke: #5A574F !important;
-}
-.svg-stage svg rect {
-  rx: 0;
-  ry: 0;
+  padding: 16px 0 16px 18px !important;
 }
 
+/* Borderless pills / badges */
+.pill, .badge, .chip, .chip-ok, .chip-info, .chip-warn, .chip-bad {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em;
+}
+
+/* Floating borderless SVG diagram directly on #F5F2EA */
+.svg-stage {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 8px 0 !important;
+}
+.svg-stage svg { background: transparent !important; }
+.svg-node-target { fill: #F5F2EA !important; stroke: #151514 !important; stroke-width: 1.8 !important; }
+.svg-node-holding { fill: #F5F2EA !important; stroke: #8C8579 !important; stroke-width: 1.1 !important; }
+.svg-node-person { fill: #F5F2EA !important; stroke: #1E3A5F !important; stroke-width: 1.2 !important; }
+.svg-node-ubo { fill: #F5ECE0 !important; stroke: #B45309 !important; stroke-width: 1.8 !important; }
+.svg-node-exempt { fill: #F5F2EA !important; stroke: #1B5E4B !important; stroke-width: 1.4 !important; }
+.svg-text-title { fill: #151514 !important; }
+.svg-text-sub { fill: #5A574F !important; }
+.svg-text-badge { fill: #92400E !important; }
+.svg-edge-pill { fill: #F5F2EA !important; stroke: #D6CFC2 !important; stroke-width: 1 !important; }
+.svg-edge-text { fill: #151514 !important; }
+.svg-stage svg path { stroke: #7C776C !important; stroke-width: 1.2 !important; }
+.svg-stage svg rect { rx: 0; ry: 0; }
+
+/* Single hairline rows */
+.node-row, .doc-item, .audit-entry, .finding-row, .finding-card, .kpi-card, .memo-pre {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid #D6CFC2 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #151514 !important;
+}
+
+/* Bottom-hairline ledger inputs */
+input[type=text], input[type=number], input[type=search], select {
+  background: transparent !important;
+  color: #151514 !important;
+  border: none !important;
+  border-bottom: 1px solid #B8B0A0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 8px 0 6px !important;
+}
+textarea {
+  background: transparent !important;
+  color: #151514 !important;
+  border: none !important;
+  border-top: 1px solid #D6CFC2 !important;
+  border-bottom: 1px solid #B8B0A0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 8px 0 !important;
+}
+input:focus, select:focus, textarea:focus {
+  border-bottom: 2px solid #B45309 !important;
+  outline: none !important;
+}
+
+/* Borderless secondary buttons -> underlined Swiss links */
+button, .btn-sm {
+  background: transparent !important;
+  color: #151514 !important;
+  border: none !important;
+  border-bottom: 1px solid #B8B0A0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 6px 2px !important;
+}
+button:hover, .btn-sm:hover {
+  color: #B45309 !important;
+  border-bottom-color: #B45309 !important;
+}
+/* Re-apply top-hairline rule for case-btn (higher specificity) */
+button.case-btn {
+  border: none !important;
+  border-top: 1px solid #D6CFC2 !important;
+  padding: 12px 10px 12px 0 !important;
+}
+button.case-btn:hover { border-top: 2px solid #151514 !important; }
+button.case-btn.case-btn-active,
+button.case-btn.active { border-top: 2px solid #B45309 !important; }
+
+/* Solid primary action ink blocks */
+button.btn-primary, button.primary, button[type="submit"] {
+  background: #151514 !important;
+  color: #F5F2EA !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 9px 18px !important;
+}
+button.btn-primary:hover, button.primary:hover {
+  background: #B45309 !important;
+  color: #F5F2EA !important;
+}
+button.btn-danger {
+  color: #991B1B !important;
+  border-bottom-color: #991B1B !important;
+}
 </style>
 </head>
 <body>

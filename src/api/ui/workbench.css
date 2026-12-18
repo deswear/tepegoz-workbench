@@ -1662,16 +1662,15 @@
       }
     }
 
-
 /* === Swiss Modernist Warm-Cream Flat Editorial Layer (default theme) === */
 :root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) {
   --bg: #F5F2EA;
-  --bg-2: #EFECE2;
+  --bg-2: #F5F2EA;
   --surface-1: #F5F2EA;
-  --surface-2: #EFECE2;
-  --surface-3: #E6E1D4;
+  --surface-2: #F5F2EA;
+  --surface-3: #EFECE2;
   --panel: transparent;
-  --panel-2: #EFECE2;
+  --panel-2: transparent;
   --border: #D6CFC2;
   --border-subtle: #E4DED2;
   --border-hi: #151514;
@@ -1692,25 +1691,15 @@
   --shadow-md: none;
   --shadow-lg: none;
 }
-:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) body {
-  background: #F5F2EA;
-  color: #151514;
-}
+:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) body { background: #F5F2EA; color: #151514; }
 :root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .card,
 :root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .panel,
 :root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .section-card,
-:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .verdict-card,
-:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .topbar {
-  background: transparent;
-  border: none;
-  border-top: 1px solid #D6CFC2;
-  border-radius: 0;
-  box-shadow: none;
+:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .verdict-card {
+  background: transparent; border: none; border-top: 1px solid #D6CFC2; border-radius: 0; box-shadow: none;
 }
 :root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .topbar {
-  border-top: none;
-  border-bottom: 1px solid #151514;
-  background: #F5F2EA;
+  background: #F5F2EA; border: none; border-bottom: 1px solid #151514; border-radius: 0; box-shadow: none;
 }
 :root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .kpi-card,
 :root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .finding-group,
@@ -1719,19 +1708,14 @@
 :root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .doc-item,
 :root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .sub-panel,
 :root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .tile {
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid #D6CFC2;
-  border-radius: 0;
-  box-shadow: none;
+  background: transparent; border: none; border-bottom: 1px solid #D6CFC2; border-radius: 0; box-shadow: none;
 }
-:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) button,
 :root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) input,
 :root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) select,
-:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) textarea,
+:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) textarea {
+  background: transparent; border: none; border-bottom: 1px solid #B8B0A0; border-radius: 0; box-shadow: none;
+}
 :root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .pill,
 :root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .badge {
-  border-radius: 0;
-  box-shadow: none;
+  background: transparent; border: none; border-radius: 0; padding: 0;
 }
-
