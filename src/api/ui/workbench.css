@@ -1661,3 +1661,77 @@
         border-color: #94a3b8 !important;
       }
     }
+
+
+/* === Swiss Modernist Warm-Cream Flat Editorial Layer (default theme) === */
+:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) {
+  --bg: #F5F2EA;
+  --bg-2: #EFECE2;
+  --surface-1: #F5F2EA;
+  --surface-2: #EFECE2;
+  --surface-3: #E6E1D4;
+  --panel: transparent;
+  --panel-2: #EFECE2;
+  --border: #D6CFC2;
+  --border-subtle: #E4DED2;
+  --border-hi: #151514;
+  --text: #151514;
+  --text-2: #2E2C28;
+  --muted: #5A574F;
+  --placeholder: #7C776C;
+  --link: #B45309;
+  --accent: #B45309;
+  --accent-hi: #92400E;
+  --accent-hover: #78350F;
+  --accent-glow: none;
+  --focus-ring: #B45309;
+  --topbar-bg: #F5F2EA;
+  --ambient-glow: transparent;
+  --svg-dot: rgba(21, 21, 20, 0.08);
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+}
+:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) body {
+  background: #F5F2EA;
+  color: #151514;
+}
+:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .card,
+:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .panel,
+:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .section-card,
+:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .verdict-card,
+:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .topbar {
+  background: transparent;
+  border: none;
+  border-top: 1px solid #D6CFC2;
+  border-radius: 0;
+  box-shadow: none;
+}
+:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .topbar {
+  border-top: none;
+  border-bottom: 1px solid #151514;
+  background: #F5F2EA;
+}
+:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .kpi-card,
+:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .finding-group,
+:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .finding-item,
+:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .node-row,
+:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .doc-item,
+:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .sub-panel,
+:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .tile {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #D6CFC2;
+  border-radius: 0;
+  box-shadow: none;
+}
+:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) button,
+:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) input,
+:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) select,
+:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) textarea,
+:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .pill,
+:root:not([data-tepegoz-palette="dark"]):not([data-tepegoz-palette="colorblind"]) .badge {
+  border-radius: 0;
+  box-shadow: none;
+}
+

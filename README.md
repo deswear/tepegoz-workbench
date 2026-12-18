@@ -2,6 +2,8 @@
 
 # 🏢 TEPEGÖZ Workbench
 
+![TEPEGOZ Workbench — Swiss Modernist Editorial Architecture](docs/swiss-hero.png)
+
 **Zero-dependency, local-first corporate compliance (KYC / AIDD) and OSINT platform.**
 
 Sıfır dış bağımlılıklı, yerel öncelikli kurumsal uyum (5549 S.K. / MASAK / FATF) ve dijital iz (OSINT) istihbarat platformu.
