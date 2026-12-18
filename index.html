@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AueFeWP0vIi9pWJycFe+8aG70qddTxGrO1DZPIKUDJk='; style-src 'sha256-E8Wi84UFoKqtXzB1xJmlFGqLLRlmqp0nX8kiID/ytZI='; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mHJCdZin8g5UBL3vr0E34y+QWYV0g3jbbmHJsTayVEA='; style-src 'sha256-F14iJjV04NxWgUL5ixrZ1/Y0x52uYLlRznF3Poi6Hu0='; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
   <meta name="description" content="TEPEGÖZ Self-Serve KYC, MASAK 5549 S.K., FATF Oct 2026, Indirect UBO, Homoglyph Sanctions, Wolfsberg NNS &amp; FATCA/CRS Zero-Egress Live Sandbox" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338bdf8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3.2'/%3E%3Ccircle cx='12' cy='12' r='1.2' fill='%2338bdf8' stroke='none'/%3E%3C/svg%3E" />
   <title>TEPEGÖZ — Self-Serve Kurumsal Uyum &amp; MASAK / FATF Canlı Sandbox</title>
@@ -920,6 +920,24 @@ button.btn-danger { color: #E05A5A !important; border-bottom-color: #E05A5A !imp
 table th, table td { border-color: #2A313C !important; color: #ECEAE4 !important; }
 table th { color: #98A1AE !important; }
 small, .muted, .subtext, .hint { color: #98A1AE !important; }
+
+/* === Mobile 390px Zero-Overflow Safeguards === */
+html, body { max-width: 100%; overflow-x: clip; }
+.wrap, .container, .page, main, header, section, .card, .card-head, .two-col, .case-grid, .form-grid, .metrics, .kpi-grid, .svg-stage, .hero-editorial, .hero-copy {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+.svg-stage { width: 100% !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+.svg-stage svg, .ubo-svg { width: 100% !important; max-width: 100% !important; height: auto !important; display: block !important; }
+@media (max-width: 640px) {
+  body { padding-left: 12px !important; padding-right: 12px !important; }
+  .wrap, .container, main { padding-left: 0 !important; padding-right: 0 !important; }
+  .topbar, header.topbar, .card-head, .hero-actions { flex-wrap: wrap !important; gap: 10px !important; }
+  .two-col, .case-grid, .form-grid, .grid-2 { grid-template-columns: minmax(0, 1fr) !important; }
+  table { display: block !important; width: 100% !important; max-width: 100% !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+  pre, code { max-width: 100% !important; overflow-x: auto !important; word-break: break-word; }
+  h1, h2, h3, p, td, th, .card-title, .card-sub { overflow-wrap: anywhere; }
+}
 </style>
 </head>
 <body>
@@ -1605,7 +1623,7 @@ small, .muted, .subtext, .hint { color: #98A1AE !important; }
       };
 
       var state = {
-        lang: "tr",
+        lang: (function () { try { var q = new URLSearchParams(window.location.search).get("lang"); if (q && (q.toLowerCase() === "en" || q.toLowerCase() === "tr")) return q.toLowerCase(); return (typeof navigator !== "undefined" && navigator.language && !navigator.language.toLowerCase().startsWith("tr")) ? "en" : "tr"; } catch (_) { return "tr"; } })(),
         activeCaseId: "case1",
         entityName: "",
         country: "TR",
