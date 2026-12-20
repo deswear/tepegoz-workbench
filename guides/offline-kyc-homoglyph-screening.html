@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Offline UBO Graphs &amp; Cyrillic Homoglyph Sanctions Screening — TEPEGOZ</title>
+<meta name="description" content="Technical notes on running zero-egress corporate KYC/UBO graphs and Unicode confusable/Cyrillic homoglyph sanctions screening inside the browser.">
+<link rel="canonical" href="https://deswear.github.io/tepegoz-workbench/guides/offline-kyc-homoglyph-screening.html">
+<style>
+body { background:#060b12; color:#e2e8f0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; font-size:16px; line-height:1.65; margin:0; padding:36px 20px 64px; }
+main { max-width:740px; margin:0 auto; }
+nav { margin-bottom:24px; font-size:0.92rem; }
+nav a { color:#fbbf24; text-decoration:none; }
+h1 { color:#f8fafc; font-size:clamp(1.65rem,3.6vw,2.15rem); line-height:1.2; margin:0 0 12px; }
+h2 { color:#fbbf24; font-size:1.18rem; margin:28px 0 10px; }
+p, li { color:#cbd5e1; }
+code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:0.9em; background:#0f172a; color:#f1f5f9; padding:2px 6px; border-radius:5px; }
+table { width:100%; border-collapse:collapse; margin:14px 0; font-size:0.92rem; }
+th, td { border:1px solid rgba(148,163,184,0.22); padding:9px 11px; text-align:left; }
+th { background:#0f172a; color:#f8fafc; }
+.meta { color:#94a3b8; font-size:0.9rem; margin-bottom:22px; }
+footer { border-top:1px solid rgba(148,163,184,0.2); margin-top:38px; padding-top:18px; font-size:0.9rem; color:#cbd5e1; }
+footer a { color:#fbbf24; }
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="../?lang=en">← Open TEPEGOZ Workbench</a> &nbsp;·&nbsp; <a href="../rss.xml">RSS</a></nav>
+  <h1>Offline UBO Graphs &amp; Cyrillic Homoglyph Sanctions Screening</h1>
+  <p class="meta">Updated December 20, 2026 · Deterministic client-side compliance triage notes (not legal advice)</p>
+
+  <p>Compliance analysts often need to check ownership chains or entity names without uploading client records to external cloud services. TEPEGOZ Workbench runs client-side with zero network egress so subject names, shareholder percentages, and notes stay inside the local browser session.</p>
+
+  <h2>1. Why Plain String Matching Misses Homoglyph Substitutions</h2>
+  <p>Naive sanctions checks compare ASCII strings directly. A mixed-script input swapping Latin <code>a</code> (<code>U+0061</code>), <code>e</code> (<code>U+0065</code>), or <code>o</code> (<code>U+006F</code>) with visually identical Cyrillic <code>а</code> (<code>U+0430</code>), <code>е</code> (<code>U+0435</code>), or <code>о</code> (<code>U+043E</code>) passes exact matching silently.</p>
+  <table>
+    <thead><tr><th>Layer</th><th>What it checks</th><th>Failure caught</th></tr></thead>
+    <tbody>
+      <tr><td>NFKC + script normalization</td><td>Maps lookalike Cyrillic/Greek glyphs to canonical Latin skeletons before matching</td><td>Mixed-script evasion strings in onboarding forms</td></tr>
+      <tr><td>Token &amp; fuzzy comparison</td><td>Compares normalized entity names and aliases after punctuation cleanup</td><td>Reordered legal suffixes and spacing tricks</td></tr>
+      <tr><td>Local execution only</td><td>Zero remote calls during screening</td><td>Sensitive subject queries leaking into third-party logs</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2. Structured UBO Ownership Triage</h2>
+  <ul>
+    <li>Record legal entities, natural persons, and percentage holdings directly in the browser graph.</li>
+    <li>Inspect effective control paths across multi-layer holding structures without spreadsheets or third-party SaaS uploads.</li>
+    <li>Use the Wolfsberg NNS and FATCA/CRS sandbox modules to document manual escalation findings before sign-off.</li>
+  </ul>
+
+  <h2>3. Scope Limit</h2>
+  <p>TEPEGOZ is a deterministic pre-check and triage aid. It does not replace licensed legal counsel, official consolidated sanctions lists, or regulated KYC record-keeping systems.</p>
+
+  <footer><a href="../?lang=en">Launch TEPEGOZ Workbench Sandbox (EN/TR)</a></footer>
+</main>
+</body>
+</html>

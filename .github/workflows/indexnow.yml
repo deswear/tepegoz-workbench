@@ -1,0 +1,58 @@
+name: IndexNow Submit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '*.html'
+      - 'guides/*.html'
+      - 'sitemap.xml'
+  schedule:
+    - cron: '15 9 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  submit-indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Submit sitemap URLs to IndexNow
+        run: |
+          python3 - <<'PY'
+          import json, re, urllib.request, urllib.error
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          key_files = [p for p in Path('.').glob('*.txt') if re.fullmatch(r'[0-9a-f]{32}\.txt', p.name)]
+          if not key_files:
+              raise SystemExit('IndexNow key file missing')
+          key = key_files[0].read_text(encoding='utf-8').strip()
+
+          root = ET.parse('sitemap.xml').getroot()
+          ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
+          urls = [el.text.strip() for el in root.findall('.//s:loc', ns) if el.text]
+          payload = {
+              'host': 'deswear.github.io',
+              'key': key,
+              'keyLocation': f'https://deswear.github.io/tepegoz-workbench/{key}.txt',
+              'urlList': urls,
+          }
+          req = urllib.request.Request(
+              'https://api.indexnow.org/indexnow',
+              data=json.dumps(payload).encode('utf-8'),
+              headers={'Content-Type': 'application/json; charset=utf-8'},
+              method='POST',
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=20) as resp:
+                  print(f'IndexNow HTTP {resp.status} submitted {len(urls)} URLs for tepegoz-workbench')
+                  if resp.status not in (200, 202):
+                      raise SystemExit(1)
+          except urllib.error.HTTPError as e:
+              body = e.read().decode('utf-8', 'ignore')
+              print(f'IndexNow HTTP {e.code}: {body}')
+              raise SystemExit(1)
+          PY
