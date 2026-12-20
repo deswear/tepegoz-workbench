@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://deswear.github.io/tepegoz-workbench/sitemap.xml

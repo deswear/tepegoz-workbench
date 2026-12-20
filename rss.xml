@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>tepegoz-workbench Technical Notes</title>
+    <link>https://deswear.github.io/tepegoz-workbench/</link>
+    <description>Release notes and technical documentation for tepegoz-workbench.</description>
+    <language>en</language>
+    <lastBuildDate>Sun, 20 Dec 2026 11:10:00 GMT</lastBuildDate>
+    <item>
+      <title>Offline UBO Graphs and Cyrillic Homoglyph Sanctions Screening</title>
+      <link>https://deswear.github.io/tepegoz-workbench/guides/offline-kyc-homoglyph-screening.html</link>
+      <guid>https://deswear.github.io/tepegoz-workbench/guides/offline-kyc-homoglyph-screening.html</guid>
+      <pubDate>Sun, 20 Dec 2026 11:10:00 GMT</pubDate>
+      <description>Technical notes on zero-egress corporate KYC/UBO triage and mixed-script homoglyph normalization.</description>
+    </item>
+  </channel>
+</rss>
