@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pDTE2G8xhlD+5mqEtUtk/k2aZFhtjYFmr/3/4BLoTN4='; style-src 'sha256-Wm0Q0LDQai4l3KMdDZ9vUrJpS4/elFl3QpEWea0UKTU='; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rYUp1d3DWyQavIIr4KVBh84sTzEavWGkAdu1+RCUQDA='; style-src 'sha256-3rUKq2BH4y4plPxyTgqKGzc0g2DURH8gg/tjrSYp5Co='; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
   <meta name="description" content="TEPEGÖZ Open Compliance Kit — Zero-egress, serverless in-browser calculators for Law 5549, MASAK Art. 17/A, FATF, Indirect UBO, Homoglyph Screening, FATCA &amp; OECD CRS" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316384C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3.2'/%3E%3Ccircle cx='12' cy='12' r='1.2' fill='%2316384C' stroke='none'/%3E%3C/svg%3E" />
   <title>TEPEGÖZ Açık Araç Seti — Tarayıcı İçi Kurumsal Uyum Hesaplayıcıları</title>
@@ -368,6 +368,11 @@
     .score-box {
       text-align: right;
       min-width: 130px;
+    }
+
+    #hitlStatusBadge {
+      display: inline-block;
+      margin-top: 4px;
     }
 
     .score-num {
@@ -948,6 +953,189 @@ table th { color: #59554E !important; background: #EFECE3 !important; }
 small, .muted, .subtext, .hint { color: #59554E !important; }
 .footer { border-top: 1px solid #D4CEC2 !important; color: #59554E !important; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace !important; font-size: 11px !important; }
 
+/* === Split-Pane Case Queue + Tabbed Investigation Desk (Ballerine / Sentinel / Watchman / BOVS) === */
+.topbar-actions { gap: 10px !important; }
+#cryptoEngineBadge { border-left: 1px solid #D4CEC2 !important; padding-left: 10px !important; }
+.workbench-split {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  margin-top: 6px;
+}
+.case-rail {
+  position: sticky;
+  top: 14px;
+  min-width: 0;
+}
+.case-rail-head {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #59554E;
+  padding: 0 0 8px;
+  border-bottom: 2px solid #171614;
+  margin-bottom: 0;
+}
+.workbench-split .case-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  margin-bottom: 0 !important;
+}
+.workbench-split .case-btn {
+  width: 100%;
+  border: none !important;
+  border-bottom: 1px solid #D4CEC2 !important;
+  border-left: 3px solid transparent !important;
+  padding: 11px 10px 11px 10px !important;
+}
+.workbench-split .case-btn:hover {
+  border-top: none !important;
+  border-left-color: #9A9386 !important;
+  background: #EFECE3 !important;
+}
+.workbench-split .case-btn.case-btn-active,
+.workbench-split .case-btn.active {
+  border-top: none !important;
+  border-left: 3px solid #16384C !important;
+  background: #EFECE3 !important;
+}
+.case-meta-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.case-status-pill {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #59554E;
+  padding: 1px 5px;
+  border: 1px solid #D4CEC2;
+  background: #FAF8F3;
+  white-space: nowrap;
+}
+.case-status-pill.st-approved { color: #174630; background: #E7F0EB; border-color: #A8C8B7; }
+.case-status-pill.st-edd { color: #6A3F00; background: #F6EFE0; border-color: #D8C090; }
+.case-status-pill.st-blocked { color: #701616; background: #F5E5E5; border-color: #D4A1A1; }
+.desk-main { min-width: 0; }
+.hitl-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0 12px;
+  border-bottom: 1px solid #D4CEC2;
+  margin-bottom: 14px;
+}
+.hitl-lbl {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #59554E;
+  white-space: nowrap;
+}
+.hitl-note-input {
+  flex: 1 1 220px;
+  min-width: 160px;
+}
+.hitl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.hitl-btn-approve { color: #174630 !important; border-color: #A8C8B7 !important; background: #E7F0EB !important; font-weight: 600 !important; }
+.hitl-btn-approve:hover { background: #1D563B !important; color: #FAF8F3 !important; border-color: #1D563B !important; }
+.hitl-btn-edd { color: #6A3F00 !important; border-color: #D8C090 !important; background: #F6EFE0 !important; font-weight: 600 !important; }
+.hitl-btn-edd:hover { background: #8A5300 !important; color: #FAF8F3 !important; border-color: #8A5300 !important; }
+.hitl-btn-block { color: #701616 !important; border-color: #D4A1A1 !important; background: #F5E5E5 !important; font-weight: 600 !important; }
+.hitl-btn-block:hover { background: #8B1E1E !important; color: #FAF8F3 !important; border-color: #8B1E1E !important; }
+.desk-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  border-bottom: 1px solid #D4CEC2;
+  margin-bottom: 16px;
+}
+.desk-tab {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  color: #59554E !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  padding: 8px 10px !important;
+  margin-bottom: -1px;
+  white-space: nowrap;
+}
+.desk-tab:hover { color: #171614 !important; border-bottom-color: #9A9386 !important; background: transparent !important; }
+.desk-tab.active { color: #16384C !important; border-bottom-color: #16384C !important; background: transparent !important; }
+.desk-panel { display: none; min-width: 0; }
+.desk-panel.active { display: block; }
+.desk-panel > .card { border-top: none !important; padding-top: 2px !important; }
+.ubo-export-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.inline-editor {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid #D4CEC2;
+}
+.inline-editor > summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #16384C;
+  padding: 4px 0;
+  list-style: none;
+}
+.inline-editor > summary::-webkit-details-marker { display: none; }
+.inline-editor > summary::before { content: "\25B8  "; color: #59554E; }
+.inline-editor[open] > summary::before { content: "\25BE  "; }
+.inline-editor-body { padding-top: 10px; display: flex; flex-direction: column; gap: 10px; }
+.watchman-box {
+  background: #FAF8F3;
+  border: 1px solid #D4CEC2;
+  border-left: 4px solid #16384C;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.watchman-box.is-hit { background: #F5E5E5; border-color: #D4A1A1; border-left-color: #8B1E1E; }
+.watchman-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.watchman-score { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 15px; font-weight: 700; color: #171614; }
+.watchman-progress { width: 100%; height: 8px; accent-color: #1D563B; }
+.watchman-progress.fill-warn { accent-color: #8A5300; }
+.watchman-progress.fill-bad { accent-color: #8B1E1E; }
+.watchman-meta { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 11px; color: #36332E; line-height: 1.5; }
+.triage-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 4px; }
+.field { margin-top: 8px; }
+.field-label { display: block; margin-bottom: 4px; }
+.docs-profile-divider { margin-top: 18px; padding-top: 14px; border-top: 1px solid #D4CEC2; }
+.audit-split-divider { margin-top: 18px; padding-top: 12px; border-top: 1px solid #D4CEC2; }
+@media (max-width: 979px) {
+  .workbench-split { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .case-rail { position: static; }
+  #cryptoEngineBadge { border-left: none !important; padding-left: 0 !important; }
+}
+@media (max-width: 640px) {
+  .desk-tabs { gap: 2px; }
+  .desk-tab { font-size: 11.5px !important; padding: 7px 7px !important; }
+  .hitl-actions { width: 100%; }
+  .hitl-actions > button { flex: 1 1 auto; text-align: center; }
+}
+
 /* === Mobile 390px Zero-Overflow Safeguards === */
 html, body { max-width: 100%; overflow-x: clip; }
 .wrap, .container, .page, main, header, section, .card, .card-head, .two-col, .case-grid, .form-grid, .metrics, .kpi-grid, .svg-stage, .hero-editorial, .hero-copy {
@@ -991,268 +1179,312 @@ html, body { max-width: 100%; overflow-x: clip; }
 
     <div class="disclaimer-bar" id="preCheckDisclaimer" role="note"></div>
 
-    <section aria-label="Hazır Kurumsal Uyum Vakaları">
-      <div class="case-grid" id="caseGrid">
-        <button type="button" class="case-btn case-btn-active" id="caseBtn1" data-case-id="case1">
-          <span class="case-btn-tag" id="caseTag1">VAKA 1 · DÜŞÜK RİSK (SDD/CDD)</span>
-          <span class="case-btn-title" id="caseTitle1">BIST Halka Açık Üretim A.Ş.</span>
-          <span class="case-btn-desc" id="caseDesc1">Düzenlenmiş piyasa muafiyeti &amp; Wolfsberg NNS mağdur izolasyonu</span>
-        </button>
-        <button type="button" class="case-btn" id="caseBtn2" data-case-id="case2">
-          <span class="case-btn-tag" id="caseTag2">VAKA 2 · YÜKSEK RİSK (EDD)</span>
-          <span class="case-btn-title" id="caseTitle2">Katmanlı Dolaylı UBO + PEP</span>
-          <span class="case-btn-desc" id="caseDesc2">%60 × %50 = %30 &ge; %25 gerçek faydalanıcı (m.17/A) + FATF R.12</span>
-        </button>
-        <button type="button" class="case-btn" id="caseBtn3" data-case-id="case3">
-          <span class="case-btn-tag" id="caseTag3">VAKA 3 · KRİTİK RİSK (YASAKLI)</span>
-          <span class="case-btn-title" id="caseTitle3">Homoglyph Yaptırım &amp; TBML</span>
-          <span class="case-btn-desc" id="caseDesc3">FATF R.19 Kara Liste + Kiril ikamesi + SWIFT MT103 / pacs.008</span>
-        </button>
-        <button type="button" class="case-btn" id="caseBtn4" data-case-id="case4">
-          <span class="case-btn-tag" id="caseTag4">VAKA 4 · FATCA &amp; OECD CRS</span>
-          <span class="case-btn-title" id="caseTitle4">Pasif NFFE &amp; TIN Neden B</span>
-          <span class="case-btn-desc" id="caseDesc4">ABD göstergeli kontrol eden kişi (F1–F9) + eksik TIN (C1–C6)</span>
-        </button>
-        <button type="button" class="case-btn" id="caseBtnCustom" data-case-id="custom">
-          <span class="case-btn-tag" id="caseTagCustom">ÖZEL KURUM / GİRİŞ</span>
-          <span class="case-btn-title" id="caseTitleCustom">Özel Ortaklık &amp; Tarama</span>
-          <span class="case-btn-desc" id="caseDescCustom">Kendi kurumunuzu, pay ağacınızı ve ödeme metninizi test edin</span>
-        </button>
-      </div>
-    </section>
+    <div class="workbench-split" id="workbenchSplit">
+      <aside class="case-rail" aria-label="Vaka Kuyruğu">
+        <div class="case-rail-head" id="caseRailHead">Vaka Kuyruğu (5)</div>
+        <div class="case-grid" id="caseGrid">
+          <button type="button" class="case-btn case-btn-active" id="caseBtn1" data-case-id="case1">
+            <span class="case-meta-row"><span class="case-btn-tag" id="caseTag1">VAKA 1 · DÜŞÜK RİSK</span><span class="case-status-pill" id="caseStatus1">AÇIK</span></span>
+            <span class="case-btn-title" id="caseTitle1">BIST Halka Açık Üretim A.Ş.</span>
+            <span class="case-btn-desc" id="caseDesc1">Düzenlenmiş piyasa muafiyeti &amp; Wolfsberg NNS mağdur izolasyonu</span>
+          </button>
+          <button type="button" class="case-btn" id="caseBtn2" data-case-id="case2">
+            <span class="case-meta-row"><span class="case-btn-tag" id="caseTag2">VAKA 2 · YÜKSEK RİSK</span><span class="case-status-pill" id="caseStatus2">AÇIK</span></span>
+            <span class="case-btn-title" id="caseTitle2">Katmanlı Dolaylı UBO + PEP</span>
+            <span class="case-btn-desc" id="caseDesc2">%60 × %50 = %30 &ge; %25 gerçek faydalanıcı (m.17/A) + FATF R.12</span>
+          </button>
+          <button type="button" class="case-btn" id="caseBtn3" data-case-id="case3">
+            <span class="case-meta-row"><span class="case-btn-tag" id="caseTag3">VAKA 3 · KRİTİK RİSK</span><span class="case-status-pill" id="caseStatus3">AÇIK</span></span>
+            <span class="case-btn-title" id="caseTitle3">Homoglyph Yaptırım &amp; TBML</span>
+            <span class="case-btn-desc" id="caseDesc3">FATF R.19 Kara Liste + Kiril ikamesi + SWIFT MT103 / pacs.008</span>
+          </button>
+          <button type="button" class="case-btn" id="caseBtn4" data-case-id="case4">
+            <span class="case-meta-row"><span class="case-btn-tag" id="caseTag4">VAKA 4 · FATCA &amp; CRS</span><span class="case-status-pill" id="caseStatus4">AÇIK</span></span>
+            <span class="case-btn-title" id="caseTitle4">Pasif NFFE &amp; TIN Neden B</span>
+            <span class="case-btn-desc" id="caseDesc4">ABD göstergeli kontrol eden kişi (F1–F9) + eksik TIN (C1–C6)</span>
+          </button>
+          <button type="button" class="case-btn" id="caseBtnCustom" data-case-id="custom">
+            <span class="case-meta-row"><span class="case-btn-tag" id="caseTagCustom">ÖZEL KURUM / GİRİŞ</span><span class="case-status-pill" id="caseStatusCustom">AÇIK</span></span>
+            <span class="case-btn-title" id="caseTitleCustom">Özel Ortaklık &amp; Tarama</span>
+            <span class="case-btn-desc" id="caseDescCustom">Kendi kurumunuzu, pay ağacınızı ve ödeme metninizi test edin</span>
+          </button>
+        </div>
+      </aside>
 
-    <section class="verdict-banner verdict-low" id="verdictBanner">
-      <div class="verdict-main">
-        <h2 class="verdict-headline" id="verdictHeadline"></h2>
-        <p class="verdict-summary" id="verdictSummary"></p>
-        <div class="verdict-pills" id="verdictPills"></div>
-      </div>
-      <div class="score-box">
-        <div class="score-num" id="verdictScoreNum">0 / 100</div>
-        <div class="score-cap" id="verdictScoreCap">Deterministik Risk Skoru</div>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="card-head">
-        <div>
-          <h2 class="card-title" id="profileCardTitle">Kurum Profili, Ülke Riski (Ekim 2026 FATF) &amp; FATCA / CRS Beyan Parametreleri</h2>
-          <p class="card-sub" id="profileCardSub">Alanları değiştirerek tüm deterministik motorları gerçek zamanlı güncelleyebilirsiniz.</p>
-        </div>
-        <button type="button" class="btn-primary" id="applyProfileBtn">Profili Uygula &amp; Yeniden Hesapla</button>
-      </div>
-      <div class="form-grid">
-        <div class="field">
-          <label class="field-label" for="entityNameInput" id="lblEntityName">Kurum Unvanı</label>
-          <input type="text" id="entityNameInput" maxlength="140" />
-        </div>
-        <div class="field">
-          <label class="field-label" for="entityCountrySelect" id="lblEntityCountry">Merkez Ülke (FATF Ekim 2026)</label>
-          <select id="entityCountrySelect">
-            <option value="TR">TR — Türkiye (Standart)</option>
-            <option value="DE">DE — Almanya (Standart)</option>
-            <option value="GB">GB — Birleşik Krallık (Standart)</option>
-            <option value="CH">CH — İsviçre (Standart)</option>
-            <option value="US">US — ABD (FATCA Kaynak Ülke)</option>
-            <option value="VG">VG — Britanya Virjin Adaları (FATF Gri Liste)</option>
-            <option value="KW">KW — Kuveyt (FATF Gri Liste)</option>
-            <option value="VN">VN — Vietnam (FATF Gri Liste)</option>
-            <option value="LB">LB — Lübnan (FATF Gri Liste)</option>
-            <option value="IR">IR — İran (FATF Kara Liste · R.19 Karşı Tedbir)</option>
-            <option value="KP">KP — Kuzey Kore (FATF Kara Liste · R.19 Karşı Tedbir)</option>
-            <option value="MM">MM — Myanmar (FATF Kara Liste · EDD)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label class="field-label" for="entityTypeSelect" id="lblEntityType">Tüzel Kişilik / Kurum Türü</label>
-          <select id="entityTypeSelect">
-            <option value="listed_company">Borsaya Kote Halka Açık A.Ş. (BIST / Düzenlenmiş Piyasa)</option>
-            <option value="private_company">Özel Sermaye Şirketi (A.Ş. / Ltd. Şti. / LLC)</option>
-            <option value="passive_nffe">Yatırım / Holding Şirketi (Pasif NFFE / CRS Pasif NFE)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label class="field-label" for="fatcaProfileSelect" id="lblFatcaProfile">FATCA Öz Beyan &amp; ABD Göstergesi</label>
-          <select id="fatcaProfileSelect">
-            <option value="clean_active">Uyumlu — Aktif NFFE / ABD Göstergesi Yok</option>
-            <option value="us_indicia_uncured">Çelişkili (F1/F2/F5) — ABD Göstergeli Kontrol Eden Kişi (Cure Eksik)</option>
-            <option value="misdeclared_active">Çelişkili (F3/F7) — &ge;%50 Pasif Gelire Rağmen Aktif NFFE Beyanı</option>
-            <option value="cured_documented">Belgeli Cure — W-8BEN + CLN / W-9 Doğrulandı</option>
-          </select>
-        </div>
-        <div class="field">
-          <label class="field-label" for="crsProfileSelect" id="lblCrsProfile">OECD CRS &amp; TIN Makullük Durumu</label>
-          <select id="crsProfileSelect">
-            <option value="crs_valid">Uyumlu — Vergi Mukimliği &amp; TIN Formatı Doğrulandı</option>
-            <option value="reason_b_invalid">Hatalı (C2/C5/R10) — TIN Veren Ülkede (DE/TR/GB) Geçersiz Neden Kodu B</option>
-            <option value="missing_cp">Hatalı (C4/C6) — Pasif NFE Kontrol Eden Kişi (CRS801) Beyanı Eksik</option>
-          </select>
-        </div>
-        <div class="field">
-          <label class="inline-check" for="eddThresholdCheckbox">
-            <input type="checkbox" id="eddThresholdCheckbox" />
-            <span id="lblEddThreshold">EDD %10 UBO İzleme Eşiğini Zorla</span>
-          </label>
-        </div>
-      </div>
-    </section>
-
-    <div class="two-col">
-      <section class="card">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title" id="uboCardTitle">1. Çok Katmanlı Dolaylı UBO Hesaplayıcı &amp; SVG Ortaklık Ağacı</h2>
-            <p class="card-sub" id="uboCardSub">Dikey çarpım + yatay toplama ile %25 eşiğini (5549 S.K. m.15 / MASAK Tedbirler Yön. m.17/A) aşan gerçek faydalanıcıları tespit eder.</p>
+      <main class="desk-main" id="deskMain">
+        <section class="verdict-banner verdict-low" id="verdictBanner">
+          <div class="verdict-main">
+            <h2 class="verdict-headline" id="verdictHeadline"></h2>
+            <p class="verdict-summary" id="verdictSummary"></p>
+            <div class="verdict-pills" id="verdictPills"></div>
           </div>
-          <span class="pill pill-info" id="uboThresholdPill">Yasal Eşik: %25</span>
-        </div>
+          <div class="score-box">
+            <div class="score-num" id="verdictScoreNum">0 / 100</div>
+            <div class="score-cap" id="verdictScoreCap">Deterministik Risk Skoru</div>
+            <div class="case-status-pill" id="hitlStatusBadge">AÇIK</div>
+          </div>
+        </section>
 
-        <div class="svg-stage" id="uboSvgMount" aria-label="SVG Ortaklık Ağacı"></div>
-
-        <table aria-label="Hesaplanan Gerçek Faydalanıcı Tablosu">
-          <thead>
-            <tr>
-              <th id="thUboPerson">Gerçek Kişi / Kote Blok</th>
-              <th id="thUboFormula">Zincir Hesabı</th>
-              <th id="thUboEffective">Etkin Pay</th>
-              <th id="thUboStatus">MASAK / FATF Statüsü</th>
-            </tr>
-          </thead>
-          <tbody id="uboResultsBody"></tbody>
-        </table>
-
-        <div class="card-head">
-          <div>
-            <h3 class="card-title" id="addNodeTitle">Ortak Ekle / Pay Yüzdesi Düzenle</h3>
+        <div class="hitl-bar" id="hitlBar" aria-label="Analist Karar & Onay Çubuğu">
+          <span class="hitl-lbl" id="hitlBarLbl">Analist Kararı</span>
+          <input type="text" class="hitl-note-input" id="hitlNoteInput" maxlength="200" placeholder="Kısa karar gerekçesi (SHA-256 zincirine işlenir)..." />
+          <div class="hitl-actions">
+            <button type="button" class="btn-sm hitl-btn-approve" id="hitlApproveBtn">Onayla (CDD)</button>
+            <button type="button" class="btn-sm hitl-btn-edd" id="hitlEddBtn">EDD Talep Et</button>
+            <button type="button" class="btn-sm hitl-btn-block" id="hitlBlockBtn">Reddet / ŞİB Sevk</button>
           </div>
         </div>
 
-        <div class="form-grid">
-          <div class="field">
-            <label class="field-label" for="uboOwnerNameInput" id="lblOwnerName">Ortak Adı / Unvanı</label>
-            <input type="text" id="uboOwnerNameInput" placeholder="Örn: Ahmet Yılmaz / Alfa Holding" maxlength="90" />
-          </div>
-          <div class="field">
-            <label class="field-label" for="uboOwnerTypeSelect" id="lblOwnerType">Ortak Tipi</label>
-            <select id="uboOwnerTypeSelect">
-              <option value="person">Gerçek Kişi (Natural Person)</option>
-              <option value="holding">Ara Holding / Tüzel Kişi</option>
-              <option value="free_float">Borsa Halka Açık Dağınık Pay</option>
-            </select>
-          </div>
-          <div class="field">
-            <label class="field-label" for="uboParentSelect" id="lblOwnerParent">Hangi Şirketin Ortağı?</label>
-            <select id="uboParentSelect"></select>
-          </div>
-          <div class="field">
-            <label class="field-label" for="uboSharePctInput" id="lblOwnerPct">Pay Oranı (%)</label>
-            <input type="number" id="uboSharePctInput" min="1" max="100" step="0.5" value="30" />
-          </div>
-          <div class="field">
-            <label class="field-label" for="uboCountryInput" id="lblOwnerCountry">Ülke (ISO-2)</label>
-            <input type="text" id="uboCountryInput" maxlength="2" value="TR" />
-          </div>
-          <div class="field">
-            <label class="inline-check" for="uboPepCheckbox">
-              <input type="checkbox" id="uboPepCheckbox" />
-              <span id="lblOwnerPep">PEP (FATF R.12)</span>
-            </label>
-          </div>
-        </div>
-        <div class="btn-row">
-          <button type="button" class="btn-primary" id="addUboNodeBtn">+ Ortak Ekle</button>
+        <nav class="desk-tabs" id="deskTabs" role="tablist" aria-label="İnceleme Masası Sekmeleri">
+          <button type="button" class="desk-tab active" id="tabBtnUbo" data-desk-tab="ubo" role="tab" aria-selected="true">1 · Ortaklık &amp; UBO</button>
+          <button type="button" class="desk-tab" id="tabBtnScreen" data-desk-tab="screen" role="tab" aria-selected="false">2 · Yaptırım &amp; Tarama</button>
+          <button type="button" class="desk-tab" id="tabBtnDocs" data-desk-tab="docs" role="tab" aria-selected="false">3 · Profil, FATCA/CRS &amp; Belgeler</button>
+          <button type="button" class="desk-tab" id="tabBtnAudit" data-desk-tab="audit" role="tab" aria-selected="false">4 · Denetim &amp; Karar Özeti</button>
+        </nav>
+
+        <div class="desk-panel active" id="deskPanelUbo" data-desk-panel="ubo">
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="uboCardTitle">1. Çok Katmanlı Dolaylı UBO Hesaplayıcı &amp; SVG Ortaklık Ağacı</h2>
+                <p class="card-sub" id="uboCardSub">Dikey çarpım + yatay toplama ile %25 eşiğini (5549 S.K. m.15 / MASAK Tedbirler Yön. m.17/A) aşan gerçek faydalanıcıları tespit eder.</p>
+              </div>
+              <div class="ubo-export-row">
+                <span class="pill pill-info" id="uboThresholdPill">Yasal Eşik: %25</span>
+                <button type="button" class="btn-sm" id="exportUboSvgBtn">SVG İndir</button>
+                <button type="button" class="btn-sm" id="exportBodsJsonBtn">BODS v0.4 JSON</button>
+              </div>
+            </div>
+
+            <div class="svg-stage" id="uboSvgMount" aria-label="SVG Ortaklık Ağacı"></div>
+
+            <table aria-label="Hesaplanan Gerçek Faydalanıcı Tablosu">
+              <thead>
+                <tr>
+                  <th id="thUboPerson">Gerçek Kişi / Kote Blok</th>
+                  <th id="thUboFormula">Zincir Hesabı</th>
+                  <th id="thUboEffective">Etkin Pay</th>
+                  <th id="thUboStatus">MASAK / FATF Statüsü</th>
+                </tr>
+              </thead>
+              <tbody id="uboResultsBody"></tbody>
+            </table>
+
+            <details class="inline-editor" id="uboEditorDetails">
+              <summary id="addNodeTitle">Ortak Ekle / Pay Yüzdesi Düzenle</summary>
+              <div class="inline-editor-body">
+                <div class="form-grid">
+                  <div class="field">
+                    <label class="field-label" for="uboOwnerNameInput" id="lblOwnerName">Ortak Adı / Unvanı</label>
+                    <input type="text" id="uboOwnerNameInput" placeholder="Örn: Ahmet Yılmaz / Alfa Holding" maxlength="90" />
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="uboOwnerTypeSelect" id="lblOwnerType">Ortak Tipi</label>
+                    <select id="uboOwnerTypeSelect">
+                      <option value="person">Gerçek Kişi (Natural Person)</option>
+                      <option value="holding">Ara Holding / Tüzel Kişi</option>
+                      <option value="free_float">Borsa Halka Açık Dağınık Pay</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="uboParentSelect" id="lblOwnerParent">Hangi Şirketin Ortağı?</label>
+                    <select id="uboParentSelect"></select>
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="uboSharePctInput" id="lblOwnerPct">Pay Oranı (%)</label>
+                    <input type="number" id="uboSharePctInput" min="1" max="100" step="0.5" value="30" />
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="uboCountryInput" id="lblOwnerCountry">Ülke (ISO-2)</label>
+                    <input type="text" id="uboCountryInput" maxlength="2" value="TR" />
+                  </div>
+                  <div class="field">
+                    <label class="inline-check" for="uboPepCheckbox">
+                      <input type="checkbox" id="uboPepCheckbox" />
+                      <span id="lblOwnerPep">PEP (FATF R.12)</span>
+                    </label>
+                  </div>
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn-primary" id="addUboNodeBtn">+ Ortak Ekle</button>
+                </div>
+                <div class="node-list" id="uboNodesList"></div>
+              </div>
+            </details>
+          </section>
         </div>
 
-        <div class="node-list" id="uboNodesList"></div>
-      </section>
+        <div class="desk-panel" id="deskPanelScreen" data-desk-panel="screen">
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="screenCardTitle">2. Homoglyph / Fonetik Yaptırım, SWIFT TBML &amp; Wolfsberg NNS Simülatörü</h2>
+                <p class="card-sub" id="screenCardSub">Kiril/Yunan harf ikamesini yakalar; mağdur/tanık haberlerini Wolfsberg NNS kuralıyla skordan izole eder.</p>
+              </div>
+            </div>
 
-      <section class="card">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title" id="screenCardTitle">2. Homoglyph / Fonetik Yaptırım, SWIFT TBML &amp; Wolfsberg NNS Simülatörü</h2>
-            <p class="card-sub" id="screenCardSub">Kiril/Yunan harf ikamesini yakalar; mağdur/tanık haberlerini Wolfsberg NNS kuralıyla skordan izole eder.</p>
-          </div>
-        </div>
+            <div class="watchman-box" id="watchmanExplainBox" aria-label="Eşleşme Skoru ve Açıklama">
+              <div class="watchman-head">
+                <span class="watchman-score" id="watchmanScoreText">Eşleşme Güveni: %0</span>
+                <span class="case-status-pill" id="triageStatusBadge">İNCELEME BEKLİYOR</span>
+              </div>
+              <progress class="watchman-progress" id="watchmanMeterFill" max="100" value="0"></progress>
+              <div class="watchman-meta" id="watchmanMetaText"></div>
+              <div class="triage-row">
+                <button type="button" class="btn-sm" id="triageFpBtn">Yanlış Pozitif İşaretle</button>
+                <button type="button" class="btn-sm hitl-btn-block" id="triageConfirmBtn">Eşleşmeyi Teyit Et</button>
+              </div>
+            </div>
 
-        <div class="btn-row">
-          <button type="button" class="btn-sm" id="presetHomoglyphBtn">Test: Kiril Homoglyph Kaçınma</button>
-          <button type="button" class="btn-sm" id="presetWolfsbergFpBtn">Test: Wolfsberg Mağdur (FP-THR)</button>
-          <button type="button" class="btn-sm" id="presetTrueCrimeBtn">Test: Gerçek Mali Suç (TP-ESC)</button>
-        </div>
+            <div class="btn-row">
+              <button type="button" class="btn-sm" id="presetHomoglyphBtn">Test: Kiril Homoglyph Kaçınma</button>
+              <button type="button" class="btn-sm" id="presetWolfsbergFpBtn">Test: Wolfsberg Mağdur (FP-THR)</button>
+              <button type="button" class="btn-sm" id="presetTrueCrimeBtn">Test: Gerçek Mali Suç (TP-ESC)</button>
+            </div>
 
-        <div class="field">
-          <label class="field-label" for="sanctionsQueryInput" id="lblSanctionsQuery">Taranacak Kurum / Karşı Taraf / Gemi Adı</label>
-          <input type="text" id="sanctionsQueryInput" maxlength="160" />
-        </div>
-        <div class="field">
-          <label class="field-label" for="swiftNarrativeInput" id="lblSwiftNarrative">SWIFT MT103 (Alan 50K/59/70) / ISO 20022 pacs.008 Ödeme Açıklaması</label>
-          <textarea id="swiftNarrativeInput" maxlength="400"></textarea>
-        </div>
-        <div class="field">
-          <label class="field-label" for="adverseMediaInput" id="lblAdverseMedia">Olumsuz Medya (Adverse Media) Başlığı — Wolfsberg NNS Rol Analizi</label>
-          <textarea id="adverseMediaInput" maxlength="400"></textarea>
-        </div>
-        <div class="btn-row">
-          <button type="button" class="btn-primary" id="runScreeningBtn">Deterministik Taramayı Çalıştır</button>
-        </div>
+            <div class="field">
+              <label class="field-label" for="sanctionsQueryInput" id="lblSanctionsQuery">Taranacak Kurum / Karşı Taraf / Gemi Adı</label>
+              <input type="text" id="sanctionsQueryInput" maxlength="160" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="swiftNarrativeInput" id="lblSwiftNarrative">SWIFT MT103 (Alan 50K/59/70) / ISO 20022 pacs.008 Ödeme Açıklaması</label>
+              <textarea id="swiftNarrativeInput" maxlength="400"></textarea>
+            </div>
+            <div class="field">
+              <label class="field-label" for="adverseMediaInput" id="lblAdverseMedia">Olumsuz Medya (Adverse Media) Başlığı — Wolfsberg NNS Rol Analizi</label>
+              <textarea id="adverseMediaInput" maxlength="400"></textarea>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn-primary" id="runScreeningBtn">Deterministik Taramayı Çalıştır</button>
+            </div>
 
-        <div id="homoglyphResultBox" class="result-panel"></div>
-        <div id="swiftResultBox" class="result-panel"></div>
-        <div id="wolfsbergResultBox" class="result-panel"></div>
-        <div id="fatcaCrsResultBox" class="result-panel"></div>
-      </section>
-    </div>
-
-    <div class="two-col">
-      <section class="card">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title" id="docsCardTitle">3. 5549 S.K. / MASAK &amp; Ekim 2026 FATF Zorunlu Belge Kontrol Listesi (trRef Dayanaklı)</h2>
-            <p class="card-sub" id="docsCardSub">Aktif vaka tetikleyicilerine göre zorunlu belgeleri üretir; her işaretleme SHA-256 denetim zincirine kaydedilir.</p>
-          </div>
-          <div class="progress-wrap">
-            <progress id="docProgressMeter" max="100" value="0"></progress>
-            <span class="pill pill-ok" id="docProgressLabel">0 / 0</span>
-          </div>
-        </div>
-        <div class="checklist" id="docChecklistContainer"></div>
-      </section>
-
-      <section class="card">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title" id="auditCardTitle">4. SHA-256 Hash-Zincirli Denetim Kaydı &amp; Uyum Komitesi Karar Özeti</h2>
-            <p class="card-sub" id="auditCardSub">Değiştirilemez prevHash → hash zinciri ve tek tıkla Markdown / JSON komite özeti.</p>
-          </div>
-          <span class="pill pill-ok" id="auditChainStatusBadge">ZİNCİR SAĞLAM ✓</span>
+            <div id="homoglyphResultBox" class="result-panel"></div>
+            <div id="swiftResultBox" class="result-panel"></div>
+            <div id="wolfsbergResultBox" class="result-panel"></div>
+            <div id="fatcaCrsResultBox" class="result-panel"></div>
+          </section>
         </div>
 
-        <div class="btn-row">
-          <button type="button" class="btn-sm" id="verifyAuditBtn">SHA-256 Zincirini Doğrula</button>
-          <button type="button" class="btn-sm btn-danger" id="tamperAuditBtn">Müdahale Simüle Et (Tamper)</button>
+        <div class="desk-panel" id="deskPanelDocs" data-desk-panel="docs">
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="docsCardTitle">3. 5549 S.K. / MASAK &amp; Ekim 2026 FATF Zorunlu Belge Kontrol Listesi (trRef Dayanaklı)</h2>
+                <p class="card-sub" id="docsCardSub">Aktif vaka tetikleyicilerine göre zorunlu belgeleri üretir; her işaretleme SHA-256 denetim zincirine kaydedilir.</p>
+              </div>
+              <div class="progress-wrap">
+                <progress id="docProgressMeter" max="100" value="0"></progress>
+                <span class="pill pill-ok" id="docProgressLabel">0 / 0</span>
+              </div>
+            </div>
+            <div class="checklist" id="docChecklistContainer"></div>
+
+            <div class="docs-profile-divider">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title" id="profileCardTitle">Kurum Profili, Ülke Riski (Ekim 2026 FATF) &amp; FATCA / CRS Beyan Parametreleri</h2>
+                  <p class="card-sub" id="profileCardSub">Alanları değiştirerek tüm deterministik motorları gerçek zamanlı güncelleyebilirsiniz.</p>
+                </div>
+                <button type="button" class="btn-primary" id="applyProfileBtn">Profili Uygula &amp; Yeniden Hesapla</button>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label class="field-label" for="entityNameInput" id="lblEntityName">Kurum Unvanı</label>
+                  <input type="text" id="entityNameInput" maxlength="140" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="entityCountrySelect" id="lblEntityCountry">Merkez Ülke (FATF Ekim 2026)</label>
+                  <select id="entityCountrySelect">
+                    <option value="TR">TR — Türkiye (Standart)</option>
+                    <option value="DE">DE — Almanya (Standart)</option>
+                    <option value="GB">GB — Birleşik Krallık (Standart)</option>
+                    <option value="CH">CH — İsviçre (Standart)</option>
+                    <option value="US">US — ABD (FATCA Kaynak Ülke)</option>
+                    <option value="VG">VG — Britanya Virjin Adaları (FATF Gri Liste)</option>
+                    <option value="KW">KW — Kuveyt (FATF Gri Liste)</option>
+                    <option value="VN">VN — Vietnam (FATF Gri Liste)</option>
+                    <option value="LB">LB — Lübnan (FATF Gri Liste)</option>
+                    <option value="IR">IR — İran (FATF Kara Liste · R.19 Karşı Tedbir)</option>
+                    <option value="KP">KP — Kuzey Kore (FATF Kara Liste · R.19 Karşı Tedbir)</option>
+                    <option value="MM">MM — Myanmar (FATF Kara Liste · EDD)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="entityTypeSelect" id="lblEntityType">Tüzel Kişilik / Kurum Türü</label>
+                  <select id="entityTypeSelect">
+                    <option value="listed_company">Borsaya Kote Halka Açık A.Ş. (BIST / Düzenlenmiş Piyasa)</option>
+                    <option value="private_company">Özel Sermaye Şirketi (A.Ş. / Ltd. Şti. / LLC)</option>
+                    <option value="passive_nffe">Yatırım / Holding Şirketi (Pasif NFFE / CRS Pasif NFE)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="fatcaProfileSelect" id="lblFatcaProfile">FATCA Öz Beyan &amp; ABD Göstergesi</label>
+                  <select id="fatcaProfileSelect">
+                    <option value="clean_active">Uyumlu — Aktif NFFE / ABD Göstergesi Yok</option>
+                    <option value="us_indicia_uncured">Çelişkili (F1/F2/F5) — ABD Göstergeli Kontrol Eden Kişi (Cure Eksik)</option>
+                    <option value="misdeclared_active">Çelişkili (F3/F7) — &ge;%50 Pasif Gelire Rağmen Aktif NFFE Beyanı</option>
+                    <option value="cured_documented">Belgeli Cure — W-8BEN + CLN / W-9 Doğrulandı</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="crsProfileSelect" id="lblCrsProfile">OECD CRS &amp; TIN Makullük Durumu</label>
+                  <select id="crsProfileSelect">
+                    <option value="crs_valid">Uyumlu — Vergi Mukimliği &amp; TIN Formatı Doğrulandı</option>
+                    <option value="reason_b_invalid">Hatalı (C2/C5/R10) — TIN Veren Ülkede (DE/TR/GB) Geçersiz Neden Kodu B</option>
+                    <option value="missing_cp">Hatalı (C4/C6) — Pasif NFE Kontrol Eden Kişi (CRS801) Beyanı Eksik</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="inline-check" for="eddThresholdCheckbox">
+                    <input type="checkbox" id="eddThresholdCheckbox" />
+                    <span id="lblEddThreshold">EDD %10 UBO İzleme Eşiğini Zorla</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </section>
         </div>
 
-        <div class="audit-list" id="auditLogList" aria-label="SHA-256 Denetim Kaydı Listesi"></div>
+        <div class="desk-panel" id="deskPanelAudit" data-desk-panel="audit">
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="auditCardTitle">4. SHA-256 Hash-Zincirli Denetim Kaydı &amp; Uyum Komitesi Karar Özeti</h2>
+                <p class="card-sub" id="auditCardSub">Değiştirilemez prevHash → hash zinciri ve tek tıkla Markdown / JSON komite özeti.</p>
+              </div>
+              <span class="pill pill-ok" id="auditChainStatusBadge">ZİNCİR SAĞLAM ✓</span>
+            </div>
 
-        <div class="card-head">
-          <div>
-            <h3 class="card-title" id="memoCardTitle">Uyum Komitesi / MLRO Karar Özeti</h3>
-          </div>
-          <div class="btn-row">
-            <button type="button" class="btn-sm btn-primary" id="memoViewMdBtn">Markdown</button>
-            <button type="button" class="btn-sm" id="memoViewJsonBtn">JSON</button>
-            <button type="button" class="btn-sm" id="copyMemoBtn">Kopyala</button>
-            <button type="button" class="btn-sm" id="downloadMemoBtn">İndir</button>
-            <span class="pill" id="copyStatusMsg">Hazır</span>
-          </div>
+            <div class="btn-row">
+              <button type="button" class="btn-sm" id="verifyAuditBtn">SHA-256 Zincirini Doğrula</button>
+              <button type="button" class="btn-sm btn-danger" id="tamperAuditBtn">Müdahale Simüle Et (Tamper)</button>
+            </div>
+
+            <div class="audit-list" id="auditLogList" aria-label="SHA-256 Denetim Kaydı Listesi"></div>
+
+            <div class="audit-split-divider">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title" id="memoCardTitle">Uyum Komitesi / MLRO Karar Özeti</h3>
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn-sm btn-primary" id="memoViewMdBtn">Markdown</button>
+                  <button type="button" class="btn-sm" id="memoViewJsonBtn">JSON</button>
+                  <button type="button" class="btn-sm" id="copyMemoBtn">Kopyala</button>
+                  <button type="button" class="btn-sm" id="downloadMemoBtn">İndir</button>
+                  <span class="pill" id="copyStatusMsg">Hazır</span>
+                </div>
+              </div>
+              <pre class="memo-pre" id="committeeMemoPre"></pre>
+            </div>
+          </section>
         </div>
-        <pre class="memo-pre" id="committeeMemoPre"></pre>
-      </section>
+      </main>
     </div>
 
     <footer class="footer">
-      <div id="footerLeft">TEPEGÖZ Workbench v7.0 · Sıfır Dış Bağımlılık · Yerel-Öncelikli Uyum Mimarisi</div>
-      <div id="footerRight">Hukuki görüş veya resmi MASAK ŞİB bildirimi yerine geçmez; teknik ön kontrol aracısıdır.</div>
+      <div id="footerLeft">TEPEGÖZ Açık Araç Seti v7.0 · Sıfır Dış Bağımlılık · Tarayıcı İçi Uyum Mimarisi</div>
+      <div id="footerRight">Hukuki görüş veya resmi MASAK ŞİB bildirimi yerine geçmez; teknik ön kontrol aracıdır.</div>
     </footer>
   </div>
 
@@ -1490,8 +1722,8 @@ html, body { max-width: 100%; overflow-x: clip; }
           memoCardTitle: "Uyum Komitesi / MLRO Karar Özeti",
           copyBtn: "Kopyala",
           downloadBtn: "İndir",
-          footerLeft: "TEPEGÖZ Workbench v7.0 · Sıfır Dış Bağımlılık · Yerel-Öncelikli Uyum Mimarisi",
-          footerRight: "Hukuki görüş veya resmi MASAK ŞİB bildirimi yerine geçmez; teknik ön kontrol aracısıdır."
+          footerLeft: "TEPEGÖZ Açık Araç Seti v7.0 · Sıfır Dış Bağımlılık · Tarayıcı İçi Uyum Mimarisi",
+          footerRight: "Hukuki görüş veya resmi MASAK ŞİB bildirimi yerine geçmez; teknik ön kontrol aracıdır."
         },
         en: {
           brandTitle: "TEPEGÖZ Open Compliance Kit",
@@ -1557,7 +1789,7 @@ html, body { max-width: 100%; overflow-x: clip; }
           memoCardTitle: "Compliance Committee / MLRO Decision Summary",
           copyBtn: "Copy",
           downloadBtn: "Download",
-          footerLeft: "TEPEGÖZ Workbench v7.0 · Zero External Dependencies · Local-First Compliance Architecture",
+          footerLeft: "TEPEGÖZ Open Compliance Kit v7.0 · Zero External Dependencies · In-Browser Architecture",
           footerRight: "Technical pre-check support only; does not constitute legal opinion or an official MASAK STR filing."
         }
       };
@@ -1655,6 +1887,9 @@ html, body { max-width: 100%; overflow-x: clip; }
       var state = {
         lang: (function () { try { var q = new URLSearchParams(window.location.search).get("lang"); if (q && (q.toLowerCase() === "en" || q.toLowerCase() === "tr")) return q.toLowerCase(); return (typeof navigator !== "undefined" && navigator.language && !navigator.language.toLowerCase().startsWith("tr")) ? "en" : "tr"; } catch (_) { return "tr"; } })(),
         activeCaseId: "case1",
+        activeDeskTab: "ubo",
+        dispositions: {},
+        triageByCase: {},
         entityName: "",
         country: "TR",
         entityType: "listed_company",
@@ -1673,6 +1908,18 @@ html, body { max-width: 100%; overflow-x: clip; }
         webCryptoVerified: false,
         lastComputed: null
       };
+
+      function truncLabel(str, maxLen) {
+        var s = String(str || "");
+        return s.length > maxLen ? s.slice(0, maxLen - 1).trimEnd() + "\u2026" : s;
+      }
+
+      function dispMeta(statusCode, tr) {
+        if (statusCode === "APPROVED") return { cls: "case-status-pill st-approved", lbl: tr ? "ONAYLANDI" : "APPROVED" };
+        if (statusCode === "EDD_REQUIRED") return { cls: "case-status-pill st-edd", lbl: tr ? "EDD TALEBİ" : "EDD REQ" };
+        if (statusCode === "BLOCKED_SAR") return { cls: "case-status-pill st-blocked", lbl: tr ? "REDDEDİLDİ / ŞİB" : "BLOCKED / STR" };
+        return { cls: "case-status-pill", lbl: tr ? "AÇIK" : "OPEN" };
+      }
 
       function $(id) {
         return document.getElementById(id);
@@ -1728,6 +1975,7 @@ html, body { max-width: 100%; overflow-x: clip; }
       }
 
       function verifyAuditChain(entries) {
+        if (!Array.isArray(entries)) return { ok: false, brokenAt: 0 };
         for (var i = 0; i < entries.length; i++) {
           var e = entries[i];
           if (i > 0) {
@@ -2337,27 +2585,28 @@ html, body { max-width: 100%; overflow-x: clip; }
           }
 
           var rectClass2 = isUbo2 ? "svg-node-ubo" : (n2.kind === "holding" ? "svg-node-holding" : "svg-node-person");
-          svg.appendChild(svgEl("rect", { x: x2, y: y2, width: 204, height: 50, rx: 8, class: rectClass2 }));
-          var title2 = svgEl("text", { x: x2 + 10, y: y2 + 19, class: "svg-text-title" });
-          title2.textContent = n2.name.slice(0, 25);
+          var rx2 = n2.kind === "holding" ? 2 : 25;
+          svg.appendChild(svgEl("rect", { x: x2, y: y2, width: 204, height: 50, rx: rx2, ry: rx2, class: rectClass2 }));
+          var title2 = svgEl("text", { x: x2 + 12, y: y2 + 19, class: "svg-text-title" });
+          title2.textContent = truncLabel(n2.name, 25);
           svg.appendChild(title2);
 
           var effVal2 = rowInfo2 ? rowInfo2.effectivePct + "%" : n2.pct + "%";
-          var sub2 = svgEl("text", { x: x2 + 10, y: y2 + 36, class: isUbo2 ? "svg-text-badge" : "svg-text-sub" });
+          var sub2 = svgEl("text", { x: x2 + 12, y: y2 + 36, class: isUbo2 ? "svg-text-badge" : "svg-text-sub" });
           sub2.textContent = (isUbo2 ? "UBO " : "") + effVal2 + (n2.pep ? " · PEP" : "") + " [" + n2.country + "]";
           svg.appendChild(sub2);
         }
 
-        // Draw Target Node
-        svg.appendChild(svgEl("rect", { x: targetX, y: targetY, width: targetW, height: targetH, rx: 9, class: "svg-node-target" }));
+        // Draw Target Node (BOVS Legal Entity: crisp 2px corners)
+        svg.appendChild(svgEl("rect", { x: targetX, y: targetY, width: targetW, height: targetH, rx: 2, ry: 2, class: "svg-node-target" }));
         var tLabel = svgEl("text", { x: targetX + 10, y: targetY + 22, class: "svg-text-title" });
-        tLabel.textContent = state.entityName.slice(0, 24);
+        tLabel.textContent = truncLabel(state.entityName, 24);
         svg.appendChild(tLabel);
         var tSub = svgEl("text", { x: targetX + 10, y: targetY + 40, class: "svg-text-sub" });
         tSub.textContent = (state.lang === "tr" ? "HEDEF KURUM · " : "TARGET · ") + state.country;
         svg.appendChild(tSub);
 
-        // Draw Layer 1 Nodes
+        // Draw Layer 1 Nodes (BOVS: capsule for persons, crisp 2px rect for holdings)
         var l1Ids = Object.keys(l1Positions);
         for (var k = 0; k < l1Ids.length; k++) {
           var pos = l1Positions[l1Ids[k]];
@@ -2366,11 +2615,12 @@ html, body { max-width: 100%; overflow-x: clip; }
           var isUbo1 = Boolean(rInfo && rInfo.isStatutoryUbo);
           var isExempt1 = Boolean(rInfo && rInfo.isExemptFloat);
           var cls1 = isExempt1 ? "svg-node-exempt" : (isUbo1 ? "svg-node-ubo" : (n.kind === "holding" ? "svg-node-holding" : "svg-node-person"));
-          svg.appendChild(svgEl("rect", { x: pos.x, y: pos.y, width: pos.w, height: pos.h, rx: 8, class: cls1 }));
-          var tt1 = svgEl("text", { x: pos.x + 10, y: pos.y + 19, class: "svg-text-title" });
-          tt1.textContent = n.name.slice(0, 24);
+          var rx1 = n.kind === "holding" ? 2 : 25;
+          svg.appendChild(svgEl("rect", { x: pos.x, y: pos.y, width: pos.w, height: pos.h, rx: rx1, ry: rx1, class: cls1 }));
+          var tt1 = svgEl("text", { x: pos.x + 12, y: pos.y + 19, class: "svg-text-title" });
+          tt1.textContent = truncLabel(n.name, 24);
           svg.appendChild(tt1);
-          var ts1 = svgEl("text", { x: pos.x + 10, y: pos.y + 36, class: isUbo1 ? "svg-text-badge" : "svg-text-sub" });
+          var ts1 = svgEl("text", { x: pos.x + 12, y: pos.y + 36, class: isUbo1 ? "svg-text-badge" : "svg-text-sub" });
           var kindTag = n.kind === "holding" ? (state.lang === "tr" ? "HOLDİNG" : "HOLDING") : (isExempt1 ? "BIST EXEMPT" : (isUbo1 ? "UBO" : "OWNER"));
           ts1.textContent = kindTag + " · " + n.pct + "%" + (n.pep ? " · PEP" : "") + " [" + n.country + "]";
           svg.appendChild(ts1);
@@ -2379,11 +2629,130 @@ html, body { max-width: 100%; overflow-x: clip; }
         mount.appendChild(svg);
       }
 
+      function slugifyName(s) {
+        return String(s || "entity").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 36) || "entity";
+      }
+
+      function triggerDownload(filename, content, mime) {
+        try {
+          var blob = new Blob([content], { type: mime });
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement("a");
+          link.href = url;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 250);
+          return true;
+        } catch (_e) {
+          return false;
+        }
+      }
+
+      function buildBodsV04Statements(res) {
+        var nowDate = new Date().toISOString().slice(0, 10);
+        var targetId = "ent-" + slugifyName(state.entityName);
+        var stmts = [{
+          statementId: targetId + "-stmt",
+          recordId: targetId,
+          recordType: "entity",
+          declarationSubject: targetId,
+          statementDate: nowDate,
+          publicationDetails: { bodsVersion: "0.4", publisher: { name: "TEPEGOZ Open Compliance Kit" } },
+          recordDetails: { isComponent: false, entityType: { type: "registeredEntity" }, name: state.entityName, jurisdiction: { code: state.country } }
+        }];
+        var rowByName = {};
+        for (var r = 0; r < res.ubo.rows.length; r++) rowByName[res.ubo.rows[r].name.toLowerCase()] = res.ubo.rows[r];
+        for (var i = 0; i < state.nodes.length; i++) {
+          var n = state.nodes[i];
+          var isEntity = n.kind === "holding";
+          var recId = (isEntity ? "ent-" : "per-") + n.id;
+          var rInfo = rowByName[n.name.toLowerCase()];
+          stmts.push({
+            statementId: recId + "-stmt",
+            recordId: recId,
+            recordType: isEntity ? "entity" : "person",
+            declarationSubject: targetId,
+            statementDate: nowDate,
+            recordDetails: isEntity
+              ? { isComponent: false, name: n.name, jurisdiction: { code: n.country } }
+              : { isComponent: false, personType: "knownPerson", names: [{ fullName: n.name }], nationalities: [{ code: n.country }], politicalExposure: { status: n.pep ? "isPep" : "isNotPep" } }
+          });
+          var subjectId = n.parentId === "TARGET" ? targetId : ("ent-" + n.parentId);
+          stmts.push({
+            statementId: "rel-" + n.id + "-stmt",
+            recordId: "rel-" + n.id,
+            recordType: "relationship",
+            declarationSubject: targetId,
+            statementDate: nowDate,
+            recordDetails: {
+              subject: subjectId,
+              interestedParty: recId,
+              interests: [{
+                type: "shareholding",
+                directOrIndirect: n.parentId === "TARGET" ? "direct" : "indirect",
+                beneficialOwnershipOrControl: Boolean(rInfo && rInfo.isStatutoryUbo),
+                share: { exact: Number(n.pct) }
+              }]
+            }
+          });
+        }
+        return stmts;
+      }
+
       function renderAll() {
         var tr = state.lang === "tr";
         var t = I18N[state.lang];
         document.documentElement.setAttribute("lang", state.lang);
         document.documentElement.setAttribute("data-sandbox-lang", state.lang);
+        document.title = t.brandTitle + (tr ? " — Tarayıcı İçi Kurumsal Uyum Hesaplayıcıları" : " — In-Browser Corporate Compliance Calculators");
+
+        $("caseRailHead").textContent = tr ? "Vaka Kuyruğu (5)" : "Case Queue (5)";
+        $("hitlBarLbl").textContent = tr ? "Analist Kararı" : "Analyst Disposition";
+        $("hitlNoteInput").placeholder = tr ? "Kısa karar gerekçesi (SHA-256 zincirine işlenir)..." : "Short rationale (sealed in SHA-256 audit chain)...";
+        $("hitlApproveBtn").textContent = tr ? "Onayla (CDD)" : "Approve (CDD)";
+        $("hitlEddBtn").textContent = tr ? "EDD Talep Et" : "Request EDD";
+        $("hitlBlockBtn").textContent = tr ? "Reddet / ŞİB Sevk" : "Reject / Escalate STR";
+        $("tabBtnUbo").textContent = tr ? "1 · Ortaklık & UBO" : "1 · Ownership & UBO";
+        $("tabBtnScreen").textContent = tr ? "2 · Yaptırım & Tarama" : "2 · Sanctions & Screening";
+        $("tabBtnDocs").textContent = tr ? "3 · Profil, FATCA/CRS & Belgeler" : "3 · Profile, FATCA/CRS & Docs";
+        $("tabBtnAudit").textContent = tr ? "4 · Denetim & Karar Özeti" : "4 · Audit Chain & Memo";
+        $("exportUboSvgBtn").textContent = tr ? "SVG İndir" : "Download SVG";
+        $("exportBodsJsonBtn").textContent = "BODS v0.4 JSON";
+        $("triageFpBtn").textContent = tr ? "Yanlış Pozitif İşaretle" : "Mark False Positive";
+        $("triageConfirmBtn").textContent = tr ? "Eşleşmeyi Teyit Et" : "Confirm Match";
+        if ($("copyStatusMsg").textContent === "Hazır" || $("copyStatusMsg").textContent === "Ready") {
+          $("copyStatusMsg").textContent = tr ? "Hazır" : "Ready";
+        }
+
+        // Sync Desk Tabs
+        var tabKeys = ["ubo", "screen", "docs", "audit"];
+        var tabBtnIds = { ubo: "tabBtnUbo", screen: "tabBtnScreen", docs: "tabBtnDocs", audit: "tabBtnAudit" };
+        var panelIds = { ubo: "deskPanelUbo", screen: "deskPanelScreen", docs: "deskPanelDocs", audit: "deskPanelAudit" };
+        for (var ti = 0; ti < tabKeys.length; ti++) {
+          var tk = tabKeys[ti];
+          var isAct = state.activeDeskTab === tk;
+          $(tabBtnIds[tk]).className = isAct ? "desk-tab active" : "desk-tab";
+          $(tabBtnIds[tk]).setAttribute("aria-selected", isAct ? "true" : "false");
+          $(panelIds[tk]).className = isAct ? "desk-panel active" : "desk-panel";
+        }
+
+        // Sync Live Queue Disposition Badges
+        var qMap = { case1: "caseStatus1", case2: "caseStatus2", case3: "caseStatus3", case4: "caseStatus4", custom: "caseStatusCustom" };
+        var qKeys = Object.keys(qMap);
+        for (var qi = 0; qi < qKeys.length; qi++) {
+          var qk = qKeys[qi];
+          var qd = state.dispositions[qk];
+          var dm = dispMeta(qd ? qd.status : "OPEN", tr);
+          $(qMap[qk]).className = dm.cls;
+          $(qMap[qk]).textContent = dm.lbl;
+        }
+        var curDisp = state.dispositions[state.activeCaseId];
+        var curDm = dispMeta(curDisp ? curDisp.status : "OPEN", tr);
+        $("hitlStatusBadge").className = curDm.cls;
+        $("hitlStatusBadge").textContent = curDm.lbl;
+        $("hitlNoteInput").value = curDisp && curDisp.note ? curDisp.note : "";
 
         $("brandTitle").textContent = t.brandTitle;
         $("brandSub").textContent = t.brandSub;
@@ -2609,6 +2978,34 @@ html, body { max-width: 100%; overflow-x: clip; }
           })(state.nodes[nl]);
         }
 
+        // Engine 2 Match Score & Explainability Header (Watchman / Yente pattern)
+        var wmBox = $("watchmanExplainBox");
+        var wmConf = res.sanctionsRes.matchedEntry
+          ? Math.max(0, Math.min(100, Number(res.sanctionsRes.matchConfidencePct) || 90))
+          : (res.sanctionsRes.homoglyphDetected ? 85 : (res.swiftFlags.length > 0 ? 70 : (res.wolfsbergRes.autoDiscounted ? 0 : 75)));
+        wmBox.className = wmConf >= 80 ? "watchman-box is-hit" : "watchman-box";
+        $("watchmanScoreText").textContent = (tr ? "Eşleşme Güveni: %" : "Match Confidence: ") + wmConf;
+        var wmFill = $("watchmanMeterFill");
+        wmFill.className = wmConf >= 80 ? "watchman-progress fill-bad" : (wmConf >= 40 ? "watchman-progress fill-warn" : "watchman-progress");
+        wmFill.value = wmConf;
+        $("watchmanMetaText").textContent =
+          (tr ? "İskelet: " : "Skeleton: ") + (res.sanctionsRes.normalized || "-") +
+          " · " + (tr ? "Fonetik: " : "Phonetic: ") + (res.sanctionsRes.phoneticKey || "-") +
+          " · " + (tr ? "SWIFT Bayrak: " : "SWIFT Flags: ") + res.swiftFlags.length +
+          " · Wolfsberg: " + res.wolfsbergRes.dispositionCode;
+        var curTri = state.triageByCase[state.activeCaseId];
+        var triBadge = $("triageStatusBadge");
+        if (curTri === "FALSE_POSITIVE") {
+          triBadge.className = "case-status-pill st-approved";
+          triBadge.textContent = tr ? "YANLIŞ POZİTİF" : "FALSE POSITIVE";
+        } else if (curTri === "CONFIRMED_MATCH") {
+          triBadge.className = "case-status-pill st-blocked";
+          triBadge.textContent = tr ? "EŞLEŞME TEYİTLİ" : "CONFIRMED MATCH";
+        } else {
+          triBadge.className = "case-status-pill";
+          triBadge.textContent = tr ? "İNCELEME BEKLİYOR" : "NEEDS REVIEW";
+        }
+
         // Engine 2 Output Panels
         var hBox = $("homoglyphResultBox");
         clearNode(hBox);
@@ -2763,6 +3160,8 @@ html, body { max-width: 100%; overflow-x: clip; }
             tier: res.tier,
             deterministicScore: res.score,
             pepDetected: res.hasPep,
+            analystDisposition: state.dispositions[state.activeCaseId] || { status: "OPEN", note: "", ts: null },
+            screeningTriage: state.triageByCase[state.activeCaseId] || "UNREVIEWED",
             statutoryUbos25Pct: res.statutoryUbos.map(function (u) {
               return { name: u.name, effectivePct: u.effectivePct, formula: u.formula, pep: u.pep, country: u.country };
             })
@@ -2807,6 +3206,8 @@ html, body { max-width: 100%; overflow-x: clip; }
         lines.push("");
         lines.push("- **" + (tr ? "Kurum" : "Entity") + ":** " + payload.entity.name + " (`" + payload.entity.jurisdiction + "` · `" + payload.entity.fatfOct2026Status + "`)");
         lines.push("- **" + (tr ? "Karar Sınıfı & Skor" : "Decision Tier & Score") + ":** `" + payload.verdict.tier + "` (**" + payload.verdict.deterministicScore + " / 100**)");
+        lines.push("- **" + (tr ? "Analist Kararı (HITL)" : "Analyst Disposition (HITL)") + ":** `" + payload.verdict.analystDisposition.status + "`" + (payload.verdict.analystDisposition.note ? " — " + payload.verdict.analystDisposition.note : ""));
+        lines.push("- **" + (tr ? "Tarama Triyajı" : "Screening Triage") + ":** `" + payload.verdict.screeningTriage + "`");
         lines.push("- **" + (tr ? "Gerçek Faydalanıcılar (>=%25 UBO — m.17/A)" : "Beneficial Owners (>=25% UBO — Art. 17/A)") + ":** " +
           (payload.verdict.statutoryUbos25Pct.length > 0
             ? payload.verdict.statutoryUbos25Pct.map(function (u) {
@@ -3029,6 +3430,81 @@ html, body { max-width: 100%; overflow-x: clip; }
           $("copyStatusMsg").textContent = state.lang === "tr" ? "Hazır" : "Ready";
         }
         appendAuditEvent("export_memo_download", { format: ext });
+      });
+
+      // Wire Desk Tab Switching, HITL Disposition, Watchman Triage & BOVS/BODS Exports
+      var deskTabIds = ["tabBtnUbo", "tabBtnScreen", "tabBtnDocs", "tabBtnAudit"];
+      for (var dti = 0; dti < deskTabIds.length; dti++) {
+        (function (btnId) {
+          $(btnId).addEventListener("click", function () {
+            state.activeDeskTab = $(btnId).getAttribute("data-desk-tab") || "ubo";
+            renderAll();
+          });
+        })(deskTabIds[dti]);
+      }
+
+      function recordDisposition(statusCode) {
+        var note = ($("hitlNoteInput").value || "").trim();
+        state.dispositions[state.activeCaseId] = {
+          status: statusCode,
+          note: note,
+          ts: new Date().toISOString()
+        };
+        appendAuditEvent("analyst_disposition", { caseId: state.activeCaseId, decision: statusCode, rationale: note });
+        renderAll();
+      }
+      $("hitlApproveBtn").addEventListener("click", function () { recordDisposition("APPROVED"); });
+      $("hitlEddBtn").addEventListener("click", function () { recordDisposition("EDD_REQUIRED"); });
+      $("hitlBlockBtn").addEventListener("click", function () { recordDisposition("BLOCKED_SAR"); });
+
+      $("triageFpBtn").addEventListener("click", function () {
+        state.triageByCase[state.activeCaseId] = "FALSE_POSITIVE";
+        appendAuditEvent("screening_triage", { caseId: state.activeCaseId, decision: "FALSE_POSITIVE" });
+        renderAll();
+      });
+      $("triageConfirmBtn").addEventListener("click", function () {
+        state.triageByCase[state.activeCaseId] = "CONFIRMED_MATCH";
+        appendAuditEvent("screening_triage", { caseId: state.activeCaseId, decision: "CONFIRMED_MATCH" });
+        renderAll();
+      });
+
+      $("exportUboSvgBtn").addEventListener("click", function () {
+        var svgNode = $("uboSvgMount").querySelector("svg");
+        if (!svgNode) return;
+        var clone = svgNode.cloneNode(true);
+        clone.setAttribute("xmlns", SVG_NS);
+        var rects = clone.querySelectorAll("rect");
+        for (var ri = 0; ri < rects.length; ri++) {
+          var rc = rects[ri].getAttribute("class") || "";
+          if (rc.indexOf("svg-node-target") >= 0) { rects[ri].setAttribute("fill", "#E5ECEF"); rects[ri].setAttribute("stroke", "#16384C"); }
+          else if (rc.indexOf("svg-node-ubo") >= 0) { rects[ri].setAttribute("fill", "#F6EFE0"); rects[ri].setAttribute("stroke", "#8A5300"); }
+          else if (rc.indexOf("svg-node-exempt") >= 0) { rects[ri].setAttribute("fill", "#E7F0EB"); rects[ri].setAttribute("stroke", "#1D563B"); }
+          else if (rc.indexOf("svg-edge-pill") >= 0) { rects[ri].setAttribute("fill", "#FAF8F3"); rects[ri].setAttribute("stroke", "#9A9386"); }
+          else { rects[ri].setAttribute("fill", "#FAF8F3"); rects[ri].setAttribute("stroke", "#16384C"); }
+        }
+        var texts = clone.querySelectorAll("text");
+        for (var tx = 0; tx < texts.length; tx++) {
+          var tc = texts[tx].getAttribute("class") || "";
+          texts[tx].setAttribute("font-family", "Segoe UI, sans-serif");
+          texts[tx].setAttribute("fill", tc.indexOf("svg-text-sub") >= 0 ? "#59554E" : (tc.indexOf("svg-text-badge") >= 0 ? "#8A5300" : "#171614"));
+        }
+        var paths = clone.querySelectorAll("path");
+        for (var pi = 0; pi < paths.length; pi++) {
+          paths[pi].setAttribute("fill", "none");
+          paths[pi].setAttribute("stroke", "#59554E");
+        }
+        var xml = new XMLSerializer().serializeToString(clone);
+        triggerDownload("tepegoz-ubo-" + slugifyName(state.entityName) + ".svg", xml, "image/svg+xml;charset=utf-8");
+        appendAuditEvent("export_ubo_svg", { entity: state.entityName });
+        renderAll();
+      });
+
+      $("exportBodsJsonBtn").addEventListener("click", function () {
+        if (!state.lastComputed) return;
+        var bods = buildBodsV04Statements(state.lastComputed);
+        triggerDownload("tepegoz-bods-v04-" + slugifyName(state.entityName) + ".json", JSON.stringify(bods, null, 2), "application/json;charset=utf-8");
+        appendAuditEvent("export_bods_v04", { statements: bods.length });
+        renderAll();
       });
 
       checkWebCryptoCrossVerification();
