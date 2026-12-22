@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5eIiWX2BGTJpzCOT47Bz3VLeezNDMe30Yzn9WQowQOE='; style-src 'sha256-j74Qf55mxPwD5Xr8bPz1x4V+9FicCzYHxpT+jhdqmyE='; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2h45epYyJLloqF4rxrA8R9B/qmSi/w6ty/yYqqlhxmk='; style-src 'sha256-j74Qf55mxPwD5Xr8bPz1x4V+9FicCzYHxpT+jhdqmyE='; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
   <meta name="description" content="TEPEGÖZ Open Compliance Kit — Zero-egress, serverless in-browser calculators for Law 5549, MASAK Art. 17/A, FATF, Indirect UBO, Homoglyph Screening, FATCA &amp; OECD CRS" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316384C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3.2'/%3E%3Ccircle cx='12' cy='12' r='1.2' fill='%2316384C' stroke='none'/%3E%3C/svg%3E" />
   <title>TEPEGÖZ Açık Araç Seti — Tarayıcı İçi Kurumsal Uyum Hesaplayıcıları</title>
@@ -2026,7 +2026,7 @@ html, body { max-width: 100%; overflow-x: clip; }
 
       function ensurePepRelations(nodeObj) {
         if (!nodeObj || nodeObj.kind !== "person") return [];
-        if (Array.isArray(nodeObj.pepRelations) && nodeObj.pepRelations.length > 0) {
+        if (Array.isArray(nodeObj.pepRelations)) {
           return nodeObj.pepRelations;
         }
         var preset = PEP_PRESET_NETWORKS[String(nodeObj.name || "").toLowerCase()];
@@ -3219,6 +3219,8 @@ html, body { max-width: 100%; overflow-x: clip; }
         $("pepPanelSub").textContent = t.pepPanelSub;
         $("pepSyntheticNote").textContent = t.pepSyntheticNote;
         $("addPepRelBtn").textContent = t.addPepRelBtn;
+        $("pepRelTargetInput").placeholder = tr ? "İlişkili kişi / kurum adı" : "Related person / entity name";
+        $("pepRelDetailInput").placeholder = tr ? "Rol / dönem (örn. Eş · YK Üyesi)" : "Role / period (e.g. Spouse · Board)";
         $("optPepOffice").textContent = t.optPepOffice;
         $("optPepFamily").textContent = t.optPepFamily;
         $("optPepAssoc").textContent = t.optPepAssoc;
@@ -3608,9 +3610,11 @@ html, body { max-width: 100%; overflow-x: clip; }
 
         if (pepNodes.length === 0) {
           addBar.className = "pep-add-grid hidden";
+          var preferredHint = personNodes.filter(function (x) { return x.name.toLowerCase() === "ayşe ersoy"; })[0];
+          var samplePerson = preferredHint ? preferredHint.name : (personNodes.length > 0 ? personNodes[0].name : "Ayşe Ersoy");
           body.appendChild(el("p", "pep-empty-hint", tr
-            ? "Şu an aktif PEP yok. Örnek olarak yukarıdaki 'Ayşe Ersoy — PEP Yap' butonuna (veya şemadaki kişiye) tıklayarak FATF R.12 ilişki ağını açabilirsiniz."
-            : "No active PEP in this case. Click any person button above (or directly inside the graph) to inspect their FATF R.12 / RCA network."));
+            ? "Şu an aktif PEP yok. Örnek olarak yukarıdaki '" + samplePerson + " — PEP Yap' butonuna (veya şemadaki kişiye) tıklayarak FATF R.12 ilişki ağını açabilirsiniz."
+            : "No active PEP in this case. Click '" + samplePerson + " — Mark PEP' above (or directly inside the graph) to inspect their FATF R.12 / RCA network."));
           return;
         }
 
@@ -3631,12 +3635,17 @@ html, body { max-width: 100%; overflow-x: clip; }
             head.appendChild(el("span", "pep-profile-name", "★ " + pepNode.name + " [" + pepNode.country + "]"));
             var rowInfo = res.ubo.rows.filter(function (x) { return x.name.toLowerCase() === pepNode.name.toLowerCase(); })[0];
             var effTxt = rowInfo ? (rowInfo.effectivePct.toFixed(2) + "%") : (pepNode.pct + "%");
-            head.appendChild(el("span", "pill pill-violet", (tr ? "Etkin Pay: " : "Effective: ") + effTxt + " · EDD Zorunlu"));
+            head.appendChild(el("span", "pill pill-violet", (tr ? "Etkin Pay: " : "Effective: ") + effTxt + (tr ? " · EDD Zorunlu" : " · EDD Required")));
             card.appendChild(head);
             card.appendChild(el("div", "pep-profile-meta", tr ? (pepNode.pepTierTr || "") : (pepNode.pepTierEn || "")));
 
             var list = el("div", "pep-rel-list");
             var rels = ensurePepRelations(pepNode);
+            if (rels.length === 0) {
+              list.appendChild(el("p", "pep-empty-hint", tr
+                ? "Kayıtlı yakın ilişki (RCA) yok — aşağıdan yeni ilişki ekleyebilirsiniz."
+                : "No RCA links recorded — add a new relation below."));
+            }
             for (var rli = 0; rli < rels.length; rli++) {
               (function (relObj) {
                 var rr = el("div", "pep-rel-row");
