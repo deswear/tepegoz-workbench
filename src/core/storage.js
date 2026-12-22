@@ -423,14 +423,6 @@ function releaseInstanceLock(lockPath) {
   }
 }
 
-function getStorageStats() {
-  return {
-    ...stats,
-    pendingQueues: writeQueues.size,
-    heldLocks: heldLocks.size,
-  };
-}
-
 module.exports = {
   readJson,
   writeJsonAtomic,
@@ -439,6 +431,5 @@ module.exports = {
   acquireInstanceLock,
   updateInstanceLockPort,
   releaseInstanceLock,
-  getStorageStats,
   isPidAlive,
 };
