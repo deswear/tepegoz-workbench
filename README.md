@@ -28,12 +28,13 @@ TEPEGÖZ v7 runs **without installing a single external `npm` package** and is b
 - **Interactive compliance desk:** one search bar for company, person, IBAN, LEI, tax ID, national ID, crypto wallet, SWIFT MT103 / ISO 20022 `pacs.008`, multiple documents (PDF, DOCX, image OCR) or domain/IP/CVE analysis; results appear in **Findings & Risk · Requested Documents · Ownership Chart · One Page** tabs.
 - **Strict security architecture:** zero `innerHTML`, zero `'unsafe-inline'`, runtime `sha256` CSP, SSRF firewall, DNS-rebinding / Origin shield, symlink-protected atomic JSON storage and a Windows DPAPI secret vault.
 
-## 🌐 Live Zero-Egress Self-Serve Sandbox (`connect-src 'none'`)
+## 🌐 TEPEGÖZ Açık Araç Seti (Tarayıcı İçi, Sunucusuz · `connect-src 'none'`)
 
-Try the deterministic corporate compliance engines directly in your browser with **zero data egress** (`default-src 'none'; connect-src 'none'` + LF-normalized `sha256` CSP):
+Bu repo **TEPEGÖZ Açık Araç Seti (Open Compliance Kit)** için saf istemci tarafı, veri çıkışı olmayan 4 hesaplayıcıyı barındırır (`default-src 'none'; connect-src 'none'` + LF-normalized `sha256` CSP). Sunuculu tam değerlendirme motoru (`pacs.008`, döngüsel UBO Neumann çözücü, MASAK XML, BYO izleme listesi ve 63 vakalık doğruluk testi) için ana vitrin:
 
-- **GitHub Pages / Offline Single-File:** [`https://deswear.github.io/tepegoz-workbench/`](https://deswear.github.io/tepegoz-workbench/) ([`index.html`](./index.html))
-- **Server & Demo Route:** `GET /sandbox` (enabled in standard and `ARGUS_DEMO_MODE=1` deployments)
+- **Ana Değerlendirme Ortamı (Vercel):** [`https://tepegoz-demo.vercel.app/`](https://tepegoz-demo.vercel.app/)
+- **Açık Araç Seti (GitHub Pages / Çevrimdışı Tek Dosya):** [`https://deswear.github.io/tepegoz-workbench/`](https://deswear.github.io/tepegoz-workbench/) ([`index.html`](./index.html))
+- **Yerel Sunucu Rotası:** `GET /sandbox` (standart yerel çalıştırmada kullanılabilir)
 - **Included Engines (`TR | EN` bilingual):**
   1. **4 Corporate Cases + Custom Cap-Table Builder:** BIST regulated-exchange CDD/SDD, multi-layer indirect UBO (`60% × 50% = 30% >= 25%`, Law 5549 Art. 15 / MASAK Reg. Art. 17/A) + PEP (*FATF R.12*), Oct 2026 FATF R.19 Black-List + Cyrillic homoglyph sanctions & SWIFT `MT103` / ISO 20022 `pacs.008` dual-use TBML, and FATCA Passive NFFE / OECD CRS TIN Reason Code B plausibility (*F1–F9 / C1–C6*).
   2. **Interactive SVG Ownership Tree, Homoglyph / Wolfsberg NNS Simulator (`FP-THR` / `FP-CIV` false-positive isolation), `trRef` Mandatory Document Checklist, Tamper-Evident SHA-256 Audit Chain & One-Click Committee Memo (Markdown / JSON).**
@@ -67,10 +68,9 @@ npm run start:kyc     # http://127.0.0.1:4546
 npm run start:osint   # http://127.0.0.1:4547
 ```
 
-### Vercel & Render (Read-Only Public Demo + `/sandbox`)
+### Vercel (Ana Değerlendirme Ortamı)
 
-- **Vercel Serverless:** Out-of-the-box zero-dependency Node entrypoint at [`api/index.js`](./api/index.js) with [`vercel.json`](./vercel.json) (`version: 2` rewrites). Defaults safely to read-only showcase + `GET /sandbox` (`ARGUS_DEMO_MODE=1`, `TEPEGOZ_SANDBOX_DEMO=1`, `/tmp/tepegoz-data`, no instance lock).
-- **Render:** Preconfigured via [`render.yaml`](./render.yaml).
+- **Vercel Serverless:** Out-of-the-box zero-dependency Node entrypoint at [`api/index.js`](./api/index.js) with [`vercel.json`](./vercel.json) (`version: 2` rewrites). Primary public evaluation showcase: [`https://tepegoz-demo.vercel.app/`](https://tepegoz-demo.vercel.app/).
 
 ### Docker
 
