@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rYUp1d3DWyQavIIr4KVBh84sTzEavWGkAdu1+RCUQDA='; style-src 'sha256-3rUKq2BH4y4plPxyTgqKGzc0g2DURH8gg/tjrSYp5Co='; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5eIiWX2BGTJpzCOT47Bz3VLeezNDMe30Yzn9WQowQOE='; style-src 'sha256-j74Qf55mxPwD5Xr8bPz1x4V+9FicCzYHxpT+jhdqmyE='; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
   <meta name="description" content="TEPEGÖZ Open Compliance Kit — Zero-egress, serverless in-browser calculators for Law 5549, MASAK Art. 17/A, FATF, Indirect UBO, Homoglyph Screening, FATCA &amp; OECD CRS" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316384C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3.2'/%3E%3Ccircle cx='12' cy='12' r='1.2' fill='%2316384C' stroke='none'/%3E%3C/svg%3E" />
   <title>TEPEGÖZ Açık Araç Seti — Tarayıcı İçi Kurumsal Uyum Hesaplayıcıları</title>
@@ -884,7 +884,45 @@ h1, h2, h3, .brand-title, .topbar-title {
 .svg-edge-pill { fill: #FAF8F3 !important; stroke: #9A9386 !important; stroke-width: 1 !important; }
 .svg-edge-text { fill: #16384C !important; }
 .svg-stage svg path { stroke: #59554E !important; stroke-width: 1.3 !important; }
-.svg-stage svg rect { rx: 2; ry: 2; }
+.svg-node-target, .svg-node-holding, .svg-node-exempt, .svg-node-rca-office, .svg-node-rca-entity { rx: 2; ry: 2; }
+.svg-node-person, .svg-node-ubo, .svg-node-pep, .svg-node-rca-person { rx: 25; ry: 25; }
+.svg-edge-pill, .svg-edge-pill-pep { rx: 6; ry: 6; }
+.svg-node-pep { fill: #F7EEF3 !important; stroke: #6B214A !important; stroke-width: 2.2 !important; }
+.svg-node-rca-person { fill: #FAF5F8 !important; stroke: #833862 !important; stroke-width: 1.5 !important; }
+.svg-node-rca-office { fill: #F4EFE6 !important; stroke: #6B214A !important; stroke-width: 1.5 !important; stroke-dasharray: 4 2; }
+.svg-node-rca-entity { fill: #FAF8F3 !important; stroke: #833862 !important; stroke-width: 1.3 !important; }
+.svg-stage svg path.svg-edge-pep { stroke: #6B214A !important; stroke-width: 1.6 !important; stroke-dasharray: 5 3; }
+.svg-stage svg path.svg-edge-ubo { stroke: #8A5300 !important; stroke-width: 1.8 !important; }
+.svg-edge-pill-pep { fill: #F7EEF3 !important; stroke: #6B214A !important; stroke-width: 1 !important; }
+.svg-edge-text-pep { fill: #6B214A !important; font-size: 9.5px; font-weight: 700; font-family: ui-monospace, monospace; }
+.svg-text-pep { fill: #6B214A !important; font-size: 10px; font-weight: 700; font-family: ui-monospace, monospace; }
+.svg-col-head { fill: #59554E !important; font-size: 9.5px; font-weight: 700; letter-spacing: 0.05em; font-family: ui-monospace, monospace; }
+.svg-node-clickable { cursor: pointer; }
+.svg-node-clickable:hover rect { stroke-width: 2.6 !important; }
+.svg-node-clickable:focus-visible { outline: none; }
+.svg-node-clickable:focus-visible rect { stroke-width: 2.8 !important; }
+
+/* Frameless PEP / RCA Relationship Network Panel */
+.pep-panel { margin-top: 16px; padding-top: 14px; border-top: 1px solid #D4CEC2; }
+.pep-panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.pep-panel-title { font-family: Georgia, Cambria, serif; font-size: 14.5px; font-weight: 700; color: #171614; margin: 0; }
+.pep-quick-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
+.pep-chip-btn { font-size: 11.5px !important; padding: 4px 9px !important; }
+.pep-chip-btn.is-pep { border-color: #6B214A !important; background: #F7EEF3 !important; color: #6B214A !important; font-weight: 700 !important; }
+.pep-table-btn { font-size: 10.5px !important; padding: 2px 7px !important; margin-left: 6px; vertical-align: middle; }
+.pep-table-btn.is-pep { border-color: #6B214A !important; background: #F7EEF3 !important; color: #6B214A !important; font-weight: 700 !important; }
+.pep-profile-card { padding: 8px 0 10px; border-top: 1px solid #E5DFD3; display: flex; flex-direction: column; gap: 6px; }
+.pep-profile-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.pep-profile-name { font-weight: 700; font-size: 13px; color: #6B214A; }
+.pep-profile-meta { font-size: 12px; color: #59554E; line-height: 1.45; }
+.pep-rel-list { display: flex; flex-direction: column; }
+.pep-rel-row { display: grid; grid-template-columns: minmax(150px, 1.2fr) minmax(130px, 0.9fr) minmax(160px, 1.3fr) auto; gap: 8px 12px; align-items: center; padding: 7px 0; border-bottom: 1px solid #E5DFD3; font-size: 12px; }
+.pep-rel-name { font-weight: 600; color: #171614; }
+.pep-rel-detail { color: #59554E; }
+.pep-add-grid { display: grid; grid-template-columns: minmax(130px, 1fr) minmax(130px, 1fr) minmax(150px, 1.2fr) minmax(140px, 1.1fr) auto; gap: 6px; align-items: center; margin-top: 10px; }
+.pep-add-grid.hidden { display: none; }
+.pep-note { font-size: 11px; color: #59554E; margin: 8px 0 0; }
+.pep-empty-hint { font-size: 12px; color: #59554E; margin: 4px 0 8px; line-height: 1.45; }
 
 /* Single hairline rows */
 .node-row, .doc-item, .audit-entry, .finding-row, .finding-card, .kpi-card, .memo-pre {
@@ -1129,6 +1167,10 @@ small, .muted, .subtext, .hint { color: #59554E !important; }
   .case-rail { position: static; }
   #cryptoEngineBadge { border-left: none !important; padding-left: 0 !important; }
 }
+@media (max-width: 720px) {
+  .pep-rel-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .pep-add-grid { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 640px) {
   .desk-tabs { gap: 2px; }
   .desk-tab { font-size: 11.5px !important; padding: 7px 7px !important; }
@@ -1150,6 +1192,7 @@ html, body { max-width: 100%; overflow-x: clip; }
   .topbar, header.topbar, .card-head, .hero-actions { flex-wrap: wrap !important; gap: 10px !important; }
   .two-col, .case-grid, .form-grid, .grid-2 { grid-template-columns: minmax(0, 1fr) !important; }
   table { display: block !important; width: 100% !important; max-width: 100% !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+  th, td { white-space: nowrap; }
   pre, code { max-width: 100% !important; overflow-x: auto !important; word-break: break-word; }
   h1, h2, h3, p, td, th, .card-title, .card-sub { overflow-wrap: anywhere; }
 }
@@ -1236,13 +1279,13 @@ html, body { max-width: 100%; overflow-x: clip; }
         </div>
 
         <nav class="desk-tabs" id="deskTabs" role="tablist" aria-label="İnceleme Masası Sekmeleri">
-          <button type="button" class="desk-tab active" id="tabBtnUbo" data-desk-tab="ubo" role="tab" aria-selected="true">1 · Ortaklık &amp; UBO</button>
-          <button type="button" class="desk-tab" id="tabBtnScreen" data-desk-tab="screen" role="tab" aria-selected="false">2 · Yaptırım &amp; Tarama</button>
-          <button type="button" class="desk-tab" id="tabBtnDocs" data-desk-tab="docs" role="tab" aria-selected="false">3 · Profil, FATCA/CRS &amp; Belgeler</button>
-          <button type="button" class="desk-tab" id="tabBtnAudit" data-desk-tab="audit" role="tab" aria-selected="false">4 · Denetim &amp; Karar Özeti</button>
+          <button type="button" class="desk-tab active" id="tabBtnUbo" data-desk-tab="ubo" role="tab" aria-selected="true" aria-controls="deskPanelUbo">1 · Ortaklık &amp; UBO</button>
+          <button type="button" class="desk-tab" id="tabBtnScreen" data-desk-tab="screen" role="tab" aria-selected="false" aria-controls="deskPanelScreen">2 · Yaptırım &amp; Tarama</button>
+          <button type="button" class="desk-tab" id="tabBtnDocs" data-desk-tab="docs" role="tab" aria-selected="false" aria-controls="deskPanelDocs">3 · Profil, FATCA/CRS &amp; Belgeler</button>
+          <button type="button" class="desk-tab" id="tabBtnAudit" data-desk-tab="audit" role="tab" aria-selected="false" aria-controls="deskPanelAudit">4 · Denetim &amp; Karar Özeti</button>
         </nav>
 
-        <div class="desk-panel active" id="deskPanelUbo" data-desk-panel="ubo">
+        <div class="desk-panel active" id="deskPanelUbo" data-desk-panel="ubo" role="tabpanel" aria-labelledby="tabBtnUbo">
           <section class="card">
             <div class="card-head">
               <div>
@@ -1269,6 +1312,31 @@ html, body { max-width: 100%; overflow-x: clip; }
               </thead>
               <tbody id="uboResultsBody"></tbody>
             </table>
+
+            <div class="pep-panel" id="pepNetworkPanel" aria-label="PEP ve Yakın İlişki Ağı (RCA)">
+              <div class="pep-panel-head">
+                <div>
+                  <h3 class="pep-panel-title" id="pepPanelTitle">PEP &amp; Yakın İlişki Ağı (FATF R.12 · MASAK m.26/A)</h3>
+                  <p class="card-sub" id="pepPanelSub">Herhangi bir gerçek kişiyi tek tıkla PEP işaretleyerek kamu görevi, aile/eş ve yakın iş ortağı (RCA) bağlantısını ortaklık şemasında görüntüleyin.</p>
+                </div>
+                <span class="pill pill-violet" id="pepCountBadge">0 Aktif PEP</span>
+              </div>
+              <div class="pep-quick-bar" id="pepQuickToggleBar"></div>
+              <div id="pepNetworkBody"></div>
+              <div class="pep-add-grid hidden" id="pepAddRelBar">
+                <select id="pepRelOwnerSelect" aria-label="PEP Kişisi"></select>
+                <select id="pepRelTypeSelect" aria-label="İlişki Türü">
+                  <option value="public_office" id="optPepOffice">Kamu Görevi (PEP)</option>
+                  <option value="family_rca" id="optPepFamily">Eş / 1. Derece Akraba (RCA)</option>
+                  <option value="associate_rca" id="optPepAssoc">Yakın İş Ortağı (RCA)</option>
+                  <option value="affiliated_entity" id="optPepEntity">İlişkili Şirket / Vakıf</option>
+                </select>
+                <input type="text" id="pepRelTargetInput" placeholder="İlişkili kişi / kurum adı" maxlength="80" />
+                <input type="text" id="pepRelDetailInput" placeholder="Rol / dönem (örn. Eş · YK Üyesi)" maxlength="90" />
+                <button type="button" class="btn-sm" id="addPepRelBtn">+ İlişki Ekle</button>
+              </div>
+              <p class="pep-note" id="pepSyntheticNote">Sentetik / kullanıcı tanımlı PEP-RCA modeli — tüm hesaplama tarayıcı içinde çalışır, dış ağa veri gönderilmez.</p>
+            </div>
 
             <details class="inline-editor" id="uboEditorDetails">
               <summary id="addNodeTitle">Ortak Ekle / Pay Yüzdesi Düzenle</summary>
@@ -1314,7 +1382,7 @@ html, body { max-width: 100%; overflow-x: clip; }
           </section>
         </div>
 
-        <div class="desk-panel" id="deskPanelScreen" data-desk-panel="screen">
+        <div class="desk-panel" id="deskPanelScreen" data-desk-panel="screen" role="tabpanel" aria-labelledby="tabBtnScreen">
           <section class="card">
             <div class="card-head">
               <div>
@@ -1365,7 +1433,7 @@ html, body { max-width: 100%; overflow-x: clip; }
           </section>
         </div>
 
-        <div class="desk-panel" id="deskPanelDocs" data-desk-panel="docs">
+        <div class="desk-panel" id="deskPanelDocs" data-desk-panel="docs" role="tabpanel" aria-labelledby="tabBtnDocs">
           <section class="card">
             <div class="card-head">
               <div>
@@ -1445,7 +1513,7 @@ html, body { max-width: 100%; overflow-x: clip; }
           </section>
         </div>
 
-        <div class="desk-panel" id="deskPanelAudit" data-desk-panel="audit">
+        <div class="desk-panel" id="deskPanelAudit" data-desk-panel="audit" role="tabpanel" aria-labelledby="tabBtnAudit">
           <section class="card">
             <div class="card-head">
               <div>
@@ -1696,6 +1764,14 @@ html, body { max-width: 100%; overflow-x: clip; }
           thUboEffective: "Etkin Pay",
           thUboStatus: "MASAK / FATF Statüsü",
           addNodeTitle: "Ortak Ekle / Pay Yüzdesi Düzenle",
+          pepPanelTitle: "PEP & Yakın İlişki Ağı (FATF R.12 · MASAK m.26/A)",
+          pepPanelSub: "Herhangi bir gerçek kişiyi tek tıkla PEP işaretleyerek kamu görevi, aile/eş ve yakın iş ortağı (RCA) bağlantısını ortaklık şemasında görüntüleyin.",
+          pepSyntheticNote: "Sentetik / kullanıcı tanımlı PEP-RCA modeli — tüm hesaplama tarayıcı içinde çalışır, dış ağa veri gönderilmez.",
+          addPepRelBtn: "+ İlişki Ekle",
+          optPepOffice: "Kamu Görevi (PEP)",
+          optPepFamily: "Eş / 1. Derece Akraba (RCA)",
+          optPepAssoc: "Yakın İş Ortağı (RCA)",
+          optPepEntity: "İlişkili Şirket / Vakıf",
           lblOwnerName: "Ortak Adı / Unvanı",
           lblOwnerType: "Ortak Tipi",
           lblOwnerParent: "Hangi Şirketin Ortağı?",
@@ -1763,6 +1839,14 @@ html, body { max-width: 100%; overflow-x: clip; }
           thUboEffective: "Effective %",
           thUboStatus: "MASAK / FATF Status",
           addNodeTitle: "Add Shareholder / Adjust Share %",
+          pepPanelTitle: "PEP & Close Associate Network (FATF R.12 · Law 5549)",
+          pepPanelSub: "Mark any natural person as a PEP with one click to map their public office, family/spouse (RCA), and close business associate network on the ownership graph.",
+          pepSyntheticNote: "Synthetic / user-defined PEP-RCA model — runs entirely in-browser with zero network egress.",
+          addPepRelBtn: "+ Add Link",
+          optPepOffice: "Public Office (PEP)",
+          optPepFamily: "Spouse / Family (RCA)",
+          optPepAssoc: "Close Associate (RCA)",
+          optPepEntity: "Affiliated Entity / Trust",
           lblOwnerName: "Shareholder Name",
           lblOwnerType: "Shareholder Type",
           lblOwnerParent: "Direct Parent Entity",
@@ -1884,10 +1968,119 @@ html, body { max-width: 100%; overflow-x: clip; }
         }
       };
 
+      var PEP_PRESET_NETWORKS = {
+        "ayşe ersoy": {
+          tierTr: "Ulusal PEP · Kamu Kurumu Üst Düzey Yöneticisi (Sentetik Senaryo)",
+          tierEn: "Domestic PEP · Senior State Enterprise Executive (Synthetic)",
+          relations: [
+            { id: "r_ae_1", type: "public_office", name: "Sanayi & Teknoloji Bakanlığı Danışma Kurulu", detailTr: "Kurul Üyesi (2022–2026)", detailEn: "Advisory Board Member (2022–2026)", country: "TR" },
+            { id: "r_ae_2", type: "family_rca", name: "Kemal Ersoy", detailTr: "Eş · Aynı Holdingde %45 Ortak (RCA)", detailEn: "Spouse · 45% Co-Owner in Holding (RCA)", country: "TR", crossNodeMatch: "kemal ersoy" },
+            { id: "r_ae_3", type: "family_rca", name: "Murat Ersoy", detailTr: "Kardeş · Kamu İhale Yüklenicisi YK", detailEn: "Sibling · Public Procurement Contractor Board", country: "TR" },
+            { id: "r_ae_4", type: "associate_rca", name: "Hakan Yılmaz", detailTr: "Yakın İş Ortağı · Ortak Vekalet / Danışmanlık", detailEn: "Close Associate · Joint PoA / Advisory", country: "TR" },
+            { id: "r_ae_5", type: "affiliated_entity", name: "Ege Enerji Yatırım A.Ş.", detailTr: "Yönetim Kurulu Üyesi · %20 Pay", detailEn: "Board Member · 20% Stake", country: "TR" }
+          ]
+        },
+        "selim karahan (eski müsteşar)": {
+          tierTr: "Ulusal PEP · Eski Bakanlık Müsteşarı (Süregelen Etki)",
+          tierEn: "Domestic PEP · Former Ministry Undersecretary (Ongoing Influence)",
+          relations: [
+            { id: "r_sk_1", type: "public_office", name: "Enerji ve Tabii Kaynaklar Bakanlığı", detailTr: "Eski Müsteşar (2018–2023)", detailEn: "Former Undersecretary (2018–2023)", country: "TR" },
+            { id: "r_sk_2", type: "family_rca", name: "Leyla Karahan", detailTr: "Eş · Enerji Vakfı Mütevelli Heyeti (RCA)", detailEn: "Spouse · Energy Foundation Trustee (RCA)", country: "TR" },
+            { id: "r_sk_3", type: "associate_rca", name: "Zeynep Aydın", detailTr: "Yakın İş Ortağı · Holding %50 Ortak (RCA)", detailEn: "Close Associate · 50% Co-Owner in Holding (RCA)", country: "TR", crossNodeMatch: "zeynep aydın" },
+            { id: "r_sk_4", type: "affiliated_entity", name: "Kuzey Altyapı Müşavirlik Ltd.", detailTr: "İmza Yetkili / Danışmanlık Şirketi", detailEn: "Authorized Signatory / Advisory Firm", country: "TR" }
+          ]
+        },
+        "viktor morozov": {
+          tierTr: "Yabancı PEP · Devlet Enerji Şirketi Yöneticisi",
+          tierEn: "Foreign PEP · State Energy Enterprise Executive",
+          relations: [
+            { id: "r_vm_1", type: "public_office", name: "State Maritime Energy Directorate", detailTr: "Üst Yönetici (SOE · 2019–2026)", detailEn: "Senior Executive (SOE · 2019–2026)", country: "RU" },
+            { id: "r_vm_2", type: "associate_rca", name: "Olga Petrova", detailTr: "Yakın İş Ortağı · Aynı Holdingde %20 Ortak (RCA)", detailEn: "Close Associate · 20% Co-Owner in Holding (RCA)", country: "CY", crossNodeMatch: "olga petrova" },
+            { id: "r_vm_3", type: "affiliated_entity", name: "Cyprus Offshore Chartering Ltd", detailTr: "İlişkili Denizcilik / Kiralama Şirketi", detailEn: "Affiliated Maritime Chartering Entity", country: "CY" }
+          ]
+        },
+        "kemal ersoy": {
+          tierTr: "Ulusal PEP · Oda / KİT Yönetim Kurulu",
+          tierEn: "Domestic PEP · Chamber / State Enterprise Board",
+          relations: [
+            { id: "r_ke_1", type: "public_office", name: "Organize Sanayi Bölgesi YK", detailTr: "Yönetim Kurulu Başkan Yardımcısı", detailEn: "Vice Chair of Industrial Zone Board", country: "TR" },
+            { id: "r_ke_2", type: "family_rca", name: "Ayşe Ersoy", detailTr: "Eş · Aynı Holdingde %55 Ortak (RCA)", detailEn: "Spouse · 55% Co-Owner in Holding (RCA)", country: "TR", crossNodeMatch: "ayşe ersoy" },
+            { id: "r_ke_3", type: "affiliated_entity", name: "Anadolu Lojistik A.Ş.", detailTr: "Bağlı Lojistik İştiraki", detailEn: "Affiliated Logistics Company", country: "TR" }
+          ]
+        }
+      };
+
+      function clonePepRelations(arr) {
+        return (Array.isArray(arr) ? arr : []).map(function (r) {
+          return {
+            id: r.id,
+            type: r.type,
+            name: r.name,
+            detailTr: r.detailTr || r.detail || "",
+            detailEn: r.detailEn || r.detail || "",
+            country: r.country || "TR",
+            crossNodeMatch: r.crossNodeMatch || ""
+          };
+        });
+      }
+
+      function ensurePepRelations(nodeObj) {
+        if (!nodeObj || nodeObj.kind !== "person") return [];
+        if (Array.isArray(nodeObj.pepRelations) && nodeObj.pepRelations.length > 0) {
+          return nodeObj.pepRelations;
+        }
+        var preset = PEP_PRESET_NETWORKS[String(nodeObj.name || "").toLowerCase()];
+        if (preset) {
+          nodeObj.pepTierTr = preset.tierTr;
+          nodeObj.pepTierEn = preset.tierEn;
+          nodeObj.pepRelations = clonePepRelations(preset.relations);
+        } else {
+          nodeObj.pepTierTr = nodeObj.pepTierTr || "PEP · Kullanıcı Tanımlı Beyan (FATF R.12)";
+          nodeObj.pepTierEn = nodeObj.pepTierEn || "PEP · User-Declared Exposure (FATF R.12)";
+          nodeObj.pepRelations = [{
+            id: "r_def_" + nodeObj.id,
+            type: "public_office",
+            name: "Kamu Görevi / PEP Beyanı",
+            detailTr: "Ayrıntı ve yakın ilişki (RCA) kaydı ekleyin",
+            detailEn: "Add public office and RCA details below",
+            country: nodeObj.country || "TR",
+            crossNodeMatch: ""
+          }];
+        }
+        return nodeObj.pepRelations;
+      }
+
+      function pepRelTypeLabel(type, tr) {
+        if (type === "public_office") return tr ? "Kamu Görevi" : "Public Office";
+        if (type === "family_rca") return tr ? "Eş / Akraba (RCA)" : "Family (RCA)";
+        if (type === "associate_rca") return tr ? "İş Ortağı (RCA)" : "Associate (RCA)";
+        return tr ? "İlişkili Kurum" : "Affiliated Entity";
+      }
+
+      function pepRelShortBadge(type, detail, tr) {
+        var d = String(detail || "").toLowerCase();
+        if (type === "family_rca" && (d.indexOf("eş") >= 0 || d.indexOf("spouse") >= 0)) return tr ? "Eş · RCA" : "Spouse · RCA";
+        if (type === "family_rca") return tr ? "Aile · RCA" : "Family · RCA";
+        if (type === "associate_rca") return tr ? "İş Ortağı" : "Associate";
+        if (type === "public_office") return tr ? "Kamu Görevi" : "Office";
+        return tr ? "Bağlı Kurum" : "Entity";
+      }
+
+      function toggleNodePep(nodeObj) {
+        if (!nodeObj || nodeObj.kind !== "person") return;
+        nodeObj.pep = !nodeObj.pep;
+        var rels = nodeObj.pep ? ensurePepRelations(nodeObj) : [];
+        state.selectedPepNodeId = nodeObj.pep ? nodeObj.id : null;
+        appendAuditEvent("pep_status_toggle", { node: nodeObj.name, pep: nodeObj.pep, rcaCount: rels.length });
+        renderAll();
+      }
+
       var state = {
         lang: (function () { try { var q = new URLSearchParams(window.location.search).get("lang"); if (q && (q.toLowerCase() === "en" || q.toLowerCase() === "tr")) return q.toLowerCase(); return (typeof navigator !== "undefined" && navigator.language && !navigator.language.toLowerCase().startsWith("tr")) ? "en" : "tr"; } catch (_) { return "tr"; } })(),
         activeCaseId: "case1",
         activeDeskTab: "ubo",
+        selectedPepNodeId: null,
+        nextPepRelSeq: 100,
         dispositions: {},
         triageByCase: {},
         entityName: "",
@@ -2502,17 +2695,73 @@ html, body { max-width: 100%; overflow-x: clip; }
         };
       }
 
-      // Live SVG Ownership Tree Renderer (pure createElementNS + CSS classes)
+      // Unified Live SVG Ownership + PEP/RCA Relationship Network Renderer (pure createElementNS + CSS classes)
       function renderUboSvgTree(ubo) {
         var mount = $("uboSvgMount");
         clearNode(mount);
+        var tr = state.lang === "tr";
 
         var layer1 = state.nodes.filter(function (n) { return n.parentId === "TARGET"; });
         var layer2 = state.nodes.filter(function (n) { return n.parentId !== "TARGET"; });
 
-        var rowCount = Math.max(layer1.length, layer2.length, 1);
-        var svgW = 760;
-        var svgH = Math.max(210, rowCount * 68 + 36);
+        var nodeByLowerName = {};
+        for (var nn = 0; nn < state.nodes.length; nn++) {
+          nodeByLowerName[state.nodes[nn].name.toLowerCase()] = state.nodes[nn];
+        }
+
+        // Collect active PEP nodes and split their relations into cross-shareholder RCA links vs Column 4 external nodes
+        var activePepNodes = state.nodes.filter(function (n) { return n.kind === "person" && n.pep; });
+        var externalRcaList = [];
+        var externalRcaMap = {};
+        var crossRcaLinks = [];
+        var crossPairSeen = {};
+
+        for (var pni = 0; pni < activePepNodes.length; pni++) {
+          var pepN = activePepNodes[pni];
+          var rels = ensurePepRelations(pepN);
+          for (var rli = 0; rli < rels.length; rli++) {
+            var rel = rels[rli];
+            var matchKey = String(rel.crossNodeMatch || "").toLowerCase();
+            var matchedNode = matchKey && nodeByLowerName[matchKey];
+            if (matchedNode && matchedNode.id !== pepN.id) {
+              var pairKey = pepN.id < matchedNode.id ? (pepN.id + "::" + matchedNode.id) : (matchedNode.id + "::" + pepN.id);
+              if (!crossPairSeen[pairKey]) {
+                crossPairSeen[pairKey] = true;
+                crossRcaLinks.push({ fromId: pepN.id, toId: matchedNode.id, rel: rel });
+              }
+            } else {
+              var extKey = rel.type + "::" + String(rel.name || "").toLowerCase();
+              if (!externalRcaMap[extKey]) {
+                var extEntry = {
+                  key: extKey,
+                  type: rel.type,
+                  name: rel.name,
+                  detailTr: rel.detailTr,
+                  detailEn: rel.detailEn,
+                  country: rel.country || "TR",
+                  links: []
+                };
+                externalRcaMap[extKey] = extEntry;
+                externalRcaList.push(extEntry);
+              }
+              externalRcaMap[extKey].links.push({ fromId: pepN.id, rel: rel });
+            }
+          }
+        }
+
+        var hasExtRca = externalRcaList.length > 0;
+        var rowCount = Math.max(layer1.length, layer2.length, externalRcaList.length, 1);
+        var topPad = 28;
+        var botPad = 14;
+        var svgW = hasExtRca ? 1072 : 760;
+        var rowStep = crossRcaLinks.length > 0 ? 96 : 68;
+        var svgH = Math.max(246, rowCount * rowStep + 56);
+        var usableH = svgH - topPad - botPad;
+
+        function ySlot(idx, total) {
+          var step = usableH / (total + 1);
+          return Math.round(topPad + step * (idx + 1));
+        }
 
         var svg = svgEl("svg", {
           viewBox: "0 0 " + svgW + " " + svgH,
@@ -2520,23 +2769,49 @@ html, body { max-width: 100%; overflow-x: clip; }
           role: "img"
         });
 
+        // Directional SVG markers (no inline style tags inside SVG)
+        var defs = svgEl("defs");
+        var mkOwn = svgEl("marker", { id: "uboArrOwn", markerWidth: "7", markerHeight: "7", refX: "6", refY: "3.5", orient: "auto" });
+        mkOwn.appendChild(svgEl("path", { d: "M 0 0 L 7 3.5 L 0 7 z", fill: "#59554E" }));
+        defs.appendChild(mkOwn);
+        var mkPep = svgEl("marker", { id: "uboArrPep", markerWidth: "7", markerHeight: "7", refX: "6", refY: "3.5", orient: "auto" });
+        mkPep.appendChild(svgEl("path", { d: "M 0 0 L 7 3.5 L 0 7 z", fill: "#6B214A" }));
+        defs.appendChild(mkPep);
+        svg.appendChild(defs);
+
+        // Column headers
+        var colHeaders = [
+          { x: 16, text: tr ? "HEDEF KURUM" : "TARGET ENTITY" },
+          { x: 278, text: tr ? "1. KATMAN ORTAK" : "DIRECT OWNERS" },
+          { x: 540, text: tr ? "2. KATMAN / UBO" : "ULTIMATE OWNERS" }
+        ];
+        if (hasExtRca) {
+          colHeaders.push({ x: 824, text: tr ? "PEP & RCA İLİŞKİ AĞI" : "PEP & RCA NETWORK" });
+        }
+        for (var chi = 0; chi < colHeaders.length; chi++) {
+          var chEl = svgEl("text", { x: colHeaders[chi].x, y: 17, class: "svg-col-head" });
+          chEl.textContent = colHeaders[chi].text;
+          svg.appendChild(chEl);
+        }
+
         var uboNameMap = {};
         for (var r = 0; r < ubo.rows.length; r++) {
           uboNameMap[ubo.rows[r].name.toLowerCase()] = ubo.rows[r];
         }
 
         var targetX = 16;
-        var targetY = Math.round(svgH / 2) - 28;
         var targetW = 195;
         var targetH = 56;
+        var targetY = ySlot(0, 1) - Math.round(targetH / 2);
 
+        var nodePositions = {};
         var l1Positions = {};
         for (var i = 0; i < layer1.length; i++) {
           var n1 = layer1[i];
-          var step1 = svgH / (layer1.length + 1);
-          var y1 = Math.round(step1 * (i + 1)) - 25;
+          var y1 = ySlot(i, layer1.length) - 25;
           var x1 = 278;
-          l1Positions[n1.id] = { x: x1, y: y1, w: 196, h: 50, node: n1 };
+          l1Positions[n1.id] = { x: x1, y: y1, w: 196, h: 50, layer: 1, node: n1 };
+          nodePositions[n1.id] = l1Positions[n1.id];
 
           var rowInfo1 = uboNameMap[n1.name.toLowerCase()];
           var isUboEdge1 = Boolean(rowInfo1 && rowInfo1.isStatutoryUbo);
@@ -2559,12 +2834,16 @@ html, body { max-width: 100%; overflow-x: clip; }
           svg.appendChild(pctTxt1);
         }
 
+        var l2Positions = [];
         for (var j = 0; j < layer2.length; j++) {
           var n2 = layer2[j];
           var parentPos = l1Positions[n2.parentId];
-          var step2 = svgH / (layer2.length + 1);
-          var y2 = Math.round(step2 * (j + 1)) - 25;
+          var y2 = ySlot(j, layer2.length) - 25;
           var x2 = 540;
+          var pos2 = { x: x2, y: y2, w: 204, h: 50, layer: 2, node: n2 };
+          l2Positions.push(pos2);
+          nodePositions[n2.id] = pos2;
+
           var rowInfo2 = uboNameMap[n2.name.toLowerCase()];
           var isUbo2 = Boolean(rowInfo2 && rowInfo2.isStatutoryUbo);
 
@@ -2583,18 +2862,115 @@ html, body { max-width: 100%; overflow-x: clip; }
             pctTxt2.textContent = n2.pct + "%";
             svg.appendChild(pctTxt2);
           }
+        }
 
-          var rectClass2 = isUbo2 ? "svg-node-ubo" : (n2.kind === "holding" ? "svg-node-holding" : "svg-node-person");
-          var rx2 = n2.kind === "holding" ? 2 : 25;
-          svg.appendChild(svgEl("rect", { x: x2, y: y2, width: 204, height: 50, rx: rx2, ry: rx2, class: rectClass2 }));
-          var title2 = svgEl("text", { x: x2 + 12, y: y2 + 19, class: "svg-text-title" });
-          title2.textContent = truncLabel(n2.name, 25);
-          svg.appendChild(title2);
+        // Draw Column 4 PEP/RCA edges behind nodes
+        var rcaPositions = [];
+        for (var eci = 0; eci < externalRcaList.length; eci++) {
+          var ext = externalRcaList[eci];
+          var ry = ySlot(eci, externalRcaList.length) - 24;
+          var rx = 824;
+          var rw = 232;
+          var rh = 48;
+          rcaPositions.push({ x: rx, y: ry, w: rw, h: rh, ext: ext });
 
-          var effVal2 = rowInfo2 ? rowInfo2.effectivePct + "%" : n2.pct + "%";
-          var sub2 = svgEl("text", { x: x2 + 12, y: y2 + 36, class: isUbo2 ? "svg-text-badge" : "svg-text-sub" });
-          sub2.textContent = (isUbo2 ? "UBO " : "") + effVal2 + (n2.pep ? " · PEP" : "") + " [" + n2.country + "]";
-          svg.appendChild(sub2);
+          for (var li = 0; li < ext.links.length; li++) {
+            var lk = ext.links[li];
+            var fromPos = nodePositions[lk.fromId];
+            if (!fromPos) continue;
+            var sx = fromPos.x + fromPos.w;
+            var sy = fromPos.y + Math.round(fromPos.h / 2);
+            var tx = rx - 2;
+            var ty = ry + Math.round(rh / 2);
+            var cx = Math.round((sx + tx) / 2);
+            svg.appendChild(svgEl("path", {
+              d: "M " + sx + " " + sy + " C " + cx + " " + sy + ", " + cx + " " + ty + ", " + tx + " " + ty,
+              class: "svg-edge-pep",
+              "marker-end": "url(#uboArrPep)"
+            }));
+          }
+        }
+
+        // Draw Cross-Shareholder RCA links (e.g. Ayşe Ersoy ↔ Kemal Ersoy) cleanly in vertical gap or right gutter
+        for (var cri = 0; cri < crossRcaLinks.length; cri++) {
+          var cl = crossRcaLinks[cri];
+          var pa = nodePositions[cl.fromId];
+          var pb = nodePositions[cl.toId];
+          if (!pa || !pb) continue;
+          var topP = pa.y <= pb.y ? pa : pb;
+          var botP = pa.y <= pb.y ? pb : pa;
+          var cLabel = pepRelShortBadge(cl.rel.type, tr ? cl.rel.detailTr : cl.rel.detailEn, tr);
+          var cPillW = Math.max(58, Math.min(92, cLabel.length * 6.4 + 14));
+
+          if (pa.layer === pb.layer && Math.abs(botP.y - (topP.y + topP.h)) >= 24) {
+            var vx = topP.x + Math.round(topP.w / 2);
+            var vy1 = topP.y + topP.h;
+            var vy2 = botP.y;
+            svg.appendChild(svgEl("path", {
+              d: "M " + vx + " " + vy1 + " L " + vx + " " + vy2,
+              class: "svg-edge-pep"
+            }));
+            var vmy = Math.round((vy1 + vy2) / 2);
+            svg.appendChild(svgEl("rect", { x: vx - Math.round(cPillW / 2), y: vmy - 9, width: cPillW, height: 18, rx: 6, class: "svg-edge-pill-pep" }));
+            var vt = svgEl("text", { x: vx, y: vmy + 3.5, "text-anchor": "middle", class: "svg-edge-text-pep" });
+            vt.textContent = cLabel;
+            svg.appendChild(vt);
+          } else {
+            var ax1 = pa.x + pa.w;
+            var ay1 = pa.y + Math.round(pa.h / 2);
+            var ax2 = pb.x + pb.w;
+            var ay2 = pb.y + Math.round(pb.h / 2);
+            var arcX = Math.max(ax1, ax2) + 32;
+            svg.appendChild(svgEl("path", {
+              d: "M " + ax1 + " " + ay1 + " C " + arcX + " " + ay1 + ", " + arcX + " " + ay2 + ", " + ax2 + " " + ay2,
+              class: "svg-edge-pep"
+            }));
+            var amy = Math.round((ay1 + ay2) / 2);
+            svg.appendChild(svgEl("rect", { x: arcX - Math.round(cPillW / 2), y: amy - 9, width: cPillW, height: 18, rx: 6, class: "svg-edge-pill-pep" }));
+            var at = svgEl("text", { x: arcX, y: amy + 3.5, "text-anchor": "middle", class: "svg-edge-text-pep" });
+            at.textContent = cLabel;
+            svg.appendChild(at);
+          }
+        }
+
+        function appendPersonClick(gEl, personNode) {
+          gEl.setAttribute("class", "svg-node-clickable");
+          gEl.setAttribute("tabindex", "0");
+          gEl.setAttribute("role", "button");
+          var tip = svgEl("title");
+          tip.textContent = personNode.pep
+            ? (tr ? personNode.name + " — PEP aktif (tıkla: kapat)" : personNode.name + " — PEP active (click: toggle off)")
+            : (tr ? personNode.name + " — Tıkla: PEP & İlişki Ağını Aç" : personNode.name + " — Click: Open PEP & RCA Network");
+          gEl.appendChild(tip);
+          gEl.addEventListener("click", function () { toggleNodePep(personNode); });
+          gEl.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              toggleNodePep(personNode);
+            }
+          });
+        }
+
+        // Draw Layer 2 Nodes (BOVS capsules for persons, crisp 2px rect for holdings)
+        for (var j2 = 0; j2 < l2Positions.length; j2++) {
+          var p2 = l2Positions[j2];
+          var n2d = p2.node;
+          var rInfo2 = uboNameMap[n2d.name.toLowerCase()];
+          var isUbo2d = Boolean(rInfo2 && rInfo2.isStatutoryUbo);
+          var isPep2 = Boolean(n2d.kind === "person" && n2d.pep);
+          var rectClass2 = isPep2 ? "svg-node-pep" : (isUbo2d ? "svg-node-ubo" : (n2d.kind === "holding" ? "svg-node-holding" : "svg-node-person"));
+          var rx2 = n2d.kind === "holding" ? 2 : 25;
+          var g2 = svgEl("g");
+          g2.appendChild(svgEl("rect", { x: p2.x, y: p2.y, width: p2.w, height: p2.h, rx: rx2, ry: rx2, class: rectClass2 }));
+          var title2 = svgEl("text", { x: p2.x + 14, y: p2.y + 19, class: "svg-text-title" });
+          title2.textContent = truncLabel(n2d.name, 24);
+          g2.appendChild(title2);
+          var effVal2 = rInfo2 ? rInfo2.effectivePct + "%" : n2d.pct + "%";
+          var sub2 = svgEl("text", { x: p2.x + 14, y: p2.y + 36, class: isPep2 ? "svg-text-pep" : (isUbo2d ? "svg-text-badge" : "svg-text-sub") });
+          sub2.textContent = (isPep2 ? "★ PEP · " : "") + (isUbo2d ? "UBO " : "") + effVal2 + " [" + n2d.country + "]";
+          g2.appendChild(sub2);
+          if (n2d.kind === "person") appendPersonClick(g2, n2d);
+          svg.appendChild(g2);
         }
 
         // Draw Target Node (BOVS Legal Entity: crisp 2px corners)
@@ -2603,10 +2979,10 @@ html, body { max-width: 100%; overflow-x: clip; }
         tLabel.textContent = truncLabel(state.entityName, 24);
         svg.appendChild(tLabel);
         var tSub = svgEl("text", { x: targetX + 10, y: targetY + 40, class: "svg-text-sub" });
-        tSub.textContent = (state.lang === "tr" ? "HEDEF KURUM · " : "TARGET · ") + state.country;
+        tSub.textContent = (tr ? "HEDEF KURUM · " : "TARGET · ") + state.country;
         svg.appendChild(tSub);
 
-        // Draw Layer 1 Nodes (BOVS: capsule for persons, crisp 2px rect for holdings)
+        // Draw Layer 1 Nodes
         var l1Ids = Object.keys(l1Positions);
         for (var k = 0; k < l1Ids.length; k++) {
           var pos = l1Positions[l1Ids[k]];
@@ -2614,16 +2990,41 @@ html, body { max-width: 100%; overflow-x: clip; }
           var rInfo = uboNameMap[n.name.toLowerCase()];
           var isUbo1 = Boolean(rInfo && rInfo.isStatutoryUbo);
           var isExempt1 = Boolean(rInfo && rInfo.isExemptFloat);
-          var cls1 = isExempt1 ? "svg-node-exempt" : (isUbo1 ? "svg-node-ubo" : (n.kind === "holding" ? "svg-node-holding" : "svg-node-person"));
+          var isPep1 = Boolean(n.kind === "person" && n.pep);
+          var cls1 = isPep1 ? "svg-node-pep" : (isExempt1 ? "svg-node-exempt" : (isUbo1 ? "svg-node-ubo" : (n.kind === "holding" ? "svg-node-holding" : "svg-node-person")));
           var rx1 = n.kind === "holding" ? 2 : 25;
-          svg.appendChild(svgEl("rect", { x: pos.x, y: pos.y, width: pos.w, height: pos.h, rx: rx1, ry: rx1, class: cls1 }));
-          var tt1 = svgEl("text", { x: pos.x + 12, y: pos.y + 19, class: "svg-text-title" });
-          tt1.textContent = truncLabel(n.name, 24);
-          svg.appendChild(tt1);
-          var ts1 = svgEl("text", { x: pos.x + 12, y: pos.y + 36, class: isUbo1 ? "svg-text-badge" : "svg-text-sub" });
-          var kindTag = n.kind === "holding" ? (state.lang === "tr" ? "HOLDİNG" : "HOLDING") : (isExempt1 ? "BIST EXEMPT" : (isUbo1 ? "UBO" : "OWNER"));
-          ts1.textContent = kindTag + " · " + n.pct + "%" + (n.pep ? " · PEP" : "") + " [" + n.country + "]";
-          svg.appendChild(ts1);
+          var g1 = svgEl("g");
+          g1.appendChild(svgEl("rect", { x: pos.x, y: pos.y, width: pos.w, height: pos.h, rx: rx1, ry: rx1, class: cls1 }));
+          var tt1 = svgEl("text", { x: pos.x + 14, y: pos.y + 19, class: "svg-text-title" });
+          tt1.textContent = truncLabel(n.name, 23);
+          g1.appendChild(tt1);
+          var ts1 = svgEl("text", { x: pos.x + 14, y: pos.y + 36, class: isPep1 ? "svg-text-pep" : (isUbo1 ? "svg-text-badge" : "svg-text-sub") });
+          var kindTag = n.kind === "holding" ? (tr ? "HOLDİNG" : "HOLDING") : (isExempt1 ? "BIST EXEMPT" : (isPep1 ? "★ PEP" : (isUbo1 ? "UBO" : "OWNER")));
+          ts1.textContent = kindTag + " · " + n.pct + "% [" + n.country + "]";
+          g1.appendChild(ts1);
+          if (n.kind === "person") appendPersonClick(g1, n);
+          svg.appendChild(g1);
+        }
+
+        // Draw Column 4 External RCA Nodes
+        for (var rpi = 0; rpi < rcaPositions.length; rpi++) {
+          var rp = rcaPositions[rpi];
+          var re = rp.ext;
+          var isRcaPerson = re.type === "family_rca" || re.type === "associate_rca";
+          var rCls = re.type === "public_office" ? "svg-node-rca-office" : (re.type === "affiliated_entity" ? "svg-node-rca-entity" : "svg-node-rca-person");
+          var rRx = isRcaPerson ? 24 : 2;
+          var gR = svgEl("g");
+          var rTip = svgEl("title");
+          rTip.textContent = re.name + " — " + (tr ? re.detailTr : re.detailEn);
+          gR.appendChild(rTip);
+          gR.appendChild(svgEl("rect", { x: rp.x, y: rp.y, width: rp.w, height: rp.h, rx: rRx, ry: rRx, class: rCls }));
+          var rt1 = svgEl("text", { x: rp.x + 14, y: rp.y + 19, class: "svg-text-title" });
+          rt1.textContent = truncLabel(re.name, 28);
+          gR.appendChild(rt1);
+          var rt2 = svgEl("text", { x: rp.x + 14, y: rp.y + 35, class: "svg-text-pep" });
+          rt2.textContent = pepRelShortBadge(re.type, tr ? re.detailTr : re.detailEn, tr) + " [" + re.country + "]";
+          gR.appendChild(rt2);
+          svg.appendChild(gR);
         }
 
         mount.appendChild(svg);
@@ -2666,18 +3067,30 @@ html, body { max-width: 100%; overflow-x: clip; }
         for (var r = 0; r < res.ubo.rows.length; r++) rowByName[res.ubo.rows[r].name.toLowerCase()] = res.ubo.rows[r];
         for (var i = 0; i < state.nodes.length; i++) {
           var n = state.nodes[i];
-          var isEntity = n.kind === "holding";
+          var isEntity = n.kind === "holding" || n.kind === "free_float";
+          var isFreeFloat = n.kind === "free_float";
           var recId = (isEntity ? "ent-" : "per-") + n.id;
           var rInfo = rowByName[n.name.toLowerCase()];
+          var pepRels = (!isEntity && n.pep) ? ensurePepRelations(n) : [];
           stmts.push({
             statementId: recId + "-stmt",
             recordId: recId,
             recordType: isEntity ? "entity" : "person",
             declarationSubject: targetId,
             statementDate: nowDate,
-            recordDetails: isEntity
+            recordDetails: isFreeFloat
+              ? { isComponent: false, entityType: { type: "unknownEntity", details: "Regulated exchange free float" }, name: n.name, jurisdiction: { code: n.country } }
+              : isEntity
               ? { isComponent: false, name: n.name, jurisdiction: { code: n.country } }
-              : { isComponent: false, personType: "knownPerson", names: [{ fullName: n.name }], nationalities: [{ code: n.country }], politicalExposure: { status: n.pep ? "isPep" : "isNotPep" } }
+              : {
+                  isComponent: false,
+                  personType: "knownPerson",
+                  names: [{ fullName: n.name }],
+                  nationalities: [{ code: n.country }],
+                  politicalExposure: n.pep
+                    ? { status: "isPep", details: (state.lang === "tr" ? (n.pepTierTr || "PEP") : (n.pepTierEn || "PEP")), rcaRelationsCount: pepRels.length }
+                    : { status: "isNotPep" }
+                }
           });
           var subjectId = n.parentId === "TARGET" ? targetId : ("ent-" + n.parentId);
           stmts.push({
@@ -2752,7 +3165,6 @@ html, body { max-width: 100%; overflow-x: clip; }
         var curDm = dispMeta(curDisp ? curDisp.status : "OPEN", tr);
         $("hitlStatusBadge").className = curDm.cls;
         $("hitlStatusBadge").textContent = curDm.lbl;
-        $("hitlNoteInput").value = curDisp && curDisp.note ? curDisp.note : "";
 
         $("brandTitle").textContent = t.brandTitle;
         $("brandSub").textContent = t.brandSub;
@@ -2803,6 +3215,14 @@ html, body { max-width: 100%; overflow-x: clip; }
         $("thUboEffective").textContent = t.thUboEffective;
         $("thUboStatus").textContent = t.thUboStatus;
         $("addNodeTitle").textContent = t.addNodeTitle;
+        $("pepPanelTitle").textContent = t.pepPanelTitle;
+        $("pepPanelSub").textContent = t.pepPanelSub;
+        $("pepSyntheticNote").textContent = t.pepSyntheticNote;
+        $("addPepRelBtn").textContent = t.addPepRelBtn;
+        $("optPepOffice").textContent = t.optPepOffice;
+        $("optPepFamily").textContent = t.optPepFamily;
+        $("optPepAssoc").textContent = t.optPepAssoc;
+        $("optPepEntity").textContent = t.optPepEntity;
         $("lblOwnerName").textContent = t.lblOwnerName;
         $("lblOwnerType").textContent = t.lblOwnerType;
         $("lblOwnerParent").textContent = t.lblOwnerParent;
@@ -2916,7 +3336,16 @@ html, body { max-width: 100%; overflow-x: clip; }
           var tdName = el("td", "", row.name + " [" + row.country + "]");
           if (row.pep) {
             tdName.appendChild(document.createTextNode(" "));
-            tdName.appendChild(el("span", "pill pill-high", "PEP"));
+            tdName.appendChild(el("span", "pill pill-violet", "PEP"));
+          }
+          var matchedPersonNode = state.nodes.filter(function (xn) { return xn.kind === "person" && xn.name.toLowerCase() === row.name.toLowerCase(); })[0];
+          if (matchedPersonNode) {
+            (function (pNode) {
+              var pepBtn = el("button", pNode.pep ? "btn-sm pep-table-btn is-pep" : "btn-sm pep-table-btn", pNode.pep ? "PEP ✓" : (tr ? "PEP Yap" : "Mark PEP"));
+              pepBtn.type = "button";
+              pepBtn.addEventListener("click", function () { toggleNodePep(pNode); });
+              tdName.appendChild(pepBtn);
+            })(matchedPersonNode);
           }
           var tdForm = el("td", "mono", row.formula);
           var tdEff = el("td", "mono", row.effectivePct.toFixed(2) + "%");
@@ -2977,6 +3406,9 @@ html, body { max-width: 100%; overflow-x: clip; }
             nodesList.appendChild(wrap);
           })(state.nodes[nl]);
         }
+
+        // Render PEP & RCA Relationship Network Panel
+        renderPepNetworkPanel(res, tr);
 
         // Engine 2 Match Score & Explainability Header (Watchman / Yente pattern)
         var wmBox = $("watchmanExplainBox");
@@ -3142,6 +3574,92 @@ html, body { max-width: 100%; overflow-x: clip; }
         renderCommitteeMemo(res, verification, doneCount);
       }
 
+      function renderPepNetworkPanel(res, tr) {
+        var personNodes = state.nodes.filter(function (n) { return n.kind === "person"; });
+        var pepNodes = personNodes.filter(function (n) { return n.pep; });
+        var totalRels = 0;
+        for (var pi = 0; pi < pepNodes.length; pi++) {
+          totalRels += ensurePepRelations(pepNodes[pi]).length;
+        }
+        $("pepCountBadge").textContent = pepNodes.length > 0
+          ? (pepNodes.length + " PEP · " + totalRels + (tr ? " İlişki (RCA)" : " Links (RCA)"))
+          : (tr ? "0 Aktif PEP" : "0 Active PEP");
+
+        var quickBar = $("pepQuickToggleBar");
+        clearNode(quickBar);
+        for (var qi = 0; qi < personNodes.length; qi++) {
+          (function (pn) {
+            var lbl = pn.pep
+              ? ("★ " + pn.name + (tr ? " · PEP (Kapat)" : " · PEP (Off)"))
+              : (pn.name + (tr ? " — PEP Yap" : " — Mark PEP"));
+            var btn = el("button", pn.pep ? "btn-sm pep-chip-btn is-pep" : "btn-sm pep-chip-btn", lbl);
+            btn.type = "button";
+            btn.setAttribute("aria-pressed", pn.pep ? "true" : "false");
+            btn.addEventListener("click", function () { toggleNodePep(pn); });
+            quickBar.appendChild(btn);
+          })(personNodes[qi]);
+        }
+
+        var body = $("pepNetworkBody");
+        clearNode(body);
+        var addBar = $("pepAddRelBar");
+        var ownerSel = $("pepRelOwnerSelect");
+        clearNode(ownerSel);
+
+        if (pepNodes.length === 0) {
+          addBar.className = "pep-add-grid hidden";
+          body.appendChild(el("p", "pep-empty-hint", tr
+            ? "Şu an aktif PEP yok. Örnek olarak yukarıdaki 'Ayşe Ersoy — PEP Yap' butonuna (veya şemadaki kişiye) tıklayarak FATF R.12 ilişki ağını açabilirsiniz."
+            : "No active PEP in this case. Click any person button above (or directly inside the graph) to inspect their FATF R.12 / RCA network."));
+          return;
+        }
+
+        addBar.className = "pep-add-grid";
+        for (var oi = 0; oi < pepNodes.length; oi++) {
+          var opt = el("option", "", pepNodes[oi].name);
+          opt.value = pepNodes[oi].id;
+          ownerSel.appendChild(opt);
+        }
+        if (state.selectedPepNodeId && pepNodes.some(function (x) { return x.id === state.selectedPepNodeId; })) {
+          ownerSel.value = state.selectedPepNodeId;
+        }
+
+        for (var bi = 0; bi < pepNodes.length; bi++) {
+          (function (pepNode) {
+            var card = el("div", "pep-profile-card");
+            var head = el("div", "pep-profile-head");
+            head.appendChild(el("span", "pep-profile-name", "★ " + pepNode.name + " [" + pepNode.country + "]"));
+            var rowInfo = res.ubo.rows.filter(function (x) { return x.name.toLowerCase() === pepNode.name.toLowerCase(); })[0];
+            var effTxt = rowInfo ? (rowInfo.effectivePct.toFixed(2) + "%") : (pepNode.pct + "%");
+            head.appendChild(el("span", "pill pill-violet", (tr ? "Etkin Pay: " : "Effective: ") + effTxt + " · EDD Zorunlu"));
+            card.appendChild(head);
+            card.appendChild(el("div", "pep-profile-meta", tr ? (pepNode.pepTierTr || "") : (pepNode.pepTierEn || "")));
+
+            var list = el("div", "pep-rel-list");
+            var rels = ensurePepRelations(pepNode);
+            for (var rli = 0; rli < rels.length; rli++) {
+              (function (relObj) {
+                var rr = el("div", "pep-rel-row");
+                rr.appendChild(el("span", "pep-rel-name", relObj.name + " [" + (relObj.country || "TR") + "]"));
+                rr.appendChild(el("span", "pill pill-violet", pepRelTypeLabel(relObj.type, tr)));
+                rr.appendChild(el("span", "pep-rel-detail", tr ? relObj.detailTr : relObj.detailEn));
+                var delBtn = el("button", "btn-sm btn-danger", tr ? "Sil" : "Remove");
+                delBtn.type = "button";
+                delBtn.addEventListener("click", function () {
+                  pepNode.pepRelations = (pepNode.pepRelations || []).filter(function (x) { return x.id !== relObj.id; });
+                  appendAuditEvent("pep_relation_remove", { pep: pepNode.name, target: relObj.name });
+                  renderAll();
+                });
+                rr.appendChild(delBtn);
+                list.appendChild(rr);
+              })(rels[rli]);
+            }
+            card.appendChild(list);
+            body.appendChild(card);
+          })(pepNodes[bi]);
+        }
+      }
+
       function buildCommitteePayload(res, verification, doneCount) {
         var latestHash = state.auditChain.length > 0 ? state.auditChain[state.auditChain.length - 1].hash : GENESIS_HASH;
         return {
@@ -3160,6 +3678,16 @@ html, body { max-width: 100%; overflow-x: clip; }
             tier: res.tier,
             deterministicScore: res.score,
             pepDetected: res.hasPep,
+            pepNetwork: state.nodes.filter(function (n) { return n.kind === "person" && n.pep; }).map(function (pn) {
+              return {
+                name: pn.name,
+                country: pn.country,
+                tier: state.lang === "tr" ? (pn.pepTierTr || "PEP") : (pn.pepTierEn || "PEP"),
+                relations: ensurePepRelations(pn).map(function (r) {
+                  return { type: r.type, name: r.name, detail: state.lang === "tr" ? r.detailTr : r.detailEn, country: r.country || "TR" };
+                })
+              };
+            }),
             analystDisposition: state.dispositions[state.activeCaseId] || { status: "OPEN", note: "", ts: null },
             screeningTriage: state.triageByCase[state.activeCaseId] || "UNREVIEWED",
             statutoryUbos25Pct: res.statutoryUbos.map(function (u) {
@@ -3214,6 +3742,13 @@ html, body { max-width: 100%; overflow-x: clip; }
                 return u.name + " (" + u.effectivePct.toFixed(2) + "% = " + u.formula + (u.pep ? ", PEP" : "") + ")";
               }).join("; ")
             : (tr ? "BIST Kote Muafiyeti / >=%25 Gerçek Kişi Yok" : "Regulated Listed Exemption / No >=25% Natural Person")));
+        if (payload.verdict.pepNetwork && payload.verdict.pepNetwork.length > 0) {
+          lines.push("- **" + (tr ? "PEP & Yakın İlişki Ağı (RCA — FATF R.12)" : "PEP & Close Associate Network (RCA — FATF R.12)") + ":**");
+          for (var pmi = 0; pmi < payload.verdict.pepNetwork.length; pmi++) {
+            var pNet = payload.verdict.pepNetwork[pmi];
+            lines.push("  - " + pNet.name + " (" + pNet.tier + "): " + pNet.relations.map(function (x) { return x.name + " [" + x.type + "]"; }).join(", "));
+          }
+        }
         lines.push("- **" + (tr ? "Yaptırım & Homoglyph" : "Sanctions & Homoglyph") + ":** " +
           (payload.screening.matchedSanctionsRecord
             ? "HIT: `" + payload.screening.matchedSanctionsRecord + "` (Homoglyph: `" + payload.screening.homoglyphDetected + "`)"
@@ -3256,7 +3791,7 @@ html, body { max-width: 100%; overflow-x: clip; }
         state.swiftNarrative = preset.swiftNarrative;
         state.adverseMedia = preset.adverseMedia;
         state.nodes = preset.nodes.map(function (n) {
-          return {
+          var cloned = {
             id: n.id,
             parentId: n.parentId,
             name: n.name,
@@ -3265,8 +3800,13 @@ html, body { max-width: 100%; overflow-x: clip; }
             country: n.country,
             pep: n.pep
           };
+          if (cloned.pep) ensurePepRelations(cloned);
+          return cloned;
         });
+        state.selectedPepNodeId = null;
         state.checkedDocs = {};
+        var savedDisp = state.dispositions[caseId];
+        $("hitlNoteInput").value = savedDisp && savedDisp.note ? savedDisp.note : "";
         appendAuditEvent("load_case", { caseId: caseId, entity: state.entityName });
         renderAll();
       }
@@ -3477,8 +4017,13 @@ html, body { max-width: 100%; overflow-x: clip; }
         for (var ri = 0; ri < rects.length; ri++) {
           var rc = rects[ri].getAttribute("class") || "";
           if (rc.indexOf("svg-node-target") >= 0) { rects[ri].setAttribute("fill", "#E5ECEF"); rects[ri].setAttribute("stroke", "#16384C"); }
+          else if (rc.indexOf("svg-node-pep") >= 0) { rects[ri].setAttribute("fill", "#F7EEF3"); rects[ri].setAttribute("stroke", "#6B214A"); rects[ri].setAttribute("stroke-width", "2.2"); }
+          else if (rc.indexOf("svg-node-rca-person") >= 0) { rects[ri].setAttribute("fill", "#FAF5F8"); rects[ri].setAttribute("stroke", "#833862"); }
+          else if (rc.indexOf("svg-node-rca-office") >= 0) { rects[ri].setAttribute("fill", "#F4EFE6"); rects[ri].setAttribute("stroke", "#6B214A"); rects[ri].setAttribute("stroke-dasharray", "4 2"); }
+          else if (rc.indexOf("svg-node-rca-entity") >= 0) { rects[ri].setAttribute("fill", "#FAF8F3"); rects[ri].setAttribute("stroke", "#833862"); }
           else if (rc.indexOf("svg-node-ubo") >= 0) { rects[ri].setAttribute("fill", "#F6EFE0"); rects[ri].setAttribute("stroke", "#8A5300"); }
           else if (rc.indexOf("svg-node-exempt") >= 0) { rects[ri].setAttribute("fill", "#E7F0EB"); rects[ri].setAttribute("stroke", "#1D563B"); }
+          else if (rc.indexOf("svg-edge-pill-pep") >= 0) { rects[ri].setAttribute("fill", "#F7EEF3"); rects[ri].setAttribute("stroke", "#6B214A"); }
           else if (rc.indexOf("svg-edge-pill") >= 0) { rects[ri].setAttribute("fill", "#FAF8F3"); rects[ri].setAttribute("stroke", "#9A9386"); }
           else { rects[ri].setAttribute("fill", "#FAF8F3"); rects[ri].setAttribute("stroke", "#16384C"); }
         }
@@ -3486,16 +4031,53 @@ html, body { max-width: 100%; overflow-x: clip; }
         for (var tx = 0; tx < texts.length; tx++) {
           var tc = texts[tx].getAttribute("class") || "";
           texts[tx].setAttribute("font-family", "Segoe UI, sans-serif");
-          texts[tx].setAttribute("fill", tc.indexOf("svg-text-sub") >= 0 ? "#59554E" : (tc.indexOf("svg-text-badge") >= 0 ? "#8A5300" : "#171614"));
+          if (tc.indexOf("svg-text-pep") >= 0 || tc.indexOf("svg-edge-text-pep") >= 0) texts[tx].setAttribute("fill", "#6B214A");
+          else if (tc.indexOf("svg-text-sub") >= 0 || tc.indexOf("svg-col-head") >= 0) texts[tx].setAttribute("fill", "#59554E");
+          else if (tc.indexOf("svg-text-badge") >= 0) texts[tx].setAttribute("fill", "#8A5300");
+          else texts[tx].setAttribute("fill", "#171614");
         }
         var paths = clone.querySelectorAll("path");
         for (var pi = 0; pi < paths.length; pi++) {
+          var pc = paths[pi].getAttribute("class") || "";
+          if (paths[pi].parentNode && paths[pi].parentNode.tagName && paths[pi].parentNode.tagName.toLowerCase() === "marker") continue;
           paths[pi].setAttribute("fill", "none");
-          paths[pi].setAttribute("stroke", "#59554E");
+          if (pc.indexOf("svg-edge-pep") >= 0) {
+            paths[pi].setAttribute("stroke", "#6B214A");
+            paths[pi].setAttribute("stroke-dasharray", "5 3");
+          } else if (pc.indexOf("svg-edge-ubo") >= 0) {
+            paths[pi].setAttribute("stroke", "#8A5300");
+          } else {
+            paths[pi].setAttribute("stroke", "#59554E");
+          }
         }
         var xml = new XMLSerializer().serializeToString(clone);
-        triggerDownload("tepegoz-ubo-" + slugifyName(state.entityName) + ".svg", xml, "image/svg+xml;charset=utf-8");
+        triggerDownload("tepegoz-ubo-pep-" + slugifyName(state.entityName) + ".svg", xml, "image/svg+xml;charset=utf-8");
         appendAuditEvent("export_ubo_svg", { entity: state.entityName });
+        renderAll();
+      });
+
+      $("addPepRelBtn").addEventListener("click", function () {
+        var ownerId = $("pepRelOwnerSelect").value;
+        var targetName = ($("pepRelTargetInput").value || "").trim();
+        var detail = ($("pepRelDetailInput").value || "").trim();
+        var relType = $("pepRelTypeSelect").value || "associate_rca";
+        var ownerNode = state.nodes.filter(function (n) { return n.id === ownerId; })[0];
+        if (!ownerNode || !targetName) return;
+        ensurePepRelations(ownerNode);
+        state.nextPepRelSeq += 1;
+        var newRel = {
+          id: "r_u_" + state.nextPepRelSeq,
+          type: relType,
+          name: targetName,
+          detailTr: detail || pepRelTypeLabel(relType, true),
+          detailEn: detail || pepRelTypeLabel(relType, false),
+          country: ownerNode.country || "TR",
+          crossNodeMatch: state.nodes.some(function (x) { return x.name.toLowerCase() === targetName.toLowerCase(); }) ? targetName.toLowerCase() : ""
+        };
+        ownerNode.pepRelations.push(newRel);
+        $("pepRelTargetInput").value = "";
+        $("pepRelDetailInput").value = "";
+        appendAuditEvent("pep_relation_add", { pep: ownerNode.name, type: relType, target: targetName });
         renderAll();
       });
 
