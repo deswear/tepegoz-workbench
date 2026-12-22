@@ -71,7 +71,10 @@ function buildEntry(prev, { tool, decision, reason = "", args = {} }, ts) {
  * The first stored entry is the anchor: once the log is capped, older entries are gone by design.
  */
 function verifyChain(entries) {
-  const list = Array.isArray(entries) ? entries : [];
+  if (!Array.isArray(entries)) {
+    return { ok: false, length: 0, brokenAt: 0, reason: "invalid_input" };
+  }
+  const list = entries;
   for (let i = 0; i < list.length; i++) {
     const e = list[i];
     if (!e || typeof e !== "object" || Array.isArray(e)) {
