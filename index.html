@@ -3,54 +3,56 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mHJCdZin8g5UBL3vr0E34y+QWYV0g3jbbmHJsTayVEA='; style-src 'sha256-F14iJjV04NxWgUL5ixrZ1/Y0x52uYLlRznF3Poi6Hu0='; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
-  <meta name="description" content="TEPEGÖZ Self-Serve KYC, MASAK 5549 S.K., FATF Oct 2026, Indirect UBO, Homoglyph Sanctions, Wolfsberg NNS &amp; FATCA/CRS Zero-Egress Live Sandbox" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338bdf8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3.2'/%3E%3Ccircle cx='12' cy='12' r='1.2' fill='%2338bdf8' stroke='none'/%3E%3C/svg%3E" />
-  <title>TEPEGÖZ — Self-Serve Kurumsal Uyum &amp; MASAK / FATF Canlı Sandbox</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pDTE2G8xhlD+5mqEtUtk/k2aZFhtjYFmr/3/4BLoTN4='; style-src 'sha256-Wm0Q0LDQai4l3KMdDZ9vUrJpS4/elFl3QpEWea0UKTU='; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
+  <meta name="description" content="TEPEGÖZ Open Compliance Kit — Zero-egress, serverless in-browser calculators for Law 5549, MASAK Art. 17/A, FATF, Indirect UBO, Homoglyph Screening, FATCA &amp; OECD CRS" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316384C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3.2'/%3E%3Ccircle cx='12' cy='12' r='1.2' fill='%2316384C' stroke='none'/%3E%3C/svg%3E" />
+  <title>TEPEGÖZ Açık Araç Seti — Tarayıcı İçi Kurumsal Uyum Hesaplayıcıları</title>
   <style>
     :root {
-      --bg: #111418;
-      --bg-alt: #161B22;
-      --surface-1: #111418;
-      --surface-2: #161B22;
-      --surface-3: #1E242D;
-      --border: #2A313C;
-      --border-hi: #D4943A;
-      --text: #ECEAE4;
-      --text-2: #C9C6BE;
-      --muted: #98A1AE;
-      --accent: #D4943A;
-      --accent-hi: #E4AA54;
-      --accent-bg: rgba(212, 148, 58, 0.12);
-      --ok: #34A885;
-      --ok-fg: #8CE0C5;
-      --ok-bg: rgba(52, 168, 133, 0.12);
-      --ok-border: #34A885;
-      --warn: #D4943A;
-      --warn-fg: #F0C882;
-      --warn-bg: rgba(212, 148, 58, 0.12);
-      --warn-border: #D4943A;
-      --high: #E07A3A;
-      --high-fg: #F7B78A;
-      --high-bg: rgba(224, 122, 58, 0.14);
-      --high-border: #E07A3A;
-      --bad: #E05A5A;
-      --bad-fg: #F8A5A5;
-      --bad-bg: rgba(224, 90, 90, 0.12);
-      --bad-border: #E05A5A;
-      --info: #6DA7D9;
-      --info-fg: #B5D5F2;
-      --info-bg: rgba(109, 167, 217, 0.12);
-      --info-border: #6DA7D9;
-      --violet-fg: #ddd6fe;
-      --violet-bg: rgba(167, 139, 250, 0.14);
-      --violet-border: rgba(167, 139, 250, 0.42);
-      --radius-sm: 6px;
-      --radius: 10px;
-      --radius-lg: 14px;
-      --radius-pill: 18px;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --bg: #F6F3EC;
+      --bg-alt: #EFECE3;
+      --surface-1: #FAF8F3;
+      --surface-2: #EFECE3;
+      --surface-3: #E6E1D6;
+      --border: #D4CEC2;
+      --border-hi: #9A9386;
+      --rule-ink: #171614;
+      --text: #171614;
+      --text-2: #36332E;
+      --muted: #59554E;
+      --accent: #16384C;
+      --accent-hi: #0E2736;
+      --accent-bg: #E5ECEF;
+      --ok: #1D563B;
+      --ok-fg: #174630;
+      --ok-bg: #E7F0EB;
+      --ok-border: #A8C8B7;
+      --warn: #8A5300;
+      --warn-fg: #6A3F00;
+      --warn-bg: #F6EFE0;
+      --warn-border: #D8C090;
+      --high: #9E3F14;
+      --high-fg: #7A2F0D;
+      --high-bg: #F6E9E1;
+      --high-border: #D9B09A;
+      --bad: #8B1E1E;
+      --bad-fg: #701616;
+      --bad-bg: #F5E5E5;
+      --bad-border: #D4A1A1;
+      --info: #16384C;
+      --info-fg: #122E3F;
+      --info-bg: #E5ECEF;
+      --info-border: #A9BECB;
+      --violet-fg: #3F2D5B;
+      --violet-bg: #EEEBF4;
+      --violet-border: #C1B5D4;
+      --radius-sm: 2px;
+      --radius: 2px;
+      --radius-lg: 2px;
+      --radius-pill: 2px;
+      --serif: Georgia, Cambria, "Iowan Old Style", "Palatino Linotype", serif;
+      --mono: "Cascadia Mono", Consolas, ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
     }
 
     * {
@@ -739,79 +741,103 @@
       color: var(--muted);
     }
 
-/* === Swiss Modernist Warm-Cream Flat Editorial Layer === */
-/* Identity: TEPEGOZ Financial Intelligence & Sanctions Terminal (Obsidian + Burnished Brass) */
+/* === Editorial Archival Paper Layer (Matched to TEPEGÖZ) === */
 body {
-  background: #111418 !important;
-  color: #ECEAE4 !important;
-  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif !important;
+  background: #F6F3EC !important;
+  color: #171614 !important;
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif !important;
 }
 h1, h2, h3, .brand-title, .topbar-title {
-  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif !important;
-  color: #ECEAE4 !important;
+  font-family: Georgia, Cambria, "Iowan Old Style", "Palatino Linotype", serif !important;
+  color: #171614 !important;
   letter-spacing: -0.02em;
 }
 .topbar {
-  background: #111418 !important;
+  background: #F6F3EC !important;
   border: none !important;
-  border-bottom: 1px solid #2A313C !important;
+  border-bottom: 2px solid #171614 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
+  padding: 14px 0 !important;
 }
+.brand-sub { color: #59554E !important; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace !important; font-size: 11px !important; }
+.kit-main-link {
+  color: #16384C !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  text-decoration: underline !important;
+  text-decoration-color: #9A9386 !important;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.kit-main-link:hover { color: #0E2736 !important; text-decoration-color: #16384C !important; }
+.kit-main-link:focus-visible { outline: 2px solid #16384C !important; outline-offset: 2px; }
 .disclaimer-bar {
-  background: transparent !important;
-  color: #98A1AE !important;
+  background: #EFECE3 !important;
+  color: #36332E !important;
   border: none !important;
-  border-bottom: 1px solid #2A313C !important;
+  border-left: 3px solid #16384C !important;
+  border-bottom: 1px solid #D4CEC2 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-  padding: 8px 0 !important;
+  padding: 10px 14px !important;
+  font-size: 12px !important;
 }
 .card, .result-panel, .panel, .section-card, .sub-panel {
   background: transparent !important;
   border: none !important;
-  border-top: 1px solid #2A313C !important;
+  border-top: 1px solid #D4CEC2 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
   padding-left: 0 !important;
   padding-right: 0 !important;
-  color: #ECEAE4 !important;
+  color: #171614 !important;
 }
+.card-head { border-bottom-color: #E3DDD2 !important; }
+.card-sub { color: #59554E !important; }
 
-/* Top-hairline terminal case tabs (zero 4-sided boxes) */
+/* Top-hairline editorial case tabs (zero 4-sided boxes) */
 .case-btn {
   background: transparent !important;
   border: none !important;
-  border-top: 1px solid #2A313C !important;
+  border-top: 1px solid #D4CEC2 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
   padding: 12px 10px 12px 0 !important;
   text-align: left !important;
-  color: #C9C6BE !important;
+  color: #59554E !important;
 }
-.case-btn strong, .case-btn b, .case-title { color: #ECEAE4 !important; }
-.case-btn:hover { background: transparent !important; border-top: 2px solid #98A1AE !important; }
+.case-btn strong, .case-btn b, .case-title, .case-btn-title { color: #171614 !important; font-family: Georgia, Cambria, serif !important; }
+.case-btn-desc { color: #59554E !important; }
+.case-btn-tag { color: #16384C !important; }
+.case-btn:hover { background: #EFECE3 !important; border-top: 2px solid #9A9386 !important; }
 .case-btn.case-btn-active,
 .case-btn.active,
 .case-btn[aria-pressed="true"] {
-  background: transparent !important;
-  border-top: 2px solid #D4943A !important;
-  color: #ECEAE4 !important;
+  background: #EFECE3 !important;
+  border-top: 2px solid #16384C !important;
+  color: #171614 !important;
 }
 
 /* Open editorial verdict strip */
 .verdict-banner {
-  background: transparent !important;
+  background: #FAF8F3 !important;
   border: none !important;
-  border-top: 1px solid #2A313C !important;
-  border-bottom: 1px solid #2A313C !important;
-  border-left: 3px solid #34A885 !important;
+  border-top: 1px solid #D4CEC2 !important;
+  border-bottom: 1px solid #D4CEC2 !important;
+  border-left: 4px solid #16384C !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-  color: #ECEAE4 !important;
-  padding: 16px 0 16px 18px !important;
+  color: #171614 !important;
+  padding: 16px 14px 16px 18px !important;
 }
+.verdict-low { border-left-color: #1D563B !important; background: #E7F0EB !important; }
+.verdict-edd { border-left-color: #8A5300 !important; background: #F6EFE0 !important; }
+.verdict-critical { border-left-color: #8B1E1E !important; background: #F5E5E5 !important; }
+.verdict-summary { color: #36332E !important; }
+.score-num { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace !important; color: #171614 !important; }
+.score-cap { color: #59554E !important; }
 
 /* Borderless pills / badges (tabular mono metadata) */
 .pill, .badge, .chip, .chip-ok, .chip-info, .chip-warn, .chip-bad {
@@ -823,103 +849,104 @@ h1, h2, h3, .brand-title, .topbar-title {
   font-family: ui-monospace, "Cascadia Mono", Consolas, monospace !important;
   font-size: 11px !important;
   font-weight: 600 !important;
-  letter-spacing: 0.03em;
-  color: #D4943A !important;
+  letter-spacing: 0.02em;
+  color: #59554E !important;
 }
-.pill-ok, .chip-ok { color: #34A885 !important; }
-.pill-bad, .chip-bad { color: #E05A5A !important; }
-.pill-info, .chip-info { color: #6DA7D9 !important; }
+.pill-ok, .chip-ok { color: #1D563B !important; }
+.pill-warn { color: #8A5300 !important; }
+.pill-high { color: #9E3F14 !important; }
+.pill-bad, .chip-bad { color: #8B1E1E !important; }
+.pill-info, .chip-info { color: #16384C !important; }
+.pill-violet { color: #4F3A70 !important; }
 
-/* Floating borderless obsidian UBO SVG diagram */
+/* Floating light-paper UBO SVG diagram */
 .svg-stage {
-  background: transparent !important;
-  border: none !important;
-  border-radius: 0 !important;
+  background: #FAF8F3 !important;
+  border: 1px solid #D4CEC2 !important;
+  border-radius: 2px !important;
   box-shadow: none !important;
-  padding: 8px 0 !important;
+  padding: 10px !important;
 }
 .svg-stage svg { background: transparent !important; }
-.svg-node-target { fill: #161B22 !important; stroke: #ECEAE4 !important; stroke-width: 1.6 !important; }
-.svg-node-holding { fill: #161B22 !important; stroke: #5E6877 !important; stroke-width: 1.1 !important; }
-.svg-node-person { fill: #161B22 !important; stroke: #6DA7D9 !important; stroke-width: 1.2 !important; }
-.svg-node-ubo { fill: #231B12 !important; stroke: #D4943A !important; stroke-width: 1.8 !important; }
-.svg-node-exempt { fill: #12201C !important; stroke: #34A885 !important; stroke-width: 1.4 !important; }
-.svg-text-title { fill: #ECEAE4 !important; }
-.svg-text-sub { fill: #98A1AE !important; }
-.svg-text-badge { fill: #D4943A !important; }
-.svg-edge-pill { fill: #111418 !important; stroke: #3A4352 !important; stroke-width: 1 !important; }
-.svg-edge-text { fill: #D4943A !important; }
-.svg-stage svg path { stroke: #5E6877 !important; stroke-width: 1.2 !important; }
-.svg-stage svg rect { rx: 0; ry: 0; }
+.svg-node-target { fill: #E5ECEF !important; stroke: #16384C !important; stroke-width: 1.6 !important; }
+.svg-node-holding { fill: #FAF8F3 !important; stroke: #9A9386 !important; stroke-width: 1.2 !important; }
+.svg-node-person { fill: #FAF8F3 !important; stroke: #16384C !important; stroke-width: 1.2 !important; }
+.svg-node-ubo { fill: #F6EFE0 !important; stroke: #8A5300 !important; stroke-width: 1.8 !important; }
+.svg-node-exempt { fill: #E7F0EB !important; stroke: #1D563B !important; stroke-width: 1.4 !important; }
+.svg-text-title { fill: #171614 !important; }
+.svg-text-sub { fill: #59554E !important; }
+.svg-text-badge { fill: #8A5300 !important; }
+.svg-edge-pill { fill: #FAF8F3 !important; stroke: #9A9386 !important; stroke-width: 1 !important; }
+.svg-edge-text { fill: #16384C !important; }
+.svg-stage svg path { stroke: #59554E !important; stroke-width: 1.3 !important; }
+.svg-stage svg rect { rx: 2; ry: 2; }
 
 /* Single hairline rows */
 .node-row, .doc-item, .audit-entry, .finding-row, .finding-card, .kpi-card, .memo-pre {
   background: transparent !important;
   border: none !important;
-  border-bottom: 1px solid #2A313C !important;
+  border-bottom: 1px solid #D4CEC2 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-  color: #ECEAE4 !important;
+  color: #171614 !important;
 }
 
-/* Bottom-hairline terminal inputs */
-label { color: #98A1AE !important; }
+/* Archival inputs */
+label { color: #59554E !important; }
 input[type=text], input[type=number], input[type=search], select {
-  background: transparent !important;
-  color: #ECEAE4 !important;
-  border: none !important;
-  border-bottom: 1px solid #3A4352 !important;
-  border-radius: 0 !important;
+  background: #FAF8F3 !important;
+  color: #171614 !important;
+  border: 1px solid #D4CEC2 !important;
+  border-radius: 2px !important;
   box-shadow: none !important;
-  padding: 8px 0 6px !important;
+  padding: 7px 10px !important;
 }
-select option { background: #161B22; color: #ECEAE4; }
+select option { background: #FAF8F3; color: #171614; }
 textarea {
-  background: transparent !important;
-  color: #ECEAE4 !important;
-  border: none !important;
-  border-top: 1px solid #2A313C !important;
-  border-bottom: 1px solid #3A4352 !important;
-  border-radius: 0 !important;
+  background: #FAF8F3 !important;
+  color: #171614 !important;
+  border: 1px solid #D4CEC2 !important;
+  border-radius: 2px !important;
   box-shadow: none !important;
-  padding: 8px 0 !important;
+  padding: 8px 10px !important;
   font-family: ui-monospace, "Cascadia Mono", Consolas, monospace !important;
 }
 input:focus, select:focus, textarea:focus {
-  border-bottom: 2px solid #D4943A !important;
-  outline: none !important;
+  border-color: #16384C !important;
+  outline: 2px solid rgba(22, 56, 76, 0.18) !important;
+  outline-offset: 0;
 }
-input[type=checkbox] { accent-color: #D4943A !important; }
+input[type=checkbox] { accent-color: #16384C !important; }
 
-/* Borderless underlined secondary links */
+/* Quiet secondary links & single slate-navy primary CTA */
 button, .btn-sm {
   background: transparent !important;
-  color: #ECEAE4 !important;
-  border: none !important;
-  border-bottom: 1px solid #3A4352 !important;
-  border-radius: 0 !important;
+  color: #171614 !important;
+  border: 1px solid #D4CEC2 !important;
+  border-radius: 2px !important;
   box-shadow: none !important;
-  padding: 6px 2px !important;
+  padding: 6px 10px !important;
 }
-button:hover, .btn-sm:hover { color: #D4943A !important; border-bottom-color: #D4943A !important; }
-button.case-btn { border: none !important; border-top: 1px solid #2A313C !important; padding: 12px 10px 12px 0 !important; }
-button.case-btn:hover { border-top: 2px solid #98A1AE !important; }
-button.case-btn.case-btn-active, button.case-btn.active { border-top: 2px solid #D4943A !important; }
+button:hover, .btn-sm:hover { color: #16384C !important; border-color: #16384C !important; background: #EFECE3 !important; }
+button:focus-visible { outline: 2px solid #16384C !important; outline-offset: 2px; }
+button.case-btn { border: none !important; border-top: 1px solid #D4CEC2 !important; border-radius: 0 !important; padding: 12px 10px 12px 0 !important; }
+button.case-btn:hover { border-top: 2px solid #9A9386 !important; background: #EFECE3 !important; }
+button.case-btn.case-btn-active, button.case-btn.active { border-top: 2px solid #16384C !important; background: #EFECE3 !important; }
 
-/* Solid burnished brass primary CTA */
 button.btn-primary, button.primary, button[type="submit"] {
-  background: #D4943A !important;
-  color: #111418 !important;
-  border: none !important;
-  border-radius: 0 !important;
-  padding: 9px 18px !important;
-  font-weight: 700 !important;
+  background: #16384C !important;
+  color: #FAF8F3 !important;
+  border: 1px solid #16384C !important;
+  border-radius: 2px !important;
+  padding: 7px 14px !important;
+  font-weight: 600 !important;
 }
-button.btn-primary:hover, button.primary:hover { background: #E4AA54 !important; color: #111418 !important; }
-button.btn-danger { color: #E05A5A !important; border-bottom-color: #E05A5A !important; }
-table th, table td { border-color: #2A313C !important; color: #ECEAE4 !important; }
-table th { color: #98A1AE !important; }
-small, .muted, .subtext, .hint { color: #98A1AE !important; }
+button.btn-primary:hover, button.primary:hover { background: #0E2736 !important; color: #FAF8F3 !important; border-color: #0E2736 !important; }
+button.btn-danger { color: #8B1E1E !important; border-color: #D4A1A1 !important; }
+table th, table td { border-color: #D4CEC2 !important; color: #171614 !important; }
+table th { color: #59554E !important; background: #EFECE3 !important; }
+small, .muted, .subtext, .hint { color: #59554E !important; }
+.footer { border-top: 1px solid #D4CEC2 !important; color: #59554E !important; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace !important; font-size: 11px !important; }
 
 /* === Mobile 390px Zero-Overflow Safeguards === */
 html, body { max-width: 100%; overflow-x: clip; }
@@ -944,17 +971,18 @@ html, body { max-width: 100%; overflow-x: clip; }
   <div class="shell">
     <header class="topbar">
       <div class="brand-group">
-        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="#16384C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z"></path>
           <circle cx="12" cy="12" r="3.2"></circle>
-          <circle cx="12" cy="12" r="1.2" fill="#38bdf8" stroke="none"></circle>
+          <circle cx="12" cy="12" r="1.2" fill="#16384C" stroke="none"></circle>
         </svg>
         <div>
-          <h1 class="brand-title" id="brandTitle">TEPEGÖZ v7.0 — Self-Serve Kurumsal Uyum &amp; MASAK / FATF Canlı Sandbox</h1>
-          <p class="brand-sub" id="brandSub">5549 S.K. · MASAK Tedbirler Yön. m.17/A · Ekim 2026 FATF R.6–R.25 · Wolfsberg NNS · FATCA &amp; OECD CRS</p>
+          <h1 class="brand-title" id="brandTitle">TEPEGÖZ Açık Araç Seti</h1>
+          <p class="brand-sub" id="brandSub">Sunucusuz, veri çıkışı olmayan 4 tarayıcı içi hesaplayıcı · 5549 S.K. · MASAK m.17/A · FATF · FATCA / OECD CRS</p>
         </div>
       </div>
       <div class="topbar-actions">
+        <a class="kit-main-link" id="mainShowcaseLink" href="https://tepegoz-demo.vercel.app/" target="_blank" rel="noopener noreferrer">Tam İnceleme Motoru →</a>
         <span class="pill pill-ok" id="zeroEgressBadge">CSP: connect-src 'none' · SHA-256 · 0 Veri Çıkışı</span>
         <span class="pill pill-info" id="cryptoEngineBadge">SHA-256: Doğrulanıyor</span>
         <button type="button" class="btn-primary" id="langToggleBtn">TR | EN</button>
@@ -986,7 +1014,7 @@ html, body { max-width: 100%; overflow-x: clip; }
           <span class="case-btn-desc" id="caseDesc4">ABD göstergeli kontrol eden kişi (F1–F9) + eksik TIN (C1–C6)</span>
         </button>
         <button type="button" class="case-btn" id="caseBtnCustom" data-case-id="custom">
-          <span class="case-btn-tag" id="caseTagCustom">ÖZEL KURUM / CANLI GİRİŞ</span>
+          <span class="case-btn-tag" id="caseTagCustom">ÖZEL KURUM / GİRİŞ</span>
           <span class="case-btn-title" id="caseTitleCustom">Özel Ortaklık &amp; Tarama</span>
           <span class="case-btn-desc" id="caseDescCustom">Kendi kurumunuzu, pay ağacınızı ve ödeme metninizi test edin</span>
         </button>
@@ -1073,13 +1101,13 @@ html, body { max-width: 100%; overflow-x: clip; }
       <section class="card">
         <div class="card-head">
           <div>
-            <h2 class="card-title" id="uboCardTitle">1. Çok Katmanlı Dolaylı UBO Hesaplayıcı &amp; Canlı SVG Ortaklık Ağacı</h2>
+            <h2 class="card-title" id="uboCardTitle">1. Çok Katmanlı Dolaylı UBO Hesaplayıcı &amp; SVG Ortaklık Ağacı</h2>
             <p class="card-sub" id="uboCardSub">Dikey çarpım + yatay toplama ile %25 eşiğini (5549 S.K. m.15 / MASAK Tedbirler Yön. m.17/A) aşan gerçek faydalanıcıları tespit eder.</p>
           </div>
           <span class="pill pill-info" id="uboThresholdPill">Yasal Eşik: %25</span>
         </div>
 
-        <div class="svg-stage" id="uboSvgMount" aria-label="Canlı SVG Ortaklık Ağacı"></div>
+        <div class="svg-stage" id="uboSvgMount" aria-label="SVG Ortaklık Ağacı"></div>
 
         <table aria-label="Hesaplanan Gerçek Faydalanıcı Tablosu">
           <thead>
@@ -1399,10 +1427,11 @@ html, body { max-width: 100%; overflow-x: clip; }
 
       var I18N = {
         tr: {
-          brandTitle: "TEPEGÖZ v7.0 — Self-Serve Kurumsal Uyum & MASAK / FATF Canlı Sandbox",
-          brandSub: "5549 S.K. · MASAK Tedbirler Yön. m.17/A · Ekim 2026 FATF R.6–R.25 · Wolfsberg NNS · FATCA & OECD CRS",
+          brandTitle: "TEPEGÖZ Açık Araç Seti",
+          brandSub: "Sunucusuz, veri çıkışı olmayan 4 tarayıcı içi hesaplayıcı · 5549 S.K. · MASAK m.17/A · FATF · FATCA / OECD CRS",
+          mainLink: "Tam İnceleme Motoru →",
           zeroEgress: "CSP: connect-src 'none' · SHA-256 · 0 Veri Çıkışı",
-          disclaimer: "TEKNİK ÖN KONTROL UYARISI: Bu canlı sandbox %100 tarayıcı içinde çalışır (connect-src 'none'); girdiğiniz hiçbir kurum veya ortaklık verisi cihaz dışına çıkmaz. Çıktılar hukuki görüş veya resmi MASAK ŞİB kararı değildir; MLRO / Uyum Komitesi ön kontrol desteğidir.",
+          disclaimer: "TEKNİK ÖN KONTROL ARACI: Bu açık kaynak araç seti %100 tarayıcı içinde çalışır (connect-src 'none'); hiçbir kurum veya ortaklık verisi cihaz dışına çıkmaz. Çıktılar hukuki görüş veya resmi MASAK ŞİB kararı değildir. Tam sunuculu inceleme motoru (pacs.008, MASAK XML, 63 vakalık değerlendirme): tepegoz-demo.vercel.app.",
           caseTag1: "VAKA 1 · DÜŞÜK RİSK (SDD/CDD)",
           caseTitle1: "BIST Halka Açık Üretim A.Ş.",
           caseDesc1: "Düzenlenmiş piyasa muafiyeti & Wolfsberg NNS mağdur izolasyonu",
@@ -1415,7 +1444,7 @@ html, body { max-width: 100%; overflow-x: clip; }
           caseTag4: "VAKA 4 · FATCA & OECD CRS",
           caseTitle4: "Pasif NFFE & TIN Neden B",
           caseDesc4: "ABD göstergeli kontrol eden kişi (F1–F9) + eksik TIN (C1–C6)",
-          caseTagCustom: "ÖZEL KURUM / CANLI GİRİŞ",
+          caseTagCustom: "ÖZEL KURUM / GİRİŞ",
           caseTitleCustom: "Özel Ortaklık & Tarama",
           caseDescCustom: "Kendi kurumunuzu, pay ağacınızı ve ödeme metninizi test edin",
           scoreCap: "Deterministik Risk Skoru",
@@ -1428,7 +1457,7 @@ html, body { max-width: 100%; overflow-x: clip; }
           lblFatcaProfile: "FATCA Öz Beyan & ABD Göstergesi",
           lblCrsProfile: "OECD CRS & TIN Makullük Durumu",
           lblEddThreshold: "EDD %10 UBO İzleme Eşiğini Zorla",
-          uboCardTitle: "1. Çok Katmanlı Dolaylı UBO Hesaplayıcı & Canlı SVG Ortaklık Ağacı",
+          uboCardTitle: "1. Çok Katmanlı Dolaylı UBO Hesaplayıcı & SVG Ortaklık Ağacı",
           uboCardSub: "Dikey çarpım + yatay toplama ile %25 eşiğini (5549 S.K. m.15 / MASAK Tedbirler Yön. m.17/A) aşan gerçek faydalanıcıları tespit eder.",
           thUboPerson: "Gerçek Kişi / Kote Blok",
           thUboFormula: "Zincir Hesabı",
@@ -1465,10 +1494,11 @@ html, body { max-width: 100%; overflow-x: clip; }
           footerRight: "Hukuki görüş veya resmi MASAK ŞİB bildirimi yerine geçmez; teknik ön kontrol aracısıdır."
         },
         en: {
-          brandTitle: "TEPEGÖZ v7.0 — Self-Serve Corporate Compliance & MASAK / FATF Live Sandbox",
-          brandSub: "Law No. 5549 · MASAK Measures Reg. Art. 17/A · Oct 2026 FATF R.6–R.25 · Wolfsberg NNS · FATCA & OECD CRS",
+          brandTitle: "TEPEGÖZ Open Compliance Kit",
+          brandSub: "Zero-egress, serverless in-browser compliance calculators · Law 5549 · MASAK Art. 17/A · FATF · FATCA / OECD CRS",
+          mainLink: "Full Evaluation Engine →",
           zeroEgress: "CSP: connect-src 'none' · SHA-256 · Zero Egress",
-          disclaimer: "TECHNICAL PRE-CHECK NOTICE: This live sandbox runs 100% in-browser (connect-src 'none'); no entity or ownership input ever leaves your device. Outputs constitute technical pre-check analytics, not legal advice or an official STR filing, and require MLRO / Compliance Committee review.",
+          disclaimer: "TECHNICAL PRE-CHECK TOOLKIT: This open-source kit runs 100% in-browser (connect-src 'none'); no input ever leaves your device. Outputs are technical pre-check calculations, not legal advice or official filings. Full server-backed evaluation engine (pacs.008, MASAK XML, 63-case benchmark): tepegoz-demo.vercel.app.",
           caseTag1: "CASE 1 · LOW RISK (SDD/CDD)",
           caseTitle1: "BIST Listed Industrial JSC",
           caseDesc1: "Regulated exchange exemption & Wolfsberg NNS victim isolation",
@@ -1494,7 +1524,7 @@ html, body { max-width: 100%; overflow-x: clip; }
           lblFatcaProfile: "FATCA Self-Certification & US Indicia",
           lblCrsProfile: "OECD CRS & TIN Plausibility",
           lblEddThreshold: "Force 10% EDD UBO Watch Threshold",
-          uboCardTitle: "1. Multi-Layer Indirect UBO Calculator & Live SVG Ownership Tree",
+          uboCardTitle: "1. Multi-Layer Indirect UBO Calculator & SVG Ownership Tree",
           uboCardSub: "Identifies >=25% ultimate beneficial owners (Law 5549 Art. 15 / MASAK Reg. Art. 17/A) via vertical multiplication & horizontal aggregation.",
           thUboPerson: "Natural Person / Listed Float",
           thUboFormula: "Chain Path Math",
@@ -2357,6 +2387,8 @@ html, body { max-width: 100%; overflow-x: clip; }
 
         $("brandTitle").textContent = t.brandTitle;
         $("brandSub").textContent = t.brandSub;
+        var mainLinkEl = $("mainShowcaseLink");
+        if (mainLinkEl && t.mainLink) mainLinkEl.textContent = t.mainLink;
         $("zeroEgressBadge").textContent = t.zeroEgress;
         $("preCheckDisclaimer").textContent = t.disclaimer;
         $("langToggleBtn").textContent = tr ? "Dil: TR | EN" : "Lang: EN | TR";
